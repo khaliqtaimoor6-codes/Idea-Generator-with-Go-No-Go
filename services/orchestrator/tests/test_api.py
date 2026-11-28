@@ -70,3 +70,24 @@ def test_discover_and_unknown_run_and_ops():
         assert c.post(f"/runs/{run_id}/whatif", json={"new_version": 2}).status_code == 409
         assert c.get("/health").json()["status"] == "ok"
         assert 'm3_runs{state="done"} 1' in c.get("/metrics").text
+
+
+def test_challenge_defends_supported_claim_and_removes_unsupported_one():
+    with client() as c:
+        run_id = c.post("/validate", json=BODY).json()["run_id"]
+        before = wait(c, run_id, ("done",))["result"]
+        ok = c.post(f"/runs/{run_id}/challenge",
+                    json={"dimension": "competition", "claim": "Few rivals", "evidence_ids": ["card_1#c0"]})
+        assert ok.json()["outcome"] == "defended" and ok.json()["verdict"]["score"] == before["score"]
+        bad = c.post(f"/runs/{run_id}/challenge", json={"dimension": "competition", "claim": "Few rivals"})
+        comp = next(x for x in bad.json()["verdict"]["scores"] if x["dimension"] == "competition")
+        assert bad.json()["outcome"] == "removed" and comp["score"] == 3.5
+        assert c.get(f"/runs/{run_id}").json()["result"]["score"] < before["score"]
+
+
+def test_challenge_needs_finished_run():
+    with client() as c:
+        run_id = c.post("/discover", json={"user_id": "u1", "profile": BODY["profile"]}).json()["run_id"]
+        wait(c, run_id, ("done",))
+        r = c.post(f"/runs/{run_id}/challenge", json={"dimension": "risk", "claim": "x"})
+        assert r.status_code == 409

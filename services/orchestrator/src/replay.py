@@ -84,6 +84,9 @@ def tape_deps(t: Tape) -> Deps:
         async def verdict(self, req: VerdictRequest) -> Verdict:
             return t.take("verdict_engine", "verdict", Verdict)  # type: ignore[no-any-return]
 
+        async def challenge(self, req: VerdictRequest, accepted: list[str]) -> Verdict:
+            return t.take("verdict_engine", "challenge", Verdict)  # type: ignore[no-any-return]
+
     class Critic:
         async def rail(self, text: str) -> RailResponse:
             return t.take("critic", "rail", RailResponse)  # type: ignore[no-any-return]

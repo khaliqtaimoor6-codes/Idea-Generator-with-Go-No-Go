@@ -18,6 +18,7 @@ jobs:
       - run: cd services/profile && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/orchestrator && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/agentops && mypy --ignore-missing-imports src && pytest -q
+      - run: cd services/gateway && mypy --ignore-missing-imports src && pytest -q
       - run: python -m pytest -q jobs/evaluation/tests
       - run: cd services/agentops && python -m src.registry --root ../.. --check  # rubric/prompt version bumps
 
@@ -25,14 +26,42 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     strategy:
+      fail-fast: false  # one image's findings must not hide the others'
       matrix:
-        service: [verdict, profile, orchestrator, agentops]
+        service: [verdict, profile, orchestrator, agentops, gateway]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f services/${{ matrix.service }}/Dockerfile -t ${{ matrix.service }}:${{ github.sha }} .
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ matrix.service }}:${{ github.sha }}
+          exit-code: "1"
+          severity: CRITICAL
+          ignore-unfixed: true
+
+  ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: services/ui/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  ui-image:
+    runs-on: ubuntu-latest
+    needs: ui
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ui:${{ github.sha }} services/ui
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ui:${{ github.sha }}
           exit-code: "1"
           severity: CRITICAL
           ignore-unfixed: true

@@ -15,6 +15,8 @@ gives each one a **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE** verdict. Every v
 | M2 Profile, Session & Cache (`services/profile`) | Taimoor | users, versioned profiles, ideas + versions, verdicts, runs, approvals, conversations; Redis cache with versioned keys; Alembic migrations; 18 tests |
 | M3 Orchestrator (`services/orchestrator`) | Taimoor | Validate + Discover state machines, 4 parallel scorers, retries/timeouts, budgets with approval, clarifying questions, step reuse for what-if, SSE events, traces for every decision; 23 tests |
 | M13 AgenticOps (`services/agentops`, `jobs/evaluation`, `services/orchestrator/src/replay.py`) | Taimoor | trace store (JSONL volume), dashboard + Prometheus metrics, rubric/prompt registry with version-bump check, drift report, replay command, evaluation harness; 13 tests + 4 replay tests |
+| M1 API Gateway (`services/gateway`) | Taimoor | JWT login, per-user/IP rate limits, strict input validation, ownership checks, SSE relay, the only public entrance; 13 tests |
+| M1 Web UI (`services/ui`) | Taimoor | Preact + Vite: login, profile, validate, live agent progress with approval/question prompts, verdict card with challenge and what-if, discover, history + compare; API address set at runtime; 16 component tests |
 | Other modules | see plan | not started |
 
 ## Run locally
@@ -28,7 +30,9 @@ cd services/verdict && mypy --ignore-missing-imports src && pytest -q
 cd ../profile && mypy --ignore-missing-imports src && pytest -q
 cd ../orchestrator && mypy --ignore-missing-imports src && pytest -q
 cd ../agentops && mypy --ignore-missing-imports src && pytest -q
+cd ../gateway && mypy --ignore-missing-imports src && pytest -q
 cd ../.. && pytest -q jobs/evaluation/tests
+cd services/ui && npm ci && npm run typecheck && npm test   # UI
 alembic upgrade head              # M2 schema (uses APP_DATABASE_URL)
 uvicorn src.main:app --reload     # http://localhost:8000/docs
 ```
@@ -56,3 +60,9 @@ python jobs/evaluation/run_eval.py --orchestrator http://<orchestrator> --agento
 # rubric/prompt registry: write the lock after a version bump, CI runs --check
 cd services/agentops && python -m src.registry --root ../.. --update
 ```
+
+## UI runtime configuration
+
+The UI image reads `API_BASE_URL` when the container starts and writes `/config.js`, so one image works
+in every cluster (default `/api`, served by the gateway behind the same ingress). Local dev:
+`cd services/ui && GATEWAY_URL=http://localhost:8080 npm run dev`.

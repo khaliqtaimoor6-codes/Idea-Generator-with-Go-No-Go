@@ -114,6 +114,7 @@ class RunContext:
     memo: dict[str, tuple[str, Any]] = field(default_factory=dict)
     pending: dict[str, Any] | None = None
     result: Any = None
+    verdict_request: Any = None  # last VerdictRequest, kept for challenges
     error: str | None = None
     _waiter: asyncio.Future[Any] | None = None
     _new_event: asyncio.Condition = field(default_factory=asyncio.Condition)
