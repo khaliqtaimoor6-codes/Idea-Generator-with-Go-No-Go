@@ -1,9 +1,9 @@
-# Owners per path. Replace @BAJWA_GITHUB with Bajwa's GitHub username.
+# Owners per path. @khaliqtaimoor6-codes owns Taimoor's modules; alihaiderbajwa owns Bajwa's modules.
 *                                   @khaliqtaimoor6-codes
 /services/gateway/ /services/ui/ /services/profile/ /services/orchestrator/  @khaliqtaimoor6-codes
 /services/ideation/ /services/verdict/ /services/agentops/ /jobs/evaluation/  @khaliqtaimoor6-codes
 /.github/ /Jenkinsfile /k8s/base/ /config/ /libs/tracing/                     @khaliqtaimoor6-codes
-/services/scouts/ /services/tools/ /services/kb/ /services/niche/             @BAJWA_GITHUB
-/services/validators/ /services/model-server/ /services/critic/               @BAJWA_GITHUB
-/jobs/ingestion/ /jobs/finetune/ /rubrics/ /eval/retrieval/ /eval/finetune/   @BAJWA_GITHUB
-/libs/contracts/ /contracts/ /eval/labelled/                                  @khaliqtaimoor6-codes @BAJWA_GITHUB
+/services/scouts/ /services/tools/ /services/kb/ /services/niche/             alihaiderbajwa
+/services/validators/ /services/model-server/ /services/critic/               alihaiderbajwa
+/jobs/ingestion/ /jobs/finetune/ /rubrics/ /eval/retrieval/ /eval/finetune/   alihaiderbajwa
+/libs/contracts/ /contracts/ /eval/labelled/                                  @khaliqtaimoor6-codes alihaiderbajwa
