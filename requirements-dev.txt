@@ -7,6 +7,7 @@
 -r services/ideation/requirements.txt
 -r services/kb/requirements.txt
 -r services/niche/requirements.txt
+-r services/validators/requirements.txt
 fakeredis==2.26.1
 pytest==8.3.3
 ruff==0.7.4
