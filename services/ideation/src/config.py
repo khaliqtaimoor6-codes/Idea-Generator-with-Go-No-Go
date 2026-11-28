@@ -1,0 +1,41 @@
+"""M8 settings from environment variables. The Claude API key comes from a k8s Secret.
+
+ANTHROPIC_BASE_URL should point at M5 (the only service allowed to reach the internet), which
+forwards to the Claude API; the SDK reads it automatically.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+@dataclass(frozen=True)
+class Settings:
+    kb_url: str = ""
+    niche_url: str = ""
+    agentops_url: str = ""
+    stub_mode: bool = False  # deterministic ideas from gaps, no LLM (demos without an API key)
+    model: str = "claude-opus-5-5"
+    max_ideas: int = 5
+    max_niches: int = 3
+    evidence_per_gap: int = 5
+    evidence_per_idea: int = 6
+    prompts_dir: Path = ROOT / "prompts"
+    timeout_s: float = 60.0
+
+
+def get_settings() -> Settings:
+    e = os.environ.get
+    return Settings(
+        kb_url=e("KB_URL", ""),
+        niche_url=e("NICHE_URL", ""),
+        agentops_url=e("AGENTOPS_URL", ""),
+        stub_mode=e("STUB_MODE", "false").lower() == "true",
+        model=e("LLM_MODEL", "claude-opus-5-5"),
+        max_ideas=int(e("MAX_IDEAS", "5")),
+        prompts_dir=Path(e("PROMPTS_DIR") or (ROOT / "prompts")),
+    )

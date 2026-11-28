@@ -19,6 +19,7 @@ jobs:
       - run: cd services/orchestrator && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/agentops && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/gateway && mypy --ignore-missing-imports src && pytest -q
+      - run: cd services/ideation && mypy --ignore-missing-imports src && pytest -q
       - run: python -m pytest -q jobs/evaluation/tests
       - run: cd services/agentops && python -m src.registry --root ../.. --check  # rubric/prompt version bumps
 
@@ -28,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false  # one image's findings must not hide the others'
       matrix:
-        service: [verdict, profile, orchestrator, agentops, gateway]
+        service: [verdict, profile, orchestrator, agentops, gateway, ideation]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f services/${{ matrix.service }}/Dockerfile -t ${{ matrix.service }}:${{ github.sha }} .

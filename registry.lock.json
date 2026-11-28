@@ -1,0 +1,12 @@
+{
+  "prompts/ideator.md": {
+    "id": "ideator@v1",
+    "sha": "9a50baa9de09",
+    "version": "1"
+  },
+  "prompts/skeptic.md": {
+    "id": "skeptic@v1",
+    "sha": "f2ec822ca7b5",
+    "version": "1"
+  }
+}
