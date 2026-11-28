@@ -53,7 +53,7 @@ class Tracer:
                      output: Any = "", parent: int | None = None, **extra: Any) -> int:
         self._step += 1
         rec = TraceRecord(run_id=self.run_id, step_id=self._step, parent_step=parent, agent=agent,
-                          kind=kind, tool=tool, input=_short(input), output=_short(output),  # type: ignore[arg-type]
+                          kind=kind, tool=tool, input=_short(input), output=_short(output, 20_000),  # type: ignore[arg-type]
                           ts=datetime.now(UTC).isoformat(), **extra)
         for s in self.sinks:
             try:
@@ -150,13 +150,15 @@ class RunContext:
 
     async def ask(self, question: str) -> str:
         await self.tracer.record("orchestrator", "decision", input=question, output="ask_user")
-        return str(await self._wait_user({"kind": "question", "question": question}))
+        answer = str(await self._wait_user({"kind": "question", "question": question}))
+        await self.tracer.record("user", "decision", tool="answer", input=question, output=answer)
+        return answer
 
     async def approve(self, action: str, cost: float, pages: int = 0) -> bool:
         """Stop at budget and ask. Approval raises the limit by exactly this step's cost."""
         ok = bool(await self._wait_user({"kind": "approval", "action": action,
                                          "estimated_cost_usd": cost, "pages": pages}))
-        await self.tracer.record("orchestrator", "decision", input=action,
+        await self.tracer.record("user", "decision", tool="approval", input=action,
                                  output="approved" if ok else "declined")
         if ok:
             self.budget.extra_cost += max(0.0, self.budget.cost + cost - self.budget.limits.max_cost_usd

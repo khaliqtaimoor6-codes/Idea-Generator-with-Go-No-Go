@@ -79,7 +79,8 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None,
         ctx = runner.new_context("validate", memo)
         inputs[ctx.run_id] = (body, ctx.memo)
         inp = ValidateInput(**body.model_dump(exclude={"profile"}), profile=body.profile)
-        runner.start(ctx, body.user_id, lambda c: ValidateWorkflow(c, runner.deps, s, inp).run())
+        runner.start(ctx, body.user_id, lambda c: ValidateWorkflow(c, runner.deps, s, inp).run(),
+                     body.model_dump(mode="json"))
         return ctx
 
     @app.post("/validate", status_code=202)
@@ -91,7 +92,8 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None,
         ctx = runner.new_context("discover")
         inp = DiscoverInput(user_id=body.user_id, profile=body.profile,
                             profile_version=body.profile_version, wish=body.wish, top_n=body.top_n)
-        runner.start(ctx, body.user_id, lambda c: DiscoverWorkflow(c, runner.deps, s, inp).run())
+        runner.start(ctx, body.user_id, lambda c: DiscoverWorkflow(c, runner.deps, s, inp).run(),
+                     body.model_dump(mode="json"))
         return {"run_id": ctx.run_id}
 
     @app.post("/runs/{run_id}/whatif", status_code=202)

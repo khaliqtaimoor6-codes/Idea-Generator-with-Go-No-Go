@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 from collections.abc import Awaitable, Callable
+from dataclasses import asdict
 from typing import Any
 
 from src.clients import Deps
@@ -27,10 +28,14 @@ class Runner:
         self.runs[run_id] = ctx
         return ctx
 
-    def start(self, ctx: RunContext, user_id: str, body: Callable[[RunContext], Awaitable[Any]]) -> None:
+    def start(self, ctx: RunContext, user_id: str, body: Callable[[RunContext], Awaitable[Any]],
+              inputs: Any = None) -> None:
         async def go() -> None:
             ctx.state = "running"
             await self._store(ctx.run_id, user_id, ctx.kind)
+            # recorded so the replay command can re-run this exact request
+            await ctx.tracer.record("orchestrator", "decision", tool="run_input", input=ctx.kind,
+                                    output={"request": inputs, "limits": asdict(self.s.limits)})
             await ctx.emit("started", kind=ctx.kind)
             try:
                 ctx.result = await body(ctx)
