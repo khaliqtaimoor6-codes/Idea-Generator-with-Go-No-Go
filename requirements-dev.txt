@@ -5,6 +5,7 @@
 -r services/agentops/requirements.txt
 -r services/gateway/requirements.txt
 -r services/ideation/requirements.txt
+-r services/kb/requirements.txt
 fakeredis==2.26.1
 pytest==8.3.3
 ruff==0.7.4
