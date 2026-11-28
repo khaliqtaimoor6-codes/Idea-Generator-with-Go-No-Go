@@ -1,0 +1,22 @@
+# Whole system. Render with:
+#   kubectl kustomize --load-restrictor LoadRestrictionsNone k8s
+# (the restrictor flag lets the ConfigMap read config/verdict.json, the single source of the rules)
+# scripts/deploy.sh swaps image registry and tag (commit SHA) and applies it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: idea-validator
+labels:
+  - pairs: { app.kubernetes.io/part-of: idea-validator }
+    includeSelectors: false
+resources:
+  - base
+  - apps/verdict.yaml
+  - apps/profile.yaml
+  - apps/orchestrator.yaml
+  - apps/agentops.yaml
+  - apps/gateway.yaml
+  - apps/ui.yaml
+  # Bajwa adds apps/{tools,scouts,kb,niche,validators,model-server,critic}.yaml here
+configMapGenerator:
+  - name: verdict-config
+    files: [verdict.json=../config/verdict.json]

@@ -1,0 +1,34 @@
+# M11 Verdict Engine. Rules (weights, thresholds, floors) come from the verdict-config ConfigMap.
+apiVersion: v1
+kind: Service
+metadata: { name: verdict }
+spec:
+  selector: { app: verdict }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: verdict }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: verdict } }
+  template:
+    metadata: { labels: { app: verdict } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: verdict
+          image: idea-validator/verdict:dev
+          ports: [{ containerPort: 8000 }]
+          env: [{ name: VERDICT_CONFIG_PATH, value: /config/verdict.json }]
+          volumeMounts: [{ name: rules, mountPath: /config }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 192Mi }
+      volumes:
+        - name: rules
+          configMap: { name: verdict-config }

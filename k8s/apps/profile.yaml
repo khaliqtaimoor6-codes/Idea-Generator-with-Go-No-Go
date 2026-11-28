@@ -1,0 +1,46 @@
+# M2 Profile, Session and Cache. Migrations run in an initContainer before the app starts.
+apiVersion: v1
+kind: Service
+metadata: { name: profile }
+spec:
+  selector: { app: profile }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: profile }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: profile } }
+  template:
+    metadata: { labels: { app: profile } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      initContainers:
+        - name: migrate
+          image: idea-validator/profile:dev
+          command: [alembic, upgrade, head]
+          env:
+            - name: APP_DATABASE_URL
+              valueFrom: { secretKeyRef: { name: db-credentials, key: app-database-url } }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 192Mi }
+      containers:
+        - name: profile
+          image: idea-validator/profile:dev
+          ports: [{ containerPort: 8000 }]
+          env:
+            - name: APP_DATABASE_URL
+              valueFrom: { secretKeyRef: { name: db-credentials, key: app-database-url } }
+            - { name: REDIS_URL, value: "redis://redis:6379/0" }
+            - { name: VERDICT_CACHE_TTL_S, value: "86400" }
+            - { name: RETRIEVAL_CACHE_TTL_S, value: "3600" }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 400m, memory: 256Mi }

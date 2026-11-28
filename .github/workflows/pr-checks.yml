@@ -66,6 +66,38 @@ jobs:
           severity: CRITICAL
           ignore-unfixed: true
 
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render kustomize
+        run: kubectl kustomize --load-restrictor LoadRestrictionsNone k8s > rendered.yaml
+      - name: Validate against Kubernetes schemas
+        run: |
+          docker run --rm -v "$PWD:/work" ghcr.io/yannh/kubeconform:v0.6.7             -strict -summary -kubernetes-version 1.31.0 /work/rendered.yaml /work/k8s/jobs/eval-job.yaml
+      - name: Every workload has probes, limits and a non-root user
+        run: |
+          python3 - <<'PY'
+          import yaml
+          bad = []
+          for d in yaml.safe_load_all(open("rendered.yaml")):
+              if not d or d["kind"] not in ("Deployment", "StatefulSet"):
+                  continue
+              spec = d["spec"]["template"]["spec"]
+              if not spec.get("securityContext", {}).get("runAsNonRoot"):
+                  bad.append(f"{d['metadata']['name']}: runAsNonRoot")
+              for c in spec["containers"]:
+                  for k in ("readinessProbe", "livenessProbe"):
+                      if k not in c:
+                          bad.append(f"{d['metadata']['name']}/{c['name']}: {k}")
+                  if "limits" not in c.get("resources", {}):
+                      bad.append(f"{d['metadata']['name']}/{c['name']}: limits")
+          print(chr(10).join(bad) or "all workloads OK")
+          raise SystemExit(1 if bad else 0)
+          PY
+      - name: Shell scripts
+        run: shellcheck -S warning scripts/*.sh services/ui/docker/*.sh
+
   secrets:
     runs-on: ubuntu-latest
     steps:
