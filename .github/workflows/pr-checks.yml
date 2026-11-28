@@ -19,7 +19,7 @@ jobs:
       - run: cd services/orchestrator && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/agentops && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/gateway && mypy --ignore-missing-imports src && pytest -q
-      - run: pytest -q jobs/evaluation/tests
+      - run: python -m pytest -q jobs/evaluation/tests
       - run: cd services/agentops && python -m src.registry --root ../.. --check  # rubric/prompt version bumps
 
   docker:
