@@ -14,6 +14,7 @@ gives each one a **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE** verdict. Every v
 | M11 Verdict Engine (`services/verdict`) | Taimoor | gates, score, confidence, sensitivity, what-if, challenge; 27 tests |
 | M2 Profile, Session & Cache (`services/profile`) | Taimoor | users, versioned profiles, ideas + versions, verdicts, runs, approvals, conversations; Redis cache with versioned keys; Alembic migrations; 18 tests |
 | M3 Orchestrator (`services/orchestrator`) | Taimoor | Validate + Discover state machines, 4 parallel scorers, retries/timeouts, budgets with approval, clarifying questions, step reuse for what-if, SSE events, traces for every decision; 23 tests |
+| M13 AgenticOps (`services/agentops`, `jobs/evaluation`, `services/orchestrator/src/replay.py`) | Taimoor | trace store (JSONL volume), dashboard + Prometheus metrics, rubric/prompt registry with version-bump check, drift report, replay command, evaluation harness; 13 tests + 4 replay tests |
 | Other modules | see plan | not started |
 
 ## Run locally
@@ -26,6 +27,8 @@ ruff check .
 cd services/verdict && mypy --ignore-missing-imports src && pytest -q
 cd ../profile && mypy --ignore-missing-imports src && pytest -q
 cd ../orchestrator && mypy --ignore-missing-imports src && pytest -q
+cd ../agentops && mypy --ignore-missing-imports src && pytest -q
+cd ../.. && pytest -q jobs/evaluation/tests
 alembic upgrade head              # M2 schema (uses APP_DATABASE_URL)
 uvicorn src.main:app --reload     # http://localhost:8000/docs
 ```
@@ -42,3 +45,14 @@ docker run -p 8000:8000 verdict:dev
 The verdict rules live in [config/verdict.json](config/verdict.json): weights per goal, T_go, T_no, the floor,
 the confidence minimum and the sensitivity deltas. On Kubernetes this file is mounted from a ConfigMap. Change the
 values there, never in code.
+
+## AgenticOps commands
+
+```bash
+# replay a stored run with its recorded tool results (no module called, no cost)
+cd services/orchestrator && python -m src.replay <run_id> --agentops http://<agentops>
+# evaluation on the labelled set; exits 1 on regression against the baseline
+python jobs/evaluation/run_eval.py --orchestrator http://<orchestrator> --agentops http://<agentops>
+# rubric/prompt registry: write the lock after a version bump, CI runs --check
+cd services/agentops && python -m src.registry --root ../.. --update
+```
