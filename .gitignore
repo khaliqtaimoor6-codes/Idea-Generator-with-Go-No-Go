@@ -12,3 +12,4 @@ dist/
 *.gguf
 *.safetensors
 traces/
+*.db
