@@ -26,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     strategy:
+      fail-fast: false  # one image's findings must not hide the others'
       matrix:
         service: [verdict, profile, orchestrator, agentops, gateway]
     steps:
