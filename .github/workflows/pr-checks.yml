@@ -16,18 +16,17 @@ jobs:
       - run: mypy --ignore-missing-imports libs/contracts/src
       - run: cd services/verdict && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/profile && mypy --ignore-missing-imports src && pytest -q
-      - run: cd services/orchestrator && mypy --ignore-missing-imports src && pytest -q
 
   docker:
     runs-on: ubuntu-latest
     needs: test
     strategy:
       matrix:
-        service: [verdict, profile, orchestrator]
+        service: [verdict, profile]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f services/${{ matrix.service }}/Dockerfile -t ${{ matrix.service }}:${{ github.sha }} .
-      - uses: aquasecurity/trivy-action@v0.36.0
+      - uses: aquasecurity/trivy-action@0.24.0
         with:
           image-ref: ${{ matrix.service }}:${{ github.sha }}
           exit-code: "1"

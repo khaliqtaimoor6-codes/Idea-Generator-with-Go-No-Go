@@ -1,7 +1,6 @@
 -e libs/contracts
 -r services/verdict/requirements.txt
 -r services/profile/requirements.txt
--r services/orchestrator/requirements.txt
 fakeredis==2.26.1
 pytest==8.3.3
 ruff==0.7.4
