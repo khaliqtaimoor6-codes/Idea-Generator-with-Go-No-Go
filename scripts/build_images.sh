@@ -6,6 +6,7 @@ TAG="${1:?tag (commit SHA) required}"
 REGISTRY="${2:?registry required}"
 . "$(dirname "$0")/images.sh"
 for name in $IMAGES; do
+  # shellcheck disable=SC2046  # split "dockerfile context" into $1 and $2 on purpose
   set -- $(build_args "$name")
   echo "==> building $REGISTRY/$name:$TAG"
   docker build -f "$1" -t "$REGISTRY/$name:$TAG" "$2"
