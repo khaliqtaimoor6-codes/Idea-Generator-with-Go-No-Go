@@ -15,6 +15,7 @@ gives each one a **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE** verdict. Every v
 | M2 Profile, Session & Cache (`services/profile`) | Taimoor | users, versioned profiles, ideas + versions, verdicts, runs, approvals, conversations; Redis cache with versioned keys; Alembic migrations; 18 tests |
 | M3 Orchestrator (`services/orchestrator`) | Taimoor | Validate + Discover state machines, 4 parallel scorers, retries/timeouts, budgets with approval, clarifying questions, step reuse for what-if, SSE events, traces for every decision; 23 tests |
 | M13 AgenticOps (`services/agentops`, `jobs/evaluation`, `services/orchestrator/src/replay.py`) | Taimoor | trace store (JSONL volume), dashboard + Prometheus metrics, rubric/prompt registry with version-bump check, drift report, replay command, evaluation harness; 13 tests + 4 replay tests |
+| M8 Idea Generator agents (`services/ideation`, `prompts/`) | Taimoor | Gap Analyst (M7 gaps + M6 evidence), Ideator and Skeptic on Claude via structured outputs; invented evidence ids removed; versioned prompts in the registry; STUB_MODE without a model; 10 tests |
 | Other modules | see plan | not started |
 
 ## Run locally

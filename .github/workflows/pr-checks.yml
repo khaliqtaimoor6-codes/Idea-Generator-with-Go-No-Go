@@ -18,6 +18,7 @@ jobs:
       - run: cd services/profile && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/orchestrator && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/agentops && mypy --ignore-missing-imports src && pytest -q
+      - run: cd services/ideation && mypy --ignore-missing-imports src && pytest -q
       - run: python -m pytest -q jobs/evaluation/tests
       - run: cd services/agentops && python -m src.registry --root ../.. --check  # rubric/prompt version bumps
 
@@ -26,7 +27,7 @@ jobs:
     needs: test
     strategy:
       matrix:
-        service: [verdict, profile, orchestrator, agentops]
+        service: [verdict, profile, orchestrator, agentops, ideation]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f services/${{ matrix.service }}/Dockerfile -t ${{ matrix.service }}:${{ github.sha }} .
