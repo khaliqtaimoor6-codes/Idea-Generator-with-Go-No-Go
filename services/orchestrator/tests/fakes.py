@@ -89,6 +89,13 @@ class FakeVerdict:
                        weights={}, thresholds={}, scores=req.scores, weakest_dimension=None)
 
 
+    async def challenge(self, req: VerdictRequest, accepted: list[str]) -> Verdict:
+        lowered = [s.model_copy(update={"score": max(0.0, s.score - 0.5 * min(2, accepted.count(s.dimension.value))),
+                                        "confidence": max(0.0, s.confidence - 0.1)})
+                   if s.dimension.value in accepted else s for s in req.scores]
+        return await self.verdict(req.model_copy(update={"scores": lowered}))
+
+
 class FakeCritic:
     def __init__(self, blocked: tuple[str, ...] = ("ignore previous instructions",)) -> None:
         self.blocked = blocked
