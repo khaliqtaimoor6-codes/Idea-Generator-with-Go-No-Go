@@ -12,6 +12,7 @@ gives each one a **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE** verdict. Every v
 |---|---|---|
 | `libs/contracts`: shared JSON schemas (Guide §2) | both | v0.1.0 |
 | M11 Verdict Engine (`services/verdict`) | Taimoor | gates, score, confidence, sensitivity, what-if, challenge; 27 tests |
+| M2 Profile, Session & Cache (`services/profile`) | Taimoor | users, versioned profiles, ideas + versions, verdicts, runs, approvals, conversations; Redis cache with versioned keys; Alembic migrations; 18 tests |
 | Other modules | see plan | not started |
 
 ## Run locally
@@ -20,8 +21,10 @@ gives each one a **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE** verdict. Every v
 python -m venv .venv
 .venv/Scripts/activate            # Windows (Linux/macOS: source .venv/bin/activate)
 pip install -r requirements-dev.txt
-ruff check . && mypy --ignore-missing-imports services/verdict/src libs/contracts/src
-cd services/verdict && pytest -q
+ruff check .
+cd services/verdict && mypy --ignore-missing-imports src && pytest -q
+cd ../profile && mypy --ignore-missing-imports src && pytest -q
+alembic upgrade head              # M2 schema (uses APP_DATABASE_URL)
 uvicorn src.main:app --reload     # http://localhost:8000/docs
 ```
 
