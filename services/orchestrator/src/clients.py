@@ -34,6 +34,7 @@ class Scorers(Protocol):  # M9
 
 class VerdictEngine(Protocol):  # M11
     async def verdict(self, req: VerdictRequest) -> Verdict: ...
+    async def challenge(self, req: VerdictRequest, accepted: list[str]) -> Verdict: ...
 
 
 class Critic(Protocol):  # M12
@@ -100,6 +101,10 @@ class HttpScorers(_Http):
 class HttpVerdict(_Http):
     async def verdict(self, req: VerdictRequest) -> Verdict:
         return await self.post("/verdict", _dump(req), Verdict)
+
+    async def challenge(self, req: VerdictRequest, accepted: list[str]) -> Verdict:
+        return await self.post("/challenge", {"request": _dump(req), "accepted_objections": accepted},
+                               Verdict)
 
 
 class HttpCritic(_Http):

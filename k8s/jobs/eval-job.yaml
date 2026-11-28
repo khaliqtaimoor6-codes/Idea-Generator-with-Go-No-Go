@@ -1,0 +1,27 @@
+# Nightly evaluation (Guide 7, 8.2). Created by scripts/check_eval.sh; the Job's exit code is the result
+# (1 = worse than the stored baseline).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: eval-
+  namespace: idea-validator
+  labels: { app: evaluation }
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  activeDeadlineSeconds: 3600
+  template:
+    metadata: { labels: { app: evaluation } }
+    spec:
+      restartPolicy: Never
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: eval
+          image: idea-validator/evaluation:dev
+          args: ["--orchestrator", "http://orchestrator:8000", "--agentops", "http://agentops:8000",
+                 "--labelled", "eval/labelled/ideas.jsonl", "--baseline", "eval/results/baseline.json",
+                 "--out-dir", "/tmp/results"]
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 200m, memory: 128Mi }

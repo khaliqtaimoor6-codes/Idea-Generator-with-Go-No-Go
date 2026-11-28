@@ -1,0 +1,44 @@
+# M13 AgenticOps. Traces and drift reports live on a volume (Guide: traces/*.jsonl).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: agentops-data }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: agentops }
+spec:
+  selector: { app: agentops }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: agentops }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }  # single writer on a ReadWriteOnce volume
+  selector: { matchLabels: { app: agentops } }
+  template:
+    metadata: { labels: { app: agentops } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
+      containers:
+        - name: agentops
+          image: idea-validator/agentops:dev
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: TRACE_DIR, value: /data/traces }
+            - { name: REPORTS_DIR, value: /data/reports }
+            - { name: KB_URL, value: "http://kb:8000" }
+          volumeMounts: [{ name: data, mountPath: /data }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: agentops-data }

@@ -100,7 +100,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-cost", type=float, default=0.05)
     ap.add_argument("--tolerance", type=float, default=0.05)
     a = ap.parse_args(argv)
-    items = [json.loads(x) for x in Path(a.labelled).read_text(encoding="utf-8").splitlines() if x.strip()]
+    if not Path(a.labelled).exists():  # before the labelled set exists the nightly stage must not fail
+        print(f"SKIPPED: labelled set {a.labelled} not found")
+        return 0
+    items =[json.loads(x) for x in Path(a.labelled).read_text(encoding="utf-8").splitlines() if x.strip()]
     pairs: list[tuple[str, str]] = []
     checks: dict[str, list[bool]] = {}
     rows = []

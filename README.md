@@ -15,6 +15,9 @@ gives each one a **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE** verdict. Every v
 | M2 Profile, Session & Cache (`services/profile`) | Taimoor | users, versioned profiles, ideas + versions, verdicts, runs, approvals, conversations; Redis cache with versioned keys; Alembic migrations; 18 tests |
 | M3 Orchestrator (`services/orchestrator`) | Taimoor | Validate + Discover state machines, 4 parallel scorers, retries/timeouts, budgets with approval, clarifying questions, step reuse for what-if, SSE events, traces for every decision; 23 tests |
 | M13 AgenticOps (`services/agentops`, `jobs/evaluation`, `services/orchestrator/src/replay.py`) | Taimoor | trace store (JSONL volume), dashboard + Prometheus metrics, rubric/prompt registry with version-bump check, drift report, replay command, evaluation harness; 13 tests + 4 replay tests |
+| M1 API Gateway (`services/gateway`) | Taimoor | JWT login, per-user/IP rate limits, strict input validation, ownership checks, SSE relay, the only public entrance; 13 tests |
+| M1 Web UI (`services/ui`) | Taimoor | Preact + Vite: login, profile, validate, live agent progress with approval/question prompts, verdict card with challenge and what-if, discover, history + compare; API address set at runtime; 16 component tests |
+| M14 Platform (`k8s/`, `Jenkinsfile`, `scripts/`, `docker-compose.yml`) | Taimoor | Kustomize manifests for the data stores and six services, default-deny NetworkPolicy (only M5 reaches the internet), Ingress, HPA, Jenkins pipeline (build, push, deploy, smoke, nightly eval), rollback, CI manifest validation |
 | M8 Idea Generator agents (`services/ideation`, `prompts/`) | Taimoor | Gap Analyst (M7 gaps + M6 evidence), Ideator and Skeptic on Claude via structured outputs; invented evidence ids removed; versioned prompts in the registry; STUB_MODE without a model; 10 tests |
 | Other modules | see plan | not started |
 
@@ -29,7 +32,9 @@ cd services/verdict && mypy --ignore-missing-imports src && pytest -q
 cd ../profile && mypy --ignore-missing-imports src && pytest -q
 cd ../orchestrator && mypy --ignore-missing-imports src && pytest -q
 cd ../agentops && mypy --ignore-missing-imports src && pytest -q
+cd ../gateway && mypy --ignore-missing-imports src && pytest -q
 cd ../.. && pytest -q jobs/evaluation/tests
+cd services/ui && npm ci && npm run typecheck && npm test   # UI
 alembic upgrade head              # M2 schema (uses APP_DATABASE_URL)
 uvicorn src.main:app --reload     # http://localhost:8000/docs
 ```
@@ -57,3 +62,14 @@ python jobs/evaluation/run_eval.py --orchestrator http://<orchestrator> --agento
 # rubric/prompt registry: write the lock after a version bump, CI runs --check
 cd services/agentops && python -m src.registry --root ../.. --update
 ```
+
+## UI runtime configuration
+
+The UI image reads `API_BASE_URL` when the container starts and writes `/config.js`, so one image works
+in every cluster (default `/api`, served by the gateway behind the same ingress). Local dev:
+`cd services/ui && GATEWAY_URL=http://localhost:8080 npm run dev`.
+
+## Deploy
+
+Local development: `docker compose up --build` (fill `.env` first). The deployment target is Kubernetes:
+see [k8s/README.md](k8s/README.md) for k3d and [jenkins/README.md](jenkins/README.md) for the pipeline.

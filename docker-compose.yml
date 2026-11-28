@@ -1,0 +1,83 @@
+# Local development only; the deployment target is Kubernetes (k8s/).
+#   cp .env.example .env   # fill POSTGRES_PASSWORD and JWT_SECRET (32+ characters)
+#   docker compose up --build
+# UI: http://localhost:8080 · API docs: http://localhost:8000/api/docs · Dashboard: http://localhost:8013/dashboard
+name: idea-validator
+
+x-py: &py
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KB_DB_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/postgres-init.sh:/docker-entrypoint-initdb.d/10-databases.sh:ro
+    healthcheck: { test: [CMD, pg_isready, -U, postgres], interval: 5s, retries: 20 }
+
+  redis:
+    image: redis:7.4.1-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4-unprivileged
+    volumes: [qdrant:/qdrant/storage]
+
+  verdict:
+    <<: *py
+    build: { context: ., dockerfile: services/verdict/Dockerfile }
+
+  profile:
+    <<: *py
+    build: { context: ., dockerfile: services/profile/Dockerfile }
+    environment:
+      APP_DATABASE_URL: postgresql+psycopg://app:${POSTGRES_PASSWORD}@postgres:5432/app
+      REDIS_URL: redis://redis:6379/0
+    command: [sh, -c, "alembic upgrade head && uvicorn src.main:app --host 0.0.0.0 --port 8000"]
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_started } }
+
+  orchestrator:
+    <<: *py
+    build: { context: ., dockerfile: services/orchestrator/Dockerfile }
+    environment:
+      VERDICT_URL: http://verdict:8000
+      PROFILE_URL: http://profile:8000
+      AGENTOPS_URL: http://agentops:8000
+      # Bajwa's services: point these at stubs or real services when they exist
+      KB_URL: http://kb:8000
+      SCORERS_URL: http://validators:8000
+      CRITIC_URL: http://critic:8000
+      NICHE_URL: http://niche:8000
+      IDEATION_URL: http://ideation:8000
+
+  agentops:
+    <<: *py
+    build: { context: ., dockerfile: services/agentops/Dockerfile }
+    environment: { KB_URL: "http://kb:8000" }
+    volumes: [agentops:/data]
+    ports: ["8013:8000"]
+
+  gateway:
+    <<: *py
+    build: { context: ., dockerfile: services/gateway/Dockerfile }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ chars) in .env}
+      PROFILE_URL: http://profile:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+    ports: ["8000:8000"]
+
+  ui:
+    build: { context: services/ui }
+    environment: { API_BASE_URL: "http://localhost:8000/api" }
+    ports: ["8080:8080"]
+
+volumes:
+  pgdata:
+  qdrant:
+  agentops:

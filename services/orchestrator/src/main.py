@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from contracts import Profile
+from contracts import CheckRequest, ClaimCheck, Dimension, Profile
 from src.clients import Deps, HttpTraceSink, http_deps
 from src.config import Settings, get_settings
 from src.runner import Runner
@@ -42,6 +42,13 @@ class WhatIfIn(BaseModel):
     profile: Profile | None = None
     profile_version: int | None = None
     new_version: int
+
+
+class ChallengeIn(BaseModel):
+    """U8: the user challenges one claim on the verdict card."""
+    dimension: Dimension
+    claim: str = Field(min_length=1, max_length=2_000)
+    evidence_ids: list[str] = Field(default=[], max_length=50)
 
 
 class AnswerIn(BaseModel):
@@ -107,6 +114,32 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None,
             changes["profile"] = body.profile
         new = base.model_copy(update={**changes, "version": body.new_version})
         return {"run_id": start_validate(new, memo).run_id}
+
+    @app.post("/runs/{run_id}/challenge")
+    async def challenge(run_id: str, body: ChallengeIn) -> dict[str, Any]:
+        """Critic re-checks the claim; an unsupported claim is removed and M11 re-scores."""
+        ctx = get(run_id)
+        if ctx.state != "done" or ctx.verdict_request is None:
+            raise HTTPException(409, "challenge needs a finished validate run")
+        req = CheckRequest(claims=[ClaimCheck(claim=body.claim, evidence_ids=body.evidence_ids)])
+        checked = await ctx.call("critic", "check", lambda: runner.deps.critic.check(req),
+                                 payload=req.model_dump(mode="json"), timeout=s.timeout_s, retries=s.retries)
+        if checked.supported[0]:
+            await ctx.tracer.record("critic", "decision", input=body.claim, output="defended")
+            return {"outcome": "defended", "notes": checked.notes, "verdict": status(run_id)["result"]}
+        base = ctx.verdict_request
+        new = await ctx.call("verdict_engine", "challenge",
+                             lambda: runner.deps.verdict.challenge(base, [body.dimension.value]),
+                             payload={"dimension": body.dimension.value}, timeout=s.timeout_s,
+                             retries=s.retries)
+        ctx.verdict_request = base.model_copy(update={"scores": new.scores})
+        ctx.result = new
+        await ctx.tracer.record("critic", "decision", input=body.claim, output="removed")
+        try:
+            await runner.deps.store.save_verdict(new, inputs[run_id][0].profile_version)
+        except Exception:  # noqa: BLE001,S110 - verdict still returned; M2 outage is traced by M3 calls
+            pass
+        return {"outcome": "removed", "notes": checked.notes, "verdict": new.model_dump(mode="json")}
 
     @app.get("/runs/{run_id}")
     def status(run_id: str) -> dict[str, Any]:

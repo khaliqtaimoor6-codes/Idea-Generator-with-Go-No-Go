@@ -174,6 +174,7 @@ class ValidateWorkflow:
                                         if feas.estimated_effort_hours is not None else 0.0),
                 risk_blocker=risk.risk_blocker, duplicate_product=comp.duplicate_product),
         )
+        self.ctx.verdict_request = req
         self.verdict = await self._call("verdict_engine", "verdict", lambda: self.d.verdict.verdict(req),
                                         req.model_dump(mode="json"))
         try:
