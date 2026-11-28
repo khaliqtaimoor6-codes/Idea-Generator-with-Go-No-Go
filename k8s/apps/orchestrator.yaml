@@ -1,0 +1,51 @@
+# M3 Orchestrator. Live run state is in memory, so it runs as a single replica (decision record);
+# RollingUpdate with maxUnavailable 0 still gives zero-downtime deploys.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: orchestrator-config }
+data:
+  KB_URL: http://kb:8000
+  SCORERS_URL: http://validators:8000
+  VERDICT_URL: http://verdict:8000
+  CRITIC_URL: http://critic:8000
+  PROFILE_URL: http://profile:8000
+  NICHE_URL: http://niche:8000
+  IDEATION_URL: http://ideation:8000
+  AGENTOPS_URL: http://agentops:8000
+  CALL_TIMEOUT_S: "20"
+  CALL_RETRIES: "2"
+  DEEP_SEARCH_COST_USD: "0.02"
+  BUDGET_MAX_COST_USD: "0.05"
+  BUDGET_MAX_STEPS: "200"
+  BUDGET_MAX_TOKENS: "60000"
+  BUDGET_MAX_PAGES: "30"
+---
+apiVersion: v1
+kind: Service
+metadata: { name: orchestrator }
+spec:
+  selector: { app: orchestrator }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: orchestrator }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: orchestrator } }
+  template:
+    metadata: { labels: { app: orchestrator } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: orchestrator
+          image: idea-validator/orchestrator:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom: [{ configMapRef: { name: orchestrator-config } }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }

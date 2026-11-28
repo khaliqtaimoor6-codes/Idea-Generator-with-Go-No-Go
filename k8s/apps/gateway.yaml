@@ -1,0 +1,48 @@
+# M1 API Gateway: the only public API. Autoscaled (Guide 9.1).
+apiVersion: v1
+kind: Service
+metadata: { name: gateway }
+spec:
+  selector: { app: gateway }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: gateway }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: gateway } }
+  template:
+    metadata: { labels: { app: gateway } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: gateway
+          image: idea-validator/gateway:dev
+          ports: [{ containerPort: 8000 }]
+          env:
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: gateway-secret, key: jwt-secret } }
+            - { name: PROFILE_URL, value: "http://profile:8000" }
+            - { name: ORCHESTRATOR_URL, value: "http://orchestrator:8000" }
+            - { name: RATE_PER_MIN, value: "120" }
+            - { name: RUNS_PER_MIN, value: "10" }
+            - { name: AUTH_PER_MIN, value: "10" }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 400m, memory: 192Mi }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: gateway }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: gateway }
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }

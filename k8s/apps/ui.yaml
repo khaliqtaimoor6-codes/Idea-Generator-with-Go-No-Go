@@ -1,0 +1,30 @@
+# M1 Web UI (static files on non-root nginx). The API address is set here, at runtime.
+apiVersion: v1
+kind: Service
+metadata: { name: ui }
+spec:
+  selector: { app: ui }
+  ports: [{ port: 8080, targetPort: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ui }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: ui } }
+  template:
+    metadata: { labels: { app: ui } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 101 }
+      containers:
+        - name: ui
+          image: idea-validator/ui:dev
+          ports: [{ containerPort: 8080 }]
+          env: [{ name: API_BASE_URL, value: /api }]
+          readinessProbe: { httpGet: { path: /, port: 8080 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /, port: 8080 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 64Mi }
