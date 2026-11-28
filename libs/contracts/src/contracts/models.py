@@ -10,6 +10,8 @@ __all__ = [
     "Dimension", "DIMENSIONS", "Goal", "Profile", "IdeaCard", "EvidenceItem",
     "DimensionScore", "EvidenceSummary", "GateInputs", "VerdictRequest",
     "VerdictLabel", "Stability", "WhatIfChange", "Verdict", "TraceRecord",
+    "SearchRequest", "SearchResponse", "ScoreIdeaRequest", "ScoreIdeaResponse",
+    "ClaimCheck", "CheckRequest", "CheckResponse", "RailResponse",
 ]
 
 
@@ -148,3 +150,60 @@ class TraceRecord(BaseModel):
     cache_hit: bool = False
     error: str | None = None
     ts: str
+
+
+# --- C1: M6 POST /search -----------------------------------------------------
+class SearchRequest(BaseModel):
+    query: str
+    niche: str | None = None
+    sources: list[str] = []
+    since: str | None = None
+    k: int = Field(default=10, ge=1, le=50)
+    deep: bool = False  # on-demand scouting; costs budget
+
+
+class SearchResponse(BaseModel):
+    items: list[EvidenceItem]
+    cost_usd: float = 0.0
+    pages_fetched: int = 0
+
+
+# --- C4: M9 POST /score-idea -------------------------------------------------
+class ScoreIdeaRequest(BaseModel):
+    run_id: str
+    scorer: Literal["demand", "competition", "feasibility", "risk"]
+    idea_text: str
+    profile: Profile
+    evidence: list[EvidenceItem]
+
+
+class ScoreIdeaResponse(BaseModel):
+    """One scorer's output. A scorer may own more than one dimension."""
+    scores: list[DimensionScore]
+    estimated_effort_hours: float | None = None  # feasibility scorer
+    risk_blocker: str | None = None  # risk scorer
+    duplicate_product: str | None = None  # competition scorer
+    tokens_in: int = 0
+    tokens_out: int = 0
+    cost_usd: float = 0.0
+    model: str = ""
+
+
+# --- C5: M12 POST /check and /rail --------------------------------------------
+class ClaimCheck(BaseModel):
+    claim: str
+    evidence_ids: list[str]
+
+
+class CheckRequest(BaseModel):
+    claims: list[ClaimCheck]
+
+
+class CheckResponse(BaseModel):
+    supported: list[bool]
+    notes: list[str] = []
+
+
+class RailResponse(BaseModel):
+    allowed: bool
+    reason: str = ""
