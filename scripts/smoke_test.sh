@@ -3,7 +3,7 @@
 # gateway must refuse an unauthenticated call. Exit 1 on the first failure.
 set -eu
 NS=idea-validator
-SERVICES="${SERVICES:-verdict profile orchestrator agentops gateway}"
+SERVICES="${SERVICES:-verdict profile orchestrator agentops gateway missing-service}"
 
 probe() {  # runs inside the gateway pod (python is there; NetworkPolicy allows in-namespace traffic)
   kubectl -n "$NS" exec deploy/gateway -- python -c "

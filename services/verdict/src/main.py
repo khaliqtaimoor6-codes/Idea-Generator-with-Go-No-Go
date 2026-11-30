@@ -30,7 +30,7 @@ def health() -> dict[str, str]:
 
 @app.get("/ready")
 def ready() -> dict[str, str]:
-    raise HTTPException(503, "deliberately broken: Jenkins failure demo")
+    return {"status": "ready", "config": CONFIG.version}
 
 
 @app.post("/verdict", response_model=Verdict)

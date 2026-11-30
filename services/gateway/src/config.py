@@ -29,3 +29,4 @@ def get_settings() -> Settings:
         runs_per_min=int(os.environ.get("RUNS_PER_MIN", "10")),
         auth_per_min=int(os.environ.get("AUTH_PER_MIN", "10")),
     )
+# demo release
