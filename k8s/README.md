@@ -59,4 +59,4 @@ Measure again with real models and data; stubs say nothing about M6, M9 or M10.
 
 - **Orchestrator** keeps live run state in memory, so it runs 1 replica (decision record). The gateway (HPA 2–4), profile, verdict and UI run 2 replicas.
 - **Bajwa's services:** add `apps/<name>.yaml` (copy `apps/verdict.yaml`), list it in `kustomization.yaml`, and add the image to `scripts/images.sh`. M5 must have the label `app: tools`; that label is what allows its internet access. Hosted-LLM calls must also go through M5.
-- **Rubrics and prompts** for M13's registry endpoint are not in the agentops image yet; mount them once `rubrics/` exists.
+- **Rubrics and prompts** are copied into the agentops image, so M13's registry lists every file in `rubrics/` and `prompts/`.

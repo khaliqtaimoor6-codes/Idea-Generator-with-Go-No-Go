@@ -14,6 +14,6 @@ kubectl -n "$NS" wait --for=condition=failed "job/$JOB" --timeout=3600s &
 bad=$!
 while kill -0 "$ok" 2>/dev/null && kill -0 "$bad" 2>/dev/null; do sleep 5; done
 kubectl -n "$NS" logs "job/$JOB" || true
-if wait "$ok"; then kill "$bad" 2>/dev/null || true; echo "evaluation passed"; exit 0; fi
+if wait "$ok"; then kill "$bad" 2>/dev/null || true; echo "evaluation job finished without a regression (see its report above; SKIPPED means nothing was evaluated)"; exit 0; fi
 echo "evaluation FAILED (regression against baseline or job error)" >&2
 exit 1

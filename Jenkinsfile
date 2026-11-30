@@ -1,5 +1,5 @@
 // Delivery pipeline (Guide 8.2): runs after merge to main (SCM polling) and nightly.
-// Any failure stops the pipeline, so nothing broken is promoted; deploy.sh rolls back a failed rollout.
+// A failed rollout or smoke test returns every deployment to the release that ran before.
 pipeline {
   agent any
   options {
@@ -12,14 +12,17 @@ pipeline {
     cron('H 2 * * *')        // nightly: rebuild, deploy, full evaluation
   }
   environment {
-    TAG = "${env.GIT_COMMIT.take(7)}"
-    PUSH_REGISTRY = 'localhost:5000'                // as seen from the Jenkins container
+    PUSH_REGISTRY = 'localhost:5000'                // pushed by the host's Docker daemon
     PULL_REGISTRY = 'k3d-registry.localhost:5000'   // as seen from the cluster
     KUBECONFIG = credentials('kubeconfig')          // Jenkins secret file, never in the repo
   }
   stages {
     stage('Checkout') {
-      steps { checkout scm }
+      steps {
+        checkout scm
+        script { env.TAG = sh(script: 'git rev-parse --short=7 HEAD', returnStdout: true).trim() }
+        sh 'rm -f .release-before'
+      }
     }
     stage('Build') {
       steps { sh 'sh scripts/build_images.sh $TAG $PUSH_REGISTRY' }
@@ -35,6 +38,7 @@ pipeline {
     }
     stage('Smoke') {
       steps { sh 'sh scripts/smoke_test.sh' }
+      post { failure { sh 'sh scripts/rollback.sh .release-before' } }
     }
     stage('Eval') {
       when { triggeredBy 'TimerTrigger' }
@@ -43,6 +47,6 @@ pipeline {
   }
   post {
     success { echo "Deployed ${env.TAG}" }
-    failure { echo 'Pipeline failed, nothing promoted' }
+    failure { echo 'Pipeline failed. Failures before Deploy changed nothing; a failed Deploy or Smoke was rolled back.' }
   }
 }
