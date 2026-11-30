@@ -28,6 +28,7 @@ jobs:
       - run: cd services/critic && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/m6i && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/tools && mypy --ignore-missing-imports src && pytest -q
+      - run: cd services/scouts && mypy --ignore-missing-imports src && pytest -q
 
   docker-build:
     runs-on: ubuntu-latest
@@ -35,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false  # one image's findings must not hide the others'
       matrix:
-        service: [verdict, profile, orchestrator, agentops, gateway, ideation, kb, niche, validators, critic, m6i, tools]
+        service: [verdict, profile, orchestrator, agentops, gateway, ideation, kb, niche, validators, critic, m6i, tools, scouts]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f services/${{ matrix.service }}/Dockerfile -t ${{ matrix.service }}:${{ github.sha }} .

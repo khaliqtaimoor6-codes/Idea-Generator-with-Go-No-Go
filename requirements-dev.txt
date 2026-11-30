@@ -11,6 +11,7 @@
 -r services/critic/requirements.txt
 -r services/m6i/requirements.txt
 -r services/tools/requirements.txt
+-r services/scouts/requirements.txt
 fakeredis==2.26.1
 pytest==8.3.3
 ruff==0.7.4
