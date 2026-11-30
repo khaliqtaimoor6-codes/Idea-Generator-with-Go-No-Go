@@ -1,0 +1,15 @@
+dimension: feasibility
+version: 2
+scale: 0-5            # higher is better for the student
+anchors:
+  5: "Buildable by one student in < 100 hours with laptop hardware; no external dependencies."
+  4: "Buildable in 100-300 hours with common tools and publicly available APIs."
+  3: "Requires 300-600 hours or some specialized knowledge."
+  2: "Requires 600-1200 hours or paid infrastructure."
+  1: "Requires > 1200 hours or rare expertise."
+  0: "Not feasible for a student project within a semester."
+features: [estimated_effort_hours, available_hours, skills_match, team_size]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - { input: "simple CRUD app with known APIs", expected: { score: 5, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "build a new LLM from scratch", expected: { score: 0, evidence_ids: [] } }

@@ -1,0 +1,15 @@
+dimension: competition
+version: 2
+scale: 0-5            # higher is better for the student
+anchors:
+  5: "No existing product with same core features for same user; unique positioning."
+  4: "One or two indirect competitors, clear differentiation."
+  3: "A few competitors, some overlap but distinct angle."
+  2: "Several competitors with similar features."
+  1: "Many direct competitors, hard to differentiate."
+  0: "Duplicate product already exists with same features."
+features: [n_competitors, differentiation_score, duplicate_product]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - { input: "tool like Trello for students", expected: { score: 2, evidence_ids: ["card_99e2#c0"] } }
+  - { input: "novel study-matching platform", expected: { score: 5, evidence_ids: [] } }

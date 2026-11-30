@@ -1,0 +1,15 @@
+dimension: demand_pain
+version: 3
+scale: 0-5            # higher is better for the student
+anchors:
+  5: "Five or more independent sources on 2+ platforms show the same recurring problem, with growth in the last 6 months."
+  4: "Three or four independent sources show the same recurring problem, with some growth signals."
+  3: "Two or three sources show the problem, no clear growth."
+  2: "A single source mentions the problem weakly."
+  1: "Vague or isolated mention of discomfort."
+  0: "No evidence of the problem."
+features: [n_sources, n_platforms, complaint_count, trend_growth]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - { input: "students complain about finding study partners", expected: { score: 5, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "no one talks about this", expected: { score: 0, evidence_ids: [] } }
