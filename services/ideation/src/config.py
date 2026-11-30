@@ -10,7 +10,9 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+# In the repo this is the root; an image has fewer parents, and sets PROMPTS_DIR instead.
+_PARENTS = Path(__file__).resolve().parents
+ROOT = _PARENTS[min(3, len(_PARENTS) - 1)]
 
 
 @dataclass(frozen=True)

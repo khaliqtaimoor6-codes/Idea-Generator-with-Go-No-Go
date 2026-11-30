@@ -6,7 +6,9 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_PATH = Path(__file__).resolve().parents[3] / "config" / "verdict.json"
+# In the repo this is the root; an image has fewer parents, and sets VERDICT_CONFIG_PATH instead.
+_PARENTS = Path(__file__).resolve().parents
+DEFAULT_PATH = _PARENTS[min(3, len(_PARENTS) - 1)] / "config" / "verdict.json"
 
 
 @dataclass(frozen=True)
