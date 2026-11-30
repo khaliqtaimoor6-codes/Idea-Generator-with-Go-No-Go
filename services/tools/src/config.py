@@ -1,0 +1,39 @@
+"""Service configuration from environment variables."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Settings:
+    stub_mode: bool
+    service_name: str
+    version: str
+    anthropic_api_key: str | None
+    allowed_domains: list[str]
+    rate_limit_per_domain: float  # requests per second per domain
+    request_timeout: float
+    max_retries: int
+    backoff_base: float
+
+
+def load_settings() -> Settings:
+    return Settings(
+        stub_mode=os.environ.get("STUB_MODE", "true").lower() == "true",
+        service_name=os.environ.get("SERVICE_NAME", "tools"),
+        version=os.environ.get("SERVICE_VERSION", "0.1.0"),
+        anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY"),
+        allowed_domains=[
+            d.strip()
+            for d in os.environ.get(
+                "ALLOWED_DOMAINS",
+                "news.ycombinator.com,api.github.com,raw.githubusercontent.com",
+            ).split(",")
+            if d.strip()
+        ],
+        rate_limit_per_domain=float(os.environ.get("RATE_LIMIT_PER_DOMAIN", "1.0")),
+        request_timeout=float(os.environ.get("REQUEST_TIMEOUT", "15.0")),
+        max_retries=int(os.environ.get("MAX_RETRIES", "3")),
+        backoff_base=float(os.environ.get("BACKOFF_BASE", "1.0")),
+    )
