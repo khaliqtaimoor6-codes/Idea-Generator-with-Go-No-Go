@@ -16,7 +16,7 @@ from src.clients import Deps, HttpTraceSink, http_deps
 from src.config import Settings, get_settings
 from src.runner import Runner
 from src.runtime import RunContext, StdoutSink, TraceSink
-from src.workflows import DiscoverInput, DiscoverWorkflow, ValidateInput, ValidateWorkflow
+from src.workflows import DiscoverInput, DiscoverWorkflow, ValidateInput, ValidateWorkflow, apply_objections
 
 
 class ValidateIn(BaseModel):
@@ -127,12 +127,7 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None,
         if checked.supported[0]:
             await ctx.tracer.record("critic", "decision", input=body.claim, output="defended")
             return {"outcome": "defended", "notes": checked.notes, "verdict": status(run_id)["result"]}
-        base = ctx.verdict_request
-        new = await ctx.call("verdict_engine", "challenge",
-                             lambda: runner.deps.verdict.challenge(base, [body.dimension.value]),
-                             payload={"dimension": body.dimension.value}, timeout=s.timeout_s,
-                             retries=s.retries)
-        ctx.verdict_request = base.model_copy(update={"scores": new.scores})
+        new = await apply_objections(ctx, runner.deps, s, [body.dimension.value])
         ctx.result = new
         await ctx.tracer.record("critic", "decision", input=body.claim, output="removed")
         try:
@@ -146,7 +141,8 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None,
         ctx = get(run_id)
         result = ctx.result.model_dump(mode="json") if hasattr(ctx.result, "model_dump") else ctx.result
         return {"run_id": run_id, "kind": ctx.kind, "state": ctx.state, "pending": ctx.pending,
-                "budget": ctx.budget.snapshot(), "result": result, "error": ctx.error}
+                "budget": ctx.budget.snapshot(), "result": result, "error": ctx.error,
+                "evidence": ctx.evidence}
 
     @app.get("/runs/{run_id}/events")
     async def events(run_id: str) -> StreamingResponse:
@@ -158,8 +154,8 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None,
                 while sent < len(ctx.events):
                     yield f"data: {json.dumps(ctx.events[sent], default=str)}\n\n"
                     sent += 1
-                if ctx.state in ("done", "failed", "cancelled", "rejected"):
-                    return
+                    if ctx.events[sent - 1]["type"] == "finished":
+                        return
                 await ctx.wait_event(sent)
 
         return StreamingResponse(stream(), media_type="text/event-stream")

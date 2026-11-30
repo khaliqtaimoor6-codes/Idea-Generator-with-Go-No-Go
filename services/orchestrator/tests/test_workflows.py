@@ -58,7 +58,7 @@ def test_validate_go_runs_four_scorers_in_parallel_and_traces_every_step():
     assert {s.dimension.value for s in deps.verdict.requests[0].scores} == {
         "demand_pain", "competition", "differentiation", "feasibility", "risk", "learning"}
     decisions = [(r.input, r.output) for r in sink.records if r.kind == "decision"]
-    assert ("scoring", "verdict") in decisions and ("verdict", "done") in decisions
+    assert ("scoring", "verdict") in decisions and ("challenge", "done") in decisions
     assert all(r.run_id == "run_t" for r in sink.records)
     assert deps.store.verdicts and c.budget.cost == pytest.approx(0.002)
 
@@ -247,3 +247,46 @@ def test_debate_is_capped_at_three_rounds():
     ideation = FakeIdeation(every_round)
     out = run(DiscoverWorkflow(dctx(), make_deps(ideation=ideation), S, din()).run())
     assert ideation.skeptic_calls == 3 and out["ideas"] == []
+
+
+def test_parallel_ideas_over_budget_ask_one_at_a_time_and_finish():
+    lim = Limits(max_cost_usd=0.01)
+    c, _ = ctx(lim)
+    s = Settings(retries=0, limits=lim)
+
+    async def go():  # noqa: ANN202
+        t = asyncio.create_task(DiscoverWorkflow(c, make_deps(kb=FakeKB(n=1)), s, din()).run())
+        for _ in range(600):
+            if t.done():
+                return await t
+            if c.pending:
+                c.resolve("approval", True)
+            await asyncio.sleep(0.005)
+        t.cancel()
+        raise AssertionError("discover hung")
+
+    assert len(run(go())["ideas"]) == 3
+    assert c.budget.reserved_cost == pytest.approx(0)
+
+
+OBJ = {"idea_index": 0, "claim": "Too many rivals", "evidence_ids": ["card_1#c0"], "dimension": "competition"}
+
+
+def test_validate_runs_the_skeptic_and_lowers_only_supported_dimensions():
+    unsupported = {**OBJ, "evidence_ids": [], "dimension": "risk"}
+    deps = make_deps(ideation=FakeIdeation([[OBJ, unsupported]]))
+    c, _ = ctx()
+    v = run(ValidateWorkflow(c, deps, S, vin()).run())
+    got = {s.dimension.value: s.score for s in v.scores}
+    assert (got["competition"], got["risk"]) == (3.5, 4.0)
+    assert deps.store.verdicts[-1] == v and len(deps.store.verdicts) == 1
+
+
+def test_skeptic_outage_keeps_the_verdict_and_is_traced():
+    class Down(FakeIdeation):
+        async def skeptic(self, ideas, run_id=""):  # noqa: ANN001, ANN202
+            raise RuntimeError("model down")
+
+    c, sink = ctx()
+    assert run(ValidateWorkflow(c, make_deps(ideation=Down()), S, vin()).run()).verdict == "GO"
+    assert any(r.output == "challenge skipped" for r in sink.records)

@@ -51,6 +51,7 @@ class VState(str, Enum):
     EVIDENCE = "evidence"
     SCORING = "scoring"
     VERDICT = "verdict"
+    CHALLENGE = "challenge"
     DONE = "done"
 
 
@@ -68,7 +69,9 @@ Handler = Callable[[], Awaitable["VState"]]
 
 
 class ValidateWorkflow:
-    def __init__(self, ctx: RunContext, deps: Deps, s: Settings, inp: ValidateInput) -> None:
+    def __init__(self, ctx: RunContext, deps: Deps, s: Settings, inp: ValidateInput,
+                 debated: bool = False) -> None:
+        self.debated = debated  # Discover already ran the Skeptic on this idea
         self.ctx, self.d, self.s, self.inp = ctx, deps, s, inp
         self.text = inp.idea_text
         self.evidence: list[EvidenceItem] = []
@@ -77,7 +80,7 @@ class ValidateWorkflow:
         self.handlers: dict[VState, Handler] = {
             VState.INTAKE: self.intake, VState.CLARIFY: self.clarify,
             VState.EVIDENCE: self.gather_evidence, VState.SCORING: self.score,
-            VState.VERDICT: self.decide,
+            VState.VERDICT: self.decide, VState.CHALLENGE: self.challenge,
         }
 
     async def run(self) -> Verdict:
@@ -122,14 +125,19 @@ class ValidateWorkflow:
                                                   pages=self.s.deep_search_pages, required=False)
                 if ok:
                     deep = req.model_copy(update={"deep": True})
-                    more = await self._call("orchestrator", "deep_search",
-                                            lambda: self.d.kb.search(deep), deep.query)
+                    try:
+                        more = await self._call("orchestrator", "deep_search",
+                                                lambda: self.d.kb.search(deep), deep.query)
+                    finally:
+                        self.ctx.budget.release(self.s.deep_search_cost_usd, self.s.deep_search_pages)
                     self.ctx.budget.charge(cost=more.cost_usd, pages=more.pages_fetched)
                     seen = {i.evidence_id for i in items}
                     items += [i for i in more.items if i.evidence_id not in seen]
             return items
 
         self.evidence = await self.ctx.step("evidence", {"text": self.text}, fetch)
+        self.ctx.evidence.update({e.evidence_id: {"source": e.source, "url": e.url, "quote": e.quote}
+                                  for e in self.evidence})
         await self.ctx.emit("evidence", count=len(self.evidence))
         return VState.SCORING
 
@@ -158,7 +166,10 @@ class ValidateWorkflow:
                 key["p"] = prof
             return name, await self.ctx.step(f"score:{name}", key, run)
 
-        self.responses = dict(await asyncio.gather(*(one(name) for name in SCORERS)))
+        try:
+            self.responses = dict(await asyncio.gather(*(one(name) for name in SCORERS)))
+        finally:
+            self.ctx.budget.release(SCORER_COST_ESTIMATE_USD * n)
         return VState.VERDICT
 
     async def decide(self) -> VState:
@@ -177,6 +188,39 @@ class ValidateWorkflow:
         self.ctx.verdict_request = req
         self.verdict = await self._call("verdict_engine", "verdict", lambda: self.d.verdict.verdict(req),
                                         req.model_dump(mode="json"))
+        return VState.CHALLENGE
+
+    async def challenge(self) -> VState:
+        """Step 6: the Skeptic objects, the critic checks, M11 lowers the scores (Description 5.3)."""
+        assert self.verdict is not None
+        if not self.debated and self.verdict.score is not None:
+            try:
+                await self._skeptic_round()
+            except StepFailed as e:  # the verdict stands; the missing challenge is visible in the trace
+                await self.ctx.tracer.record("skeptic", "decision", output="challenge skipped",
+                                             error=str(e)[:300])
+        return await self._finish()
+
+    async def _skeptic_round(self) -> None:
+        idea = [{"title": self.inp.idea_id, "text": self.text}]
+        objections = await self._call("skeptic", "object", lambda: self.d.ideation.skeptic(
+            idea, self.ctx.run_id), {"idea": self.text})
+        _charge(self.ctx, objections)
+        known = {d.value for d in Dimension}
+        objections = [o for o in objections if o.get("dimension") in known]
+        if not objections:
+            return
+        req = CheckRequest(claims=[ClaimCheck(claim=o["claim"], evidence_ids=o.get("evidence_ids", []))
+                                   for o in objections])
+        checked = await self._call("critic", "check", lambda: self.d.critic.check(req),
+                                   req.model_dump(mode="json"))
+        accepted = [o["dimension"] for o, ok in zip(objections, checked.supported, strict=True) if ok]
+        await self.ctx.emit("challenge", objections=len(objections), accepted=len(accepted))
+        if accepted:
+            self.verdict = await apply_objections(self.ctx, self.d, self.s, accepted)
+
+    async def _finish(self) -> VState:
+        assert self.verdict is not None
         try:
             await self.d.store.save_verdict(self.verdict, self.inp.profile_version)
         except Exception as e:  # noqa: BLE001 - the verdict is still returned; failure is traced
@@ -184,6 +228,20 @@ class ValidateWorkflow:
         await self.ctx.emit("verdict", idea_id=self.inp.idea_id, verdict=self.verdict.verdict,
                             score=self.verdict.score)
         return VState.DONE
+
+
+def _charge(ctx: RunContext, out: Any) -> None:
+    ctx.budget.charge(cost=getattr(out, "cost_usd", 0.0),
+                      tokens=getattr(out, "tokens_in", 0) + getattr(out, "tokens_out", 0))
+
+
+async def apply_objections(ctx: RunContext, d: Deps, s: Settings, dims: list[str]) -> Verdict:
+    """Always recompute from the original scores, so the 1.0 cap per dimension holds over many calls."""
+    ctx.accepted += dims
+    base, accepted = ctx.verdict_request, list(ctx.accepted)
+    payload = {"request": base.model_dump(mode="json"), "accepted_objections": accepted}
+    return await ctx.call("verdict_engine", "challenge", lambda: d.verdict.challenge(base, accepted),
+                          payload=payload, timeout=s.timeout_s, retries=s.retries)
 
 
 def _abstain(scorer: str, why: str) -> ScoreIdeaResponse:
@@ -258,8 +316,10 @@ class DiscoverWorkflow:
 
     async def ideate(self) -> DState:
         ideas = await self._call("ideator", "propose",
-                                 lambda: self.d.ideation.propose(self.inp.profile, self.niches),
+                                 lambda: self.d.ideation.propose(self.inp.profile, self.niches,
+                                                                 self.ctx.run_id),
                                  {"niches": [n.get("name") for n in self.niches]})
+        _charge(self.ctx, ideas)
         for i in ideas:  # every idea must cite its gap evidence
             (self.ideas if i.get("gap_evidence_ids") else self.dropped).append(
                 i if i.get("gap_evidence_ids") else {**i, "dropped_because": "no gap evidence"})
@@ -271,7 +331,9 @@ class DiscoverWorkflow:
             if not self.ideas:
                 break
             objections = await self._call("skeptic", "object",
-                                          lambda: self.d.ideation.skeptic(self.ideas), {"round": rnd})
+                                          lambda: self.d.ideation.skeptic(self.ideas, self.ctx.run_id),
+                                          {"round": rnd})
+            _charge(self.ctx, objections)
             if not objections:
                 break
             req = CheckRequest(claims=[ClaimCheck(claim=o["claim"], evidence_ids=o.get("evidence_ids", []))
@@ -298,7 +360,7 @@ class DiscoverWorkflow:
                                 idea_text=f"{idea['title']}. {idea['text']}", profile=self.inp.profile,
                                 profile_version=self.inp.profile_version)
             child = _child_ctx(self.ctx, idea_id)
-            wf = ValidateWorkflow(child, self.d, self.s, inp)
+            wf = ValidateWorkflow(child, self.d, self.s, inp, debated=True)
             wf.text = inp.idea_text  # generated ideas skip clarification
             wf.handlers[VState.INTAKE] = _skip_clarify(wf)
             try:
@@ -323,6 +385,8 @@ def _child_ctx(parent: RunContext, idea_id: str) -> RunContext:
     """Shares budget, tracer and events with the parent; own step memo per idea."""
     child = RunContext(run_id=parent.run_id, kind="validate", budget=parent.budget, tracer=parent.tracer)
     child.events = parent.events
+    child.evidence = parent.evidence
+    child.budget_lock = parent.budget_lock
     child._new_event = parent._new_event
 
     async def ask(question: str) -> str:  # never block a Discover run on per-idea questions

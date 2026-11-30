@@ -11,7 +11,7 @@ from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
 
-from contracts import EvidenceItem, Profile, SearchRequest, SearchResponse
+from contracts import Dimension, EvidenceItem, Profile, SearchRequest, SearchResponse
 from src.llm import LLM, Usage
 
 
@@ -44,6 +44,7 @@ class Objection(BaseModel):
     idea_index: int = Field(description="Index of the idea in the input list, starting at 0")
     claim: str = Field(description="The objection in one or two sentences")
     evidence_ids: list[str] = Field(description="Ids of the evidence items that support the objection")
+    dimension: Dimension = Field(description="The scored dimension this objection weakens")
     fatal: bool = Field(description="True only if the evidence shows the idea should be dropped")
 
 
@@ -151,6 +152,7 @@ class Skeptic:
                     "claim": o.claim,
                     "evidence_ids": ids,
                     "fatal": o.fatal,
+                    "dimension": o.dimension.value,
                     "prompt_version": self.version,
                 }
             )

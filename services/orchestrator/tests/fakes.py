@@ -118,11 +118,12 @@ class FakeIdeation:
         self.rounds = objections or []
         self.skeptic_calls = 0
 
-    async def propose(self, profile: Profile, niches: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    async def propose(self, profile: Profile, niches: list[dict[str, Any]],
+                      run_id: str = "") -> list[dict[str, Any]]:
         return [{"title": f"Idea {i}", "text": LONG_IDEA, "gap_evidence_ids": [f"card_{i}#c0"]}
                 for i in range(3)] + [{"title": "No evidence", "text": "x", "gap_evidence_ids": []}]
 
-    async def skeptic(self, ideas: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    async def skeptic(self, ideas: list[dict[str, Any]], run_id: str = "") -> list[dict[str, Any]]:
         self.skeptic_calls += 1
         return self.rounds[self.skeptic_calls - 1] if self.skeptic_calls <= len(self.rounds) else []
 

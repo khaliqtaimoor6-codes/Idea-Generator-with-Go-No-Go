@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from contracts import Profile, SearchRequest, SearchResponse, TraceRecord
@@ -59,7 +59,12 @@ class Tracer:
     """One trace record per agent step: stdout always, M13 best-effort."""
 
     def __init__(self, run_id: str, c: httpx.AsyncClient, agentops_url: str) -> None:
-        self.run_id, self.c, self.url, self.step = run_id, c, agentops_url.rstrip("/"), 0
+        self.run_id, self.c, self.url, self.step = (
+            run_id,
+            c,
+            agentops_url.rstrip("/"),
+            100_000,
+        )  # after M3's steps
 
     async def record(self, agent: str, kind: str, **kw: Any) -> None:
         self.step += 1
@@ -79,17 +84,27 @@ class Tracer:
                 pass
 
 
-def _usage(u: Usage | None) -> dict[str, Any]:
-    return (
-        {}
-        if u is None
-        else {
-            "tokens_in": u.tokens_in,
-            "tokens_out": u.tokens_out,
-            "latency_ms": u.latency_ms,
-            "model": u.model,
-        }
-    )
+def _cost(u: Usage, s: Settings) -> float:
+    return round((u.tokens_in * s.price_in_per_mtok + u.tokens_out * s.price_out_per_mtok) / 1e6, 6)
+
+
+def _usage(u: Usage | None, s: Settings) -> dict[str, Any]:
+    if u is None:
+        return {}
+    return {
+        "tokens_in": u.tokens_in,
+        "tokens_out": u.tokens_out,
+        "latency_ms": u.latency_ms,
+        "model": u.model,
+        "cost_usd": _cost(u, s),
+    }
+
+
+def _cost_headers(r: Response, u: Usage | None, s: Settings) -> None:
+    """M3 charges the run's budget from these, so model calls count towards the user's limit."""
+    if u is not None:
+        r.headers["X-Cost-Usd"] = f"{_cost(u, s):.6f}"
+        r.headers["X-Tokens-In"], r.headers["X-Tokens-Out"] = str(u.tokens_in), str(u.tokens_out)
 
 
 def create_app(
@@ -118,7 +133,7 @@ def create_app(
         return Tracer(run_id or f"ideation_{uuid.uuid4().hex[:10]}", client, s.agentops_url)
 
     @app.post("/propose")
-    async def propose(body: ProposeIn) -> list[dict[str, Any]]:
+    async def propose(body: ProposeIn, response: Response) -> list[dict[str, Any]]:
         t = tracer(body.run_id)
         try:
             gaps, evidence = await analyst.run(body.niches)
@@ -151,13 +166,14 @@ def create_app(
             "llm_call",
             tool="propose",
             output=json.dumps(ideas)[:20000],
-            **_usage(usage),
+            **_usage(usage, s),
             error=f"removed {removed} invented evidence ids" if removed else None,
         )
+        _cost_headers(response, usage, s)
         return ideas
 
     @app.post("/skeptic")
-    async def skeptic(body: SkepticIn) -> list[dict[str, Any]]:
+    async def skeptic(body: SkepticIn, response: Response) -> list[dict[str, Any]]:
         if model is None:
             return []  # stub: no objections
         t = tracer(body.run_id)
@@ -175,9 +191,10 @@ def create_app(
             "llm_call",
             tool="object",
             output=json.dumps(objections)[:20000],
-            **_usage(usage),
+            **_usage(usage, s),
             error=f"discarded {discarded} objections without evidence" if discarded else None,
         )
+        _cost_headers(response, usage, s)
         return objections
 
     @app.get("/health")

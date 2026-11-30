@@ -51,7 +51,10 @@ export interface Pending {
   estimated_cost_usd?: number;
 }
 
+export type Evidence = Record<string, { source: string; url: string; quote: string }>;
+
 export interface RunStatus {
+  evidence?: Evidence;
   run_id: string;
   kind: "validate" | "discover";
   state: string;

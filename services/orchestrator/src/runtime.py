@@ -53,7 +53,7 @@ class Tracer:
                      output: Any = "", parent: int | None = None, **extra: Any) -> int:
         self._step += 1
         rec = TraceRecord(run_id=self.run_id, step_id=self._step, parent_step=parent, agent=agent,
-                          kind=kind, tool=tool, input=_short(input), output=_short(output, 20_000),  # type: ignore[arg-type]
+                          kind=kind, tool=tool, input=_short(input, 100_000), output=_short(output, 100_000),  # type: ignore[arg-type]
                           ts=datetime.now(UTC).isoformat(), **extra)
         for s in self.sinks:
             try:
@@ -78,11 +78,13 @@ class Budget:
     pages: int = 0
     extra_cost: float = 0.0  # raised by user approvals
     extra_pages: int = 0
+    reserved_cost: float = 0.0  # allowed but not charged yet (parallel ideas)
+    reserved_pages: int = 0
 
     def over(self, cost: float = 0.0, pages: int = 0, tokens: int = 0) -> str | None:
-        if self.cost + cost > self.limits.max_cost_usd + self.extra_cost + 1e-12:
+        if self.cost + self.reserved_cost + cost > self.limits.max_cost_usd + self.extra_cost + 1e-12:
             return "cost"
-        if self.pages + pages > self.limits.max_pages + self.extra_pages:
+        if self.pages + self.reserved_pages + pages > self.limits.max_pages + self.extra_pages:
             return "pages"
         if self.tokens + tokens > self.limits.max_tokens:
             return "tokens"
@@ -95,6 +97,14 @@ class Budget:
         self.pages += pages
         self.tokens += tokens
         self.steps += 1
+
+    def reserve(self, cost: float, pages: int) -> None:
+        self.reserved_cost += cost
+        self.reserved_pages += pages
+
+    def release(self, cost: float, pages: int = 0) -> None:
+        self.reserved_cost = max(0.0, self.reserved_cost - cost)
+        self.reserved_pages = max(0, self.reserved_pages - pages)
 
     def snapshot(self) -> dict[str, float]:
         return {"cost_usd": round(self.cost, 6), "steps": self.steps, "tokens": self.tokens,
@@ -114,7 +124,10 @@ class RunContext:
     memo: dict[str, tuple[str, Any]] = field(default_factory=dict)
     pending: dict[str, Any] | None = None
     result: Any = None
-    verdict_request: Any = None  # last VerdictRequest, kept for challenges
+    verdict_request: Any = None  # the original VerdictRequest; challenges always start from it
+    accepted: list[str] = field(default_factory=list)  # dimensions of accepted objections
+    evidence: dict[str, dict[str, str]] = field(default_factory=dict)  # id -> source, url, quote
+    budget_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     error: str | None = None
     _waiter: asyncio.Future[Any] | None = None
     _new_event: asyncio.Condition = field(default_factory=asyncio.Condition)
@@ -144,7 +157,7 @@ class RunContext:
             self.pending, self._waiter, self.state = None, None, "running"
 
     def resolve(self, kind: str, value: Any) -> bool:
-        if not self.pending or self.pending["kind"] != kind or not self._waiter:
+        if not self.pending or self.pending["kind"] != kind or not self._waiter or self._waiter.done():
             return False
         self._waiter.set_result(value)
         return True
@@ -162,14 +175,22 @@ class RunContext:
         await self.tracer.record("user", "decision", tool="approval", input=action,
                                  output="approved" if ok else "declined")
         if ok:
-            self.budget.extra_cost += max(0.0, self.budget.cost + cost - self.budget.limits.max_cost_usd
-                                          - self.budget.extra_cost)
-            self.budget.extra_pages += max(0, self.budget.pages + pages - self.budget.limits.max_pages
-                                           - self.budget.extra_pages)
+            b = self.budget
+            b.extra_cost += max(0.0, b.cost + b.reserved_cost + cost - b.limits.max_cost_usd - b.extra_cost)
+            b.extra_pages += max(0, b.pages + b.reserved_pages + pages - b.limits.max_pages - b.extra_pages)
         return ok
 
     async def ensure_budget(self, action: str, cost: float = 0.0, pages: int = 0,
                             tokens: int = 0, required: bool = True) -> bool:
+        """Check, ask if needed, then reserve. One at a time: ideas validated in parallel share one
+        budget and one prompt. The caller must `release` what it reserved."""
+        async with self.budget_lock:
+            ok = await self._ensure(action, cost, pages, tokens, required)
+            if ok:
+                self.budget.reserve(cost, pages)
+            return ok
+
+    async def _ensure(self, action: str, cost: float, pages: int, tokens: int, required: bool) -> bool:
         reason = self.budget.over(cost, pages, tokens)
         if reason is None:
             return True

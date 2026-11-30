@@ -47,8 +47,9 @@ class Niches(Protocol):  # M7
 
 
 class Ideation(Protocol):  # M8
-    async def propose(self, profile: Profile, niches: list[dict[str, Any]]) -> list[dict[str, Any]]: ...
-    async def skeptic(self, ideas: list[dict[str, Any]]) -> list[dict[str, Any]]: ...
+    async def propose(self, profile: Profile, niches: list[dict[str, Any]],
+                      run_id: str = "") -> list[dict[str, Any]]: ...
+    async def skeptic(self, ideas: list[dict[str, Any]], run_id: str = "") -> list[dict[str, Any]]: ...
 
 
 class Store(Protocol):  # M2
@@ -66,6 +67,14 @@ class Deps:
     niches: Niches
     ideation: Ideation
     store: Store
+
+
+class Costed(list[dict[str, Any]]):
+    """A list result that also says what the model call cost (M8 sends it in headers)."""
+
+    def __init__(self, items: list[dict[str, Any]], cost_usd: float, tokens_in: int, tokens_out: int) -> None:
+        super().__init__(items)
+        self.cost_usd, self.tokens_in, self.tokens_out = cost_usd, tokens_in, tokens_out
 
 
 # --- HTTP implementations -------------------------------------------------------
@@ -123,14 +132,25 @@ class HttpNiches(_Http):
 
 
 class HttpIdeation(_Http):
-    async def propose(self, profile: Profile, niches: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        return list(await self.post_json("/propose", {"profile": _dump(profile), "niches": niches}))
+    async def _costed(self, path: str, body: Any) -> Costed:
+        r = await self.c.post(self.base + path, json=body)
+        r.raise_for_status()
+        return Costed(r.json(), float(r.headers.get("X-Cost-Usd", 0)),
+                      int(r.headers.get("X-Tokens-In", 0)), int(r.headers.get("X-Tokens-Out", 0)))
 
-    async def skeptic(self, ideas: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        return list(await self.post_json("/skeptic", {"ideas": ideas}))
+    async def propose(self, profile: Profile, niches: list[dict[str, Any]],
+                      run_id: str = "") -> list[dict[str, Any]]:
+        return await self._costed("/propose", {"profile": _dump(profile), "niches": niches,
+                                               "run_id": run_id or None})
+
+    async def skeptic(self, ideas: list[dict[str, Any]], run_id: str = "") -> list[dict[str, Any]]:
+        return await self._costed("/skeptic", {"ideas": ideas, "run_id": run_id or None})
 
 
 class HttpStore(_Http):
+    async def create_run(self, run_id: str, user_id: str, kind: str) -> None:
+        await self.post_json("/runs", {"run_id": run_id, "user_id": user_id, "kind": kind})
+
     async def create_idea(self, user_id: str, title: str, text: str, source: str) -> str:
         out = await self.post_json("/ideas", {"user_id": user_id, "title": title, "text": text,
                                               "source": source})

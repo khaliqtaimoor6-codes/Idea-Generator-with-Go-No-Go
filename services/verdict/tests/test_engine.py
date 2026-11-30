@@ -187,3 +187,17 @@ def test_api_challenge_and_bad_input():
     assert r.json()["verdict"] in {"PIVOT", "GO"}
     body["scores"] = body["scores"][:5]
     assert client.post("/verdict", json=body).status_code == 422
+
+
+def test_an_abstained_dimension_means_insufficient_evidence_not_a_zero():
+    r = make_req()
+    i = next(k for k, s in enumerate(r.scores) if s.dimension == Dimension.feasibility)
+    r.scores[i] = r.scores[i].model_copy(update={"score": 0.0, "confidence": 0.0, "evidence_ids": []})
+    v = decide(r, CFG)
+    assert v.verdict == "INSUFFICIENT_EVIDENCE" and "feasibility" in v.reasons[0]
+
+
+def test_a_failed_gate_still_wins_over_an_abstention():
+    r = make_req(blocker="illegal")
+    r.scores[0] = r.scores[0].model_copy(update={"score": 0.0, "confidence": 0.0, "evidence_ids": []})
+    assert decide(r, CFG).verdict == "NO-GO"

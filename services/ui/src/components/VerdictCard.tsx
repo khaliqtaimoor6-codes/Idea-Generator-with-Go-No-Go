@@ -1,9 +1,10 @@
 import { useState } from "preact/hooks";
-import type { DimensionScore, Verdict } from "../types";
+import type { DimensionScore, Evidence, Verdict } from "../types";
 import { DIMENSION_LABELS } from "../types";
 
 interface Props {
   verdict: Verdict;
+  evidence?: Evidence;
   onChallenge?: (s: DimensionScore) => Promise<string>;
   onApplyWhatIf?: (change: string) => void;
 }
@@ -12,7 +13,14 @@ const LABEL: Record<Verdict["verdict"], string> = {
   GO: "GO", PIVOT: "PIVOT", "NO-GO": "NO-GO", INSUFFICIENT_EVIDENCE: "INSUFFICIENT EVIDENCE",
 };
 
-export function VerdictCard({ verdict: v, onChallenge, onApplyWhatIf }: Props) {
+/** Evidence text and URLs come from the internet: only http(s) links are ever rendered as links. */
+function EvidenceLink({ id, evidence }: { id: string; evidence?: Evidence }) {
+  const e = evidence?.[id];
+  if (!e || !/^https?:\/\//i.test(e.url)) return <code>{id}</code>;
+  return <a href={e.url} target="_blank" rel="noopener noreferrer" title={`${e.source}: ${e.quote}`}><code>{id}</code></a>;
+}
+
+export function VerdictCard({ verdict: v, evidence, onChallenge, onApplyWhatIf }: Props) {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const insufficient = v.verdict === "INSUFFICIENT_EVIDENCE";
 
@@ -63,7 +71,7 @@ export function VerdictCard({ verdict: v, onChallenge, onApplyWhatIf }: Props) {
               <td>{Math.round(s.confidence * 100)}%</td>
               <td>
                 {s.evidence_ids.length === 0 ? <span class="muted">abstained</span> :
-                  s.evidence_ids.map((id) => <code key={id}>{id}</code>)}
+                  s.evidence_ids.map((id) => <EvidenceLink key={id} id={id} evidence={evidence} />)}
               </td>
               <td>
                 {onChallenge && (

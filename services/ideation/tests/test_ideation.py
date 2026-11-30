@@ -100,7 +100,7 @@ def client(llm=None, backends=None, stub=False):  # noqa: ANN001, ANN201
 
 def test_prompts_are_versioned_for_the_registry():
     assert load_prompt(ROOT / "prompts", "ideator")[0] == "ideator@v1"
-    assert load_prompt(ROOT / "prompts", "skeptic")[0] == "skeptic@v1"
+    assert load_prompt(ROOT / "prompts", "skeptic")[0] == "skeptic@v2"
 
 
 def test_propose_keeps_only_real_evidence_ids_and_tags_prompt_version():
@@ -124,10 +124,30 @@ def test_fetched_text_is_escaped_and_fenced_as_data():
 def test_skeptic_discards_objections_without_real_evidence():
     objections = SkepticOutput(
         objections=[
-            Objection(idea_index=0, claim="Exists as StudyBuddy", evidence_ids=["card_2#c0"], fatal=True),
-            Objection(idea_index=0, claim="I just doubt it", evidence_ids=[], fatal=False),
-            Objection(idea_index=0, claim="Invented source", evidence_ids=["card_404#c0"], fatal=True),
-            Objection(idea_index=7, claim="About no idea", evidence_ids=["card_1#c0"], fatal=True),
+            Objection(
+                idea_index=0,
+                claim="Exists as StudyBuddy",
+                evidence_ids=["card_2#c0"],
+                fatal=True,
+                dimension="competition",
+            ),
+            Objection(
+                idea_index=0, claim="I just doubt it", evidence_ids=[], fatal=False, dimension="competition"
+            ),
+            Objection(
+                idea_index=0,
+                claim="Invented source",
+                evidence_ids=["card_404#c0"],
+                fatal=True,
+                dimension="competition",
+            ),
+            Objection(
+                idea_index=7,
+                claim="About no idea",
+                evidence_ids=["card_1#c0"],
+                fatal=True,
+                dimension="competition",
+            ),
         ]
     )
     backends = Backends()
@@ -139,7 +159,8 @@ def test_skeptic_discards_objections_without_real_evidence():
             "claim": "Exists as StudyBuddy",
             "evidence_ids": ["card_2#c0"],
             "fatal": True,
-            "prompt_version": "skeptic@v1",
+            "dimension": "competition",
+            "prompt_version": "skeptic@v2",
         }
     ]
     assert backends.searches[0]["query"].startswith("StudyMatch")  # looked for competitors
@@ -188,3 +209,10 @@ def test_ideas_are_capped(n):
     s = Settings(kb_url="http://kb", niche_url="http://niche", max_ideas=n or 5, prompts_dir=ROOT / "prompts")
     with TestClient(create_app(s, llm=llm, transport=httpx.MockTransport(Backends()))) as c:
         assert len(c.post("/propose", json={"profile": PROFILE, "niches": NICHES}).json()) == (n or 5)
+
+
+def test_model_cost_is_reported_so_m3_can_charge_the_budget():
+    with client(FakeLLM(IdeatorOutput(ideas=[idea(["card_1#c0"])]))) as c:
+        r = c.post("/propose", json={"profile": PROFILE, "niches": NICHES})
+    assert float(r.headers["X-Cost-Usd"]) == pytest.approx((100 * 4 + 50 * 20) / 1e6)
+    assert r.headers["X-Tokens-In"] == "100"
