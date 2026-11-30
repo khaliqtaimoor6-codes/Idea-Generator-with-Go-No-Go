@@ -14,4 +14,4 @@ dist/
 traces/
 *.db
 jenkins/.secrets/
-.release-before
+.release.yaml

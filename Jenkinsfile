@@ -1,5 +1,5 @@
 // Delivery pipeline (Guide 8.2): runs after merge to main (SCM polling) and nightly.
-// A failed rollout or smoke test returns every deployment to the release that ran before.
+// A failed rollout or smoke test returns the cluster to the last release that passed its smoke test.
 pipeline {
   agent any
   options {
@@ -21,7 +21,7 @@ pipeline {
       steps {
         checkout scm
         script { env.TAG = sh(script: 'git rev-parse --short=7 HEAD', returnStdout: true).trim() }
-        sh 'rm -f .release-before'
+        sh 'rm -f .release.yaml'
       }
     }
     stage('Build') {
@@ -35,10 +35,14 @@ pipeline {
         sh 'sh scripts/create_secrets.sh'
         sh 'sh scripts/deploy.sh $TAG $PULL_REGISTRY'
       }
+      post { unsuccessful { sh 'sh scripts/rollback.sh' } }
     }
     stage('Smoke') {
       steps { sh 'sh scripts/smoke_test.sh' }
-      post { failure { sh 'sh scripts/rollback.sh .release-before' } }
+      post {
+        success { sh 'sh scripts/mark_good.sh' }
+        unsuccessful { sh 'sh scripts/rollback.sh' }
+      }
     }
     stage('Eval') {
       when { triggeredBy 'TimerTrigger' }
