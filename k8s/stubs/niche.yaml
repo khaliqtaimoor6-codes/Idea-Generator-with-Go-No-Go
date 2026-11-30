@@ -1,0 +1,31 @@
+# M7 Niche and Trend (stub). Owner: Bajwa. Move to k8s/apps with the real one.
+apiVersion: v1
+kind: Service
+metadata: { name: niche }
+spec:
+  selector: { app: niche }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: niche }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: niche } }
+  template:
+    metadata: { labels: { app: niche } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: niche
+          image: idea-validator/niche:dev
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: STUB_MODE, value: "true" }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 192Mi }

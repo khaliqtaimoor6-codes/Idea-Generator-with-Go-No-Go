@@ -10,7 +10,9 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+# In the repo this is the root; an image has fewer parents, and sets PROMPTS_DIR instead.
+_PARENTS = Path(__file__).resolve().parents
+ROOT = _PARENTS[min(3, len(_PARENTS) - 1)]
 
 
 @dataclass(frozen=True)
@@ -26,6 +28,8 @@ class Settings:
     evidence_per_idea: int = 6
     prompts_dir: Path = ROOT / "prompts"
     timeout_s: float = 60.0
+    price_in_per_mtok: float = 4.0  # USD, must match LLM_MODEL
+    price_out_per_mtok: float = 20.0
 
 
 def get_settings() -> Settings:
@@ -36,6 +40,8 @@ def get_settings() -> Settings:
         agentops_url=e("AGENTOPS_URL", ""),
         stub_mode=e("STUB_MODE", "false").lower() == "true",
         model=e("LLM_MODEL", "claude-opus-5-5"),
+        price_in_per_mtok=float(e("LLM_PRICE_IN", "4.0")),
+        price_out_per_mtok=float(e("LLM_PRICE_OUT", "20.0")),
         max_ideas=int(e("MAX_IDEAS", "5")),
         prompts_dir=Path(e("PROMPTS_DIR") or (ROOT / "prompts")),
     )

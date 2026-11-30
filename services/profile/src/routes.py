@@ -211,6 +211,7 @@ def decide_approval(run_id: str, approval_id: int, body: ApprovalDecision, svc: 
 class VerdictCachePut(BaseModel):
     key: CacheKeyIn
     verdict: Verdict
+    context: dict[str, Any] = {}  # what M3 needs to challenge a cached verdict
 
 
 class RetrievalKeyIn(BaseModel):
@@ -236,7 +237,7 @@ def verdict_lookup(body: CacheKeyIn, cache: CacheDep, response: Response) -> dic
 
 @router.put("/cache/verdict", status_code=204, response_class=Response, response_model=None)
 def verdict_put(body: VerdictCachePut, cache: CacheDep) -> None:
-    cache.put(verdict_key(body.key), body.verdict.model_dump(mode="json"))
+    cache.put(verdict_key(body.key), {**body.verdict.model_dump(mode="json"), "_context": body.context})
 
 
 @router.post("/cache/retrieval/lookup")

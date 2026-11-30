@@ -11,14 +11,14 @@ gives each one a **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE** verdict. Every v
 | Module | Owner | State |
 |---|---|---|
 | `libs/contracts`: shared JSON schemas (Guide §2) | both | v0.1.0 |
-| M11 Verdict Engine (`services/verdict`) | Taimoor | gates, score, confidence, sensitivity, what-if, challenge; 27 tests |
-| M2 Profile, Session & Cache (`services/profile`) | Taimoor | users, versioned profiles, ideas + versions, verdicts, runs, approvals, conversations; Redis cache with versioned keys; Alembic migrations; 18 tests |
-| M3 Orchestrator (`services/orchestrator`) | Taimoor | Validate + Discover state machines, 4 parallel scorers, retries/timeouts, budgets with approval, clarifying questions, step reuse for what-if, SSE events, traces for every decision; 23 tests |
-| M13 AgenticOps (`services/agentops`, `jobs/evaluation`, `services/orchestrator/src/replay.py`) | Taimoor | trace store (JSONL volume), dashboard + Prometheus metrics, rubric/prompt registry with version-bump check, drift report, replay command, evaluation harness; 13 tests + 4 replay tests |
-| M1 API Gateway (`services/gateway`) | Taimoor | JWT login, per-user/IP rate limits, strict input validation, ownership checks, SSE relay, the only public entrance; 13 tests |
-| M1 Web UI (`services/ui`) | Taimoor | Preact + Vite: login, profile, validate, live agent progress with approval/question prompts, verdict card with challenge and what-if, discover, history + compare; API address set at runtime; 16 component tests |
+| M11 Verdict Engine (`services/verdict`) | Taimoor | gates, score, confidence, sensitivity, what-if, challenge |
+| M2 Profile, Session & Cache (`services/profile`) | Taimoor | users, versioned profiles, ideas + versions, verdicts, runs, approvals, conversations; Redis cache with versioned keys; Alembic migrations |
+| M3 Orchestrator (`services/orchestrator`) | Taimoor | Validate + Discover state machines, 4 parallel scorers, retries/timeouts, budgets with approval, clarifying questions, step reuse for what-if, SSE events, traces for every decision |
+| M13 AgenticOps (`services/agentops`, `jobs/evaluation`, `services/orchestrator/src/replay.py`) | Taimoor | trace store (JSONL volume), dashboard + Prometheus metrics, rubric/prompt registry with version-bump check, drift report, replay command, evaluation harness |
+| M1 API Gateway (`services/gateway`) | Taimoor | JWT login, per-user/IP rate limits, strict input validation, ownership checks, SSE relay, the only public entrance |
+| M1 Web UI (`services/ui`) | Taimoor | Preact + Vite: login, profile, validate, live agent progress with approval/question prompts, verdict card with challenge and what-if, discover, history + compare; API address set at runtime |
 | M14 Platform (`k8s/`, `Jenkinsfile`, `scripts/`, `docker-compose.yml`) | Taimoor | Kustomize manifests for the data stores and six services, default-deny NetworkPolicy (only M5 reaches the internet), Ingress, HPA, Jenkins pipeline (build, push, deploy, smoke, nightly eval), rollback, CI manifest validation |
-| M8 Idea Generator agents (`services/ideation`, `prompts/`) | Taimoor | Gap Analyst (M7 gaps + M6 evidence), Ideator and Skeptic on Claude via structured outputs; invented evidence ids removed; versioned prompts in the registry; STUB_MODE without a model; 10 tests |
+| M8 Idea Generator agents (`services/ideation`, `prompts/`) | Taimoor | Gap Analyst (M7 gaps + M6 evidence), Ideator and Skeptic on Claude via structured outputs; invented evidence ids removed; versioned prompts in the registry; STUB_MODE without a model |
 | Other modules | see plan | not started |
 
 ## Run locally

@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 
 from src.cache import KV, Cache, make_kv
 from src.config import Settings, get_settings
@@ -19,6 +20,11 @@ def create_app(settings: Settings | None = None, kv: KV | None = None) -> FastAP
     app.state.cache = Cache(kv or make_kv(settings.redis_url), settings.verdict_ttl_s,
                             settings.retrieval_ttl_s)
     app.include_router(router)
+
+    @app.exception_handler(IntegrityError)
+    async def on_integrity(_: Request, e: IntegrityError) -> JSONResponse:
+        # two writers passed the "already exists?" check together; the database decided
+        return JSONResponse({"detail": "conflicts with existing data"}, status_code=409)
 
     for exc, code in ((NotFound, 404), (Conflict, 409), (Unauthorized, 401)):
         def handler(_: Request, e: Exception, code: int = code) -> JSONResponse:

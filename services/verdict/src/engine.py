@@ -172,7 +172,11 @@ def decide(req: VerdictRequest, cfg: VerdictConfig) -> Verdict:
     whatif: list[WhatIfChange] = []
     if label is None:
         score = weighted_score(values, weights)
-        if conf < cfg.min_confidence:
+        missing = [d.value for d in DIMENSIONS if not scores[d].evidence_ids and scores[d].confidence == 0]
+        if missing:  # an abstention is not a score of 0: counting it would be a guess
+            label = "INSUFFICIENT_EVIDENCE"
+            reasons.append(f"No evidence-backed score for: {', '.join(missing)}.")
+        elif conf < cfg.min_confidence:
             label = "INSUFFICIENT_EVIDENCE"
             reasons.append(f"Confidence {conf:.2f} is below {cfg.min_confidence:g}.")
         else:

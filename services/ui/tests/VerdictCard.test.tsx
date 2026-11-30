@@ -55,4 +55,12 @@ describe("VerdictCard (U6, U7, U8, U10)", () => {
     await waitFor(() => expect(screen.getByText("Removed: not supported, score lowered")).toBeTruthy());
     expect(onChallenge).toHaveBeenCalledWith(expect.objectContaining({ dimension: "demand_pain" }));
   });
+
+  it("links evidence to its source, but never renders an unsafe URL as a link", () => {
+    const ev = (url: string) => ({ source: "hackernews", url, quote: "q" });
+    render(<VerdictCard verdict={verdict()} evidence={{
+      "card_0#c0": ev("https://news.ycombinator.com/item?id=1"), "card_1#c0": ev("javascript:alert(1)") }} />);
+    expect(screen.getByText("card_0#c0").closest("a")!.getAttribute("href")).toContain("ycombinator");
+    expect(screen.getByText("card_1#c0").closest("a")).toBeNull();
+  });
 });

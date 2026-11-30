@@ -25,6 +25,9 @@ class Runner:
                          tracer=Tracer(run_id, self.sinks))
         if memo:
             ctx.memo = dict(memo)
+        save = getattr(self.deps.store, "record_approval", None)
+        if save:
+            ctx.on_approval = lambda action, cost, ok: save(run_id, action, cost, ok)
         self.runs[run_id] = ctx
         return ctx
 

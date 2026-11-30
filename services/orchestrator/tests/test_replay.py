@@ -2,7 +2,7 @@ import asyncio
 
 from src.replay import replay
 from src.runtime import MemorySink
-from tests.fakes import LONG_IDEA, PROFILE, FakeKB, FakeScorers, make_deps
+from tests.fakes import LONG_IDEA, PROFILE, FakeIdeation, FakeKB, FakeScorers, make_deps
 from tests.test_api import BODY, client, wait
 
 
@@ -45,3 +45,18 @@ def test_inputs_are_in_trace():
     first = [r for r in records if r.tool == "run_input"]
     assert first and LONG_IDEA in first[0].output and PROFILE.user_id in first[0].output
     assert make_deps()  # fakes import cleanly
+
+
+def test_replay_notices_when_what_reaches_the_engine_changed():
+    records, _ = record_run()
+    changed = [r.model_copy(update={"output": r.output.replace('"score": 4.0', '"score": 0.0')})
+               if r.agent.endswith("_scorer") else r for r in records]
+    assert changed != records
+    out = asyncio.run(replay(changed))
+    assert not out["same"] and out["differences"]
+
+
+def test_replay_covers_the_skeptic_step():
+    obj = {"idea_index": 0, "claim": "c", "evidence_ids": ["card_1#c0"], "dimension": "risk"}
+    records, _ = record_run(ideation=FakeIdeation([[obj]]))
+    assert asyncio.run(replay(records))["same"]

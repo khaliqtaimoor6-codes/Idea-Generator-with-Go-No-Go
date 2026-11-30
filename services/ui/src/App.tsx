@@ -4,7 +4,7 @@ import { History } from "./components/History";
 import { AuthForm, DiscoverForm, ProfileForm, ValidateForm } from "./components/Forms";
 import { RunView } from "./components/RunView";
 import { VerdictCard } from "./components/VerdictCard";
-import type { DiscoverIdea, DimensionScore, RunStatus, Verdict } from "./types";
+import type { DiscoverIdea, DimensionScore, Evidence, RunStatus, Verdict } from "./types";
 
 type Tab = "validate" | "discover" | "history" | "profile";
 
@@ -18,6 +18,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>("validate");
   const [active, setActive] = useState<Active | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [evidence, setEvidence] = useState<Evidence>({});
   const [ideas, setIdeas] = useState<DiscoverIdea[] | null>(null);
 
   if (!authed) return <main><h1>Idea Validator</h1><AuthForm onDone={() => setAuthed(true)} /></main>;
@@ -30,6 +31,7 @@ export function App() {
 
   function finished(s: RunStatus) {
     if (s.state !== "done") return;
+    setEvidence(s.evidence ?? {});
     if (s.kind === "validate") setVerdict(s.result as Verdict);
     else setIdeas((s.result as { ideas: DiscoverIdea[] }).ideas);
   }
@@ -69,7 +71,7 @@ export function App() {
       {active && (tab === "validate" || tab === "discover") && (
         <RunView key={active.runId} runId={active.runId} onFinished={finished} />
       )}
-      {verdict && tab === "validate" && <VerdictCard verdict={verdict} onChallenge={challenge} onApplyWhatIf={whatif} />}
+      {verdict && tab === "validate" && <VerdictCard verdict={verdict} evidence={evidence} onChallenge={challenge} onApplyWhatIf={whatif} />}
       {ideas && tab === "discover" && (
         <section aria-label="Discover results">
           <h2>Ideas for you</h2>
@@ -78,7 +80,7 @@ export function App() {
             <article key={i.idea_id} class="card">
               <h3>{i.title}</h3>
               <p>{i.text}</p>
-              {i.verdict ? <VerdictCard verdict={i.verdict} /> : <p class="error">Could not be validated.</p>}
+              {i.verdict ? <VerdictCard verdict={i.verdict} evidence={evidence} /> : <p class="error">Could not be validated.</p>}
             </article>
           ))}
         </section>

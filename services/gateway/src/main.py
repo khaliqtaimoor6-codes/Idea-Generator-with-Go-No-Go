@@ -151,8 +151,12 @@ def create_app(settings: Settings | None = None,
         return contract, int(p["version"])
 
     async def register_run(run_id: str, uid: str, kind: str, idea_id: str | None = None) -> None:
-        await m2.call("POST", "/runs", json={"run_id": run_id, "user_id": uid, "kind": kind,
-                                             "idea_id": idea_id})
+        try:
+            await m2.call("POST", "/runs", json={"run_id": run_id, "user_id": uid, "kind": kind,
+                                                 "idea_id": idea_id})
+        except HTTPException as e:
+            if e.status_code != 409:  # M3 may have registered the run first; own_run still checks the owner
+                raise
 
     api = APIRouter(prefix="/api")
 

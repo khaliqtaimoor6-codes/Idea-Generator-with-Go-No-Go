@@ -188,3 +188,13 @@ def test_migration_creates_all_tables(tmp_path):
                    capture_output=True)
     tables = set(inspect(create_engine(f"sqlite:///{db.as_posix()}")).get_table_names())
     assert set(Base.metadata.tables) <= tables
+
+
+def test_losing_a_registration_race_is_a_conflict_not_a_500(client, monkeypatch):
+    from src.repositories import RunRepo
+
+    uid = register(client)
+    body = {"run_id": "r9", "user_id": uid, "kind": "validate"}
+    assert client.post("/runs", json=body).status_code == 201
+    monkeypatch.setattr(RunRepo, "get", lambda self, run_id: None)  # both writers saw "not there yet"
+    assert client.post("/runs", json=body).status_code == 409

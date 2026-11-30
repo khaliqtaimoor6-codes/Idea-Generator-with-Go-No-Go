@@ -12,8 +12,8 @@ BODY = {"user_id": "u1", "idea_id": "idea_1", "idea_text": LONG_IDEA,
         "profile": PROFILE.model_dump(mode="json")}
 
 
-def client(**deps):  # noqa: ANN003, ANN201
-    s = Settings(timeout_s=0.5, retries=0, limits=Limits(max_cost_usd=0.01))
+def client(max_cost=0.01, **deps):  # noqa: ANN001, ANN003, ANN201
+    s = Settings(timeout_s=0.5, retries=0, limits=Limits(max_cost_usd=max_cost))
     return TestClient(create_app(s, make_deps(**deps), sinks=[MemorySink()]))
 
 
@@ -63,7 +63,7 @@ def test_whatif_creates_new_version_reusing_unchanged_steps():
 
 
 def test_discover_and_unknown_run_and_ops():
-    with client() as c:
+    with client(max_cost=1.0) as c:
         run_id = c.post("/discover", json={"user_id": "u1", "profile": BODY["profile"]}).json()["run_id"]
         assert len(wait(c, run_id, ("done",))["result"]["ideas"]) == 3
         assert c.get("/runs/nope").status_code == 404
@@ -86,8 +86,52 @@ def test_challenge_defends_supported_claim_and_removes_unsupported_one():
 
 
 def test_challenge_needs_finished_run():
-    with client() as c:
+    with client(max_cost=1.0) as c:
         run_id = c.post("/discover", json={"user_id": "u1", "profile": BODY["profile"]}).json()["run_id"]
         wait(c, run_id, ("done",))
         r = c.post(f"/runs/{run_id}/challenge", json={"dimension": "risk", "claim": "x"})
         assert r.status_code == 409
+
+
+def test_repeated_challenges_never_lower_a_score_by_more_than_one():
+    with client() as c:
+        run_id = c.post("/validate", json=BODY).json()["run_id"]
+        wait(c, run_id, ("done",))
+        for _ in range(4):
+            r = c.post(f"/runs/{run_id}/challenge", json={"dimension": "risk", "claim": "x"}).json()
+        assert next(s["score"] for s in r["verdict"]["scores"] if s["dimension"] == "risk") == 3.0
+
+
+def test_status_carries_evidence_urls_for_the_verdict_card():
+    with client() as c:
+        run_id = c.post("/validate", json=BODY).json()["run_id"]
+        assert wait(c, run_id, ("done",))["evidence"]["card_0#c0"]["url"] == "https://example.org/0"
+
+
+def test_second_answer_to_the_same_prompt_is_a_conflict_not_a_crash():
+    with client(kb=FakeKB(n=1)) as c:
+        run_id = c.post("/validate", json=BODY).json()["run_id"]
+        wait(c, run_id)
+        ctx = c.app.state.runner.runs[run_id]
+        assert ctx.pending["kind"] == "approval"
+        first = c.post(f"/runs/{run_id}/approve", json={"approved": False}).status_code
+        wait(c, run_id, ("done",))
+        assert (first, c.post(f"/runs/{run_id}/approve", json={"approved": True}).status_code) == (200, 409)
+
+
+def test_approvals_are_saved_to_m2():
+    from tests.fakes import FakeStore
+
+    class Store(FakeStore):
+        saved: list = []
+
+        async def record_approval(self, run_id, action, cost, approved):  # noqa: ANN001, ANN202
+            self.saved.append((action, cost, approved))
+
+    store = Store()
+    with client(kb=FakeKB(n=1), store=store) as c:
+        run_id = c.post("/validate", json=BODY).json()["run_id"]
+        wait(c, run_id)
+        c.post(f"/runs/{run_id}/approve", json={"approved": False})
+        wait(c, run_id, ("done",))
+    assert store.saved == [("deep_search", 0.02, False)]

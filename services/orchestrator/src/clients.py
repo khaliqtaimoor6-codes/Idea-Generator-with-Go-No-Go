@@ -20,6 +20,7 @@ from contracts import (
     Verdict,
     VerdictRequest,
 )
+from src.cache import HttpCache
 
 M = TypeVar("M", bound=BaseModel)
 
@@ -47,8 +48,9 @@ class Niches(Protocol):  # M7
 
 
 class Ideation(Protocol):  # M8
-    async def propose(self, profile: Profile, niches: list[dict[str, Any]]) -> list[dict[str, Any]]: ...
-    async def skeptic(self, ideas: list[dict[str, Any]]) -> list[dict[str, Any]]: ...
+    async def propose(self, profile: Profile, niches: list[dict[str, Any]],
+                      run_id: str = "") -> list[dict[str, Any]]: ...
+    async def skeptic(self, ideas: list[dict[str, Any]], run_id: str = "") -> list[dict[str, Any]]: ...
 
 
 class Store(Protocol):  # M2
@@ -66,6 +68,15 @@ class Deps:
     niches: Niches
     ideation: Ideation
     store: Store
+    cache: HttpCache | None = None
+
+
+class Costed(list[dict[str, Any]]):
+    """A list result that also says what the model call cost (M8 sends it in headers)."""
+
+    def __init__(self, items: list[dict[str, Any]], cost_usd: float, tokens_in: int, tokens_out: int) -> None:
+        super().__init__(items)
+        self.cost_usd, self.tokens_in, self.tokens_out = cost_usd, tokens_in, tokens_out
 
 
 # --- HTTP implementations -------------------------------------------------------
@@ -123,14 +134,30 @@ class HttpNiches(_Http):
 
 
 class HttpIdeation(_Http):
-    async def propose(self, profile: Profile, niches: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        return list(await self.post_json("/propose", {"profile": _dump(profile), "niches": niches}))
+    async def _costed(self, path: str, body: Any) -> Costed:
+        r = await self.c.post(self.base + path, json=body)
+        r.raise_for_status()
+        return Costed(r.json(), float(r.headers.get("X-Cost-Usd", 0)),
+                      int(r.headers.get("X-Tokens-In", 0)), int(r.headers.get("X-Tokens-Out", 0)))
 
-    async def skeptic(self, ideas: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        return list(await self.post_json("/skeptic", {"ideas": ideas}))
+    async def propose(self, profile: Profile, niches: list[dict[str, Any]],
+                      run_id: str = "") -> list[dict[str, Any]]:
+        return await self._costed("/propose", {"profile": _dump(profile), "niches": niches,
+                                               "run_id": run_id or None})
+
+    async def skeptic(self, ideas: list[dict[str, Any]], run_id: str = "") -> list[dict[str, Any]]:
+        return await self._costed("/skeptic", {"ideas": ideas, "run_id": run_id or None})
 
 
 class HttpStore(_Http):
+    async def record_approval(self, run_id: str, action: str, cost: float, approved: bool) -> None:
+        a = await self.post_json(f"/runs/{run_id}/approvals", {"action": action, "estimated_cost": cost})
+        await self.post_json(f"/runs/{run_id}/approvals/{a['id']}",
+                             {"decision": "approved" if approved else "declined"})
+
+    async def create_run(self, run_id: str, user_id: str, kind: str) -> None:
+        await self.post_json("/runs", {"run_id": run_id, "user_id": user_id, "kind": kind})
+
     async def create_idea(self, user_id: str, title: str, text: str, source: str) -> str:
         out = await self.post_json("/ideas", {"user_id": user_id, "title": title, "text": text,
                                               "source": source})
@@ -153,4 +180,5 @@ def http_deps(s: Any, client: httpx.AsyncClient) -> Deps:
     return Deps(kb=HttpKB(s.kb_url, client), scorers=HttpScorers(s.scorers_url, client),
                 verdict=HttpVerdict(s.verdict_url, client), critic=HttpCritic(s.critic_url, client),
                 niches=HttpNiches(s.niche_url, client), ideation=HttpIdeation(s.ideation_url, client),
-                store=HttpStore(s.profile_url, client))
+                store=HttpStore(s.profile_url, client),
+                cache=HttpCache(s, client) if s.profile_url else None)

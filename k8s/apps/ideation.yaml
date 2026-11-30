@@ -1,0 +1,37 @@
+# M8 idea agents. STUB_MODE until M5's /anthropic route and the llm-credentials Secret exist.
+apiVersion: v1
+kind: Service
+metadata: { name: ideation }
+spec:
+  selector: { app: ideation }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ideation }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: ideation } }
+  template:
+    metadata: { labels: { app: ideation } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: ideation
+          image: idea-validator/ideation:dev
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: STUB_MODE, value: "true" }
+            - { name: KB_URL, value: "http://kb:8000" }
+            - { name: NICHE_URL, value: "http://niche:8000" }
+            - { name: AGENTOPS_URL, value: "http://agentops:8000" }
+            - { name: ANTHROPIC_BASE_URL, value: "http://tools:8000/anthropic" }
+            - name: ANTHROPIC_API_KEY
+              valueFrom: { secretKeyRef: { name: llm-credentials, key: anthropic-api-key, optional: true } }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 300m, memory: 256Mi }
