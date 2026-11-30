@@ -23,6 +23,7 @@ from contracts import (
     ScoreIdeaRequest,
     ScoreIdeaResponse,
     SearchRequest,
+    SearchResponse,
     Verdict,
     VerdictRequest,
 )
@@ -75,6 +76,7 @@ class ValidateWorkflow:
         self.ctx, self.d, self.s, self.inp = ctx, deps, s, inp
         self.text = inp.idea_text
         self.evidence: list[EvidenceItem] = []
+        self.cache_key: dict[str, Any] | None = None
         self.responses: dict[str, ScoreIdeaResponse] = {}
         self.verdict: Verdict | None = None
         self.handlers: dict[VState, Handler] = {
@@ -114,12 +116,43 @@ class ValidateWorkflow:
         self.text = f"{self.text}\nTarget user and problem: {answer}"
         return VState.EVIDENCE
 
+    async def _from_cache(self) -> bool:
+        cache = self.d.cache
+        if cache is None or self.debated or self.ctx.memo:  # a what-if already reuses its own steps
+            return False
+        self.cache_key = await cache.verdict_key(self.text, self.inp.profile, self.inp.profile_version)
+        hit = await cache.get_verdict(self.cache_key) if self.cache_key else None
+        await self.ctx.emit("cache", kind="verdict", hit=hit is not None)
+        if hit is None:
+            return False
+        ids = {"idea_id": self.inp.idea_id, "version": self.inp.version, "run_id": self.ctx.run_id}
+        context = hit.pop("_context")
+        self.verdict = Verdict.model_validate({**hit, **ids})
+        self.ctx.verdict_request = VerdictRequest.model_validate({**context["request"], **ids})
+        self.ctx.accepted, self.ctx.evidence = list(context["accepted"]), dict(context["evidence"])
+        await self.ctx.tracer.record("orchestrator", "decision", tool="verdict_cache", output="hit",
+                                     cache_hit=True)
+        self.cache_key = None  # nothing new to store
+        return True
+
     async def gather_evidence(self) -> VState:
+        if await self._from_cache():
+            return await self._finish()
+
         async def fetch() -> list[EvidenceItem]:
             req = SearchRequest(query=self.text, k=10)
-            res = await self._call("orchestrator", "search_kb", lambda: self.d.kb.search(req), req.query)
-            self.ctx.budget.charge(cost=res.cost_usd, pages=res.pages_fetched)
-            items = list(res.items)
+            cached = await self.d.cache.get_retrieval(self.text) if self.d.cache else None
+            if cached is not None:
+                items = cached
+                await self.ctx.tracer.record("orchestrator", "tool_call", tool="search_kb", input=req.query,
+                                             output=SearchResponse(items=items).model_dump(mode="json"),
+                                             cache_hit=True)
+            else:
+                res = await self._call("orchestrator", "search_kb", lambda: self.d.kb.search(req), req.query)
+                self.ctx.budget.charge(cost=res.cost_usd, pages=res.pages_fetched)
+                items = list(res.items)
+                if self.d.cache and items:
+                    await self.d.cache.put_retrieval(self.text, items)
             if len({i.card_id for i in items}) < self.s.min_sources:
                 ok = await self.ctx.ensure_budget("deep_search", cost=self.s.deep_search_cost_usd,
                                                   pages=self.s.deep_search_pages, required=False)
@@ -221,6 +254,11 @@ class ValidateWorkflow:
 
     async def _finish(self) -> VState:
         assert self.verdict is not None
+        # an abstention may be a temporary outage or a declined search: never remember it
+        if self.cache_key and self.d.cache and self.verdict.verdict != "INSUFFICIENT_EVIDENCE":
+            await self.d.cache.put_verdict(self.cache_key, self.verdict.model_dump(mode="json"), {
+                "request": self.ctx.verdict_request.model_dump(mode="json"),
+                "accepted": self.ctx.accepted, "evidence": self.ctx.evidence})
         try:
             await self.d.store.save_verdict(self.verdict, self.inp.profile_version)
         except Exception as e:  # noqa: BLE001 - the verdict is still returned; failure is traced

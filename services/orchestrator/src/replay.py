@@ -53,6 +53,10 @@ class Tape:
         self.requests: dict[str, deque[Any]] = defaultdict(deque)
         self.differences: list[str] = []
         for r in sorted(records, key=lambda r: r.step_id):
+            if r.kind == "decision" and r.tool == "verdict_cache":
+                raise ValueError("run was answered from the verdict cache; replay the run that filled it")
+            if r.agent == "orchestrator" and r.kind == "decision" and r.input == "end":
+                break  # later records are the user's challenges, not part of the run
             if r.kind == "tool_call" and not r.error:
                 self.q[(r.agent, r.tool or "")].append(r.output)
                 if r.agent == "verdict_engine":

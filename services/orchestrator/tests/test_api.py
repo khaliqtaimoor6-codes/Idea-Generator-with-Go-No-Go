@@ -117,3 +117,21 @@ def test_second_answer_to_the_same_prompt_is_a_conflict_not_a_crash():
         first = c.post(f"/runs/{run_id}/approve", json={"approved": False}).status_code
         wait(c, run_id, ("done",))
         assert (first, c.post(f"/runs/{run_id}/approve", json={"approved": True}).status_code) == (200, 409)
+
+
+def test_approvals_are_saved_to_m2():
+    from tests.fakes import FakeStore
+
+    class Store(FakeStore):
+        saved: list = []
+
+        async def record_approval(self, run_id, action, cost, approved):  # noqa: ANN001, ANN202
+            self.saved.append((action, cost, approved))
+
+    store = Store()
+    with client(kb=FakeKB(n=1), store=store) as c:
+        run_id = c.post("/validate", json=BODY).json()["run_id"]
+        wait(c, run_id)
+        c.post(f"/runs/{run_id}/approve", json={"approved": False})
+        wait(c, run_id, ("done",))
+    assert store.saved == [("deep_search", 0.02, False)]

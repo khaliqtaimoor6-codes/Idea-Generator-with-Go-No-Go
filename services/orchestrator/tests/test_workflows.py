@@ -290,3 +290,65 @@ def test_skeptic_outage_keeps_the_verdict_and_is_traced():
     c, sink = ctx()
     assert run(ValidateWorkflow(c, make_deps(ideation=Down()), S, vin()).run()).verdict == "GO"
     assert any(r.output == "challenge skipped" for r in sink.records)
+
+
+class FakeCache:
+    def __init__(self) -> None:
+        self.verdicts: dict[str, dict] = {}
+        self.retrieval: dict[str, list] = {}
+        self.rules = "r1"
+
+    async def verdict_key(self, text, profile, profile_version):  # noqa: ANN001, ANN201
+        return {"k": f"{text}|{profile.model_dump_json()}|{profile_version}|{self.rules}"}
+
+    async def get_verdict(self, key):  # noqa: ANN001, ANN201
+        v = self.verdicts.get(key["k"])
+        return dict(v) if v else None
+
+    async def put_verdict(self, key, verdict, context):  # noqa: ANN001, ANN201
+        self.verdicts[key["k"]] = {**verdict, "_context": context}
+
+    async def get_retrieval(self, query):  # noqa: ANN001, ANN201
+        return self.retrieval.get(query)
+
+    async def put_retrieval(self, query, items):  # noqa: ANN001, ANN201
+        self.retrieval[query] = items
+
+
+def test_second_identical_run_is_served_from_cache_and_stays_challengeable():
+    deps = make_deps(cache=FakeCache())
+    c1, _ = ctx()
+    run(ValidateWorkflow(c1, deps, S, vin()).run())
+    deps.scorers.calls.clear()
+    c2, sink = ctx()
+    again = vin()
+    again.idea_id = "idea_2"
+    v = run(ValidateWorkflow(c2, deps, S, again).run())
+    assert deps.scorers.calls == [] and v.idea_id == "idea_2" and deps.store.verdicts[-1].idea_id == "idea_2"
+    assert any(r.tool == "verdict_cache" and r.cache_hit for r in sink.records)
+    assert c2.verdict_request.idea_id == "idea_2" and c2.evidence
+
+
+@pytest.mark.parametrize("what", ["rules", "profile", "profile_version"])
+def test_any_change_to_rules_or_profile_misses_the_verdict_cache(what):
+    cache = FakeCache()
+    deps = make_deps(cache=cache)
+    run(ValidateWorkflow(ctx()[0], deps, S, vin()).run())
+    deps.scorers.calls.clear()
+    i = vin()
+    if what == "rules":
+        cache.rules = "r2"
+    elif what == "profile":
+        i.profile = PROFILE.model_copy(update={"hours_per_week": 1})
+    else:
+        i.profile_version = 2
+    run(ValidateWorkflow(ctx()[0], deps, S, i).run())
+    assert len(deps.scorers.calls) == 4 and deps.kb.calls == [False]  # retrieval still reused
+
+
+def test_insufficient_evidence_is_never_cached():
+    cache = FakeCache()
+    deps = make_deps(cache=cache, scorers=FakeScorers(mode={k: "invalid_json" for k in
+                                                           ("demand", "competition", "feasibility", "risk")}))
+    v = run(ValidateWorkflow(ctx()[0], deps, S, vin()).run())
+    assert v.verdict == "INSUFFICIENT_EVIDENCE" and cache.verdicts == {}

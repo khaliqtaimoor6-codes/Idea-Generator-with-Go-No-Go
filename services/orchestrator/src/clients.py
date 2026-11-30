@@ -20,6 +20,7 @@ from contracts import (
     Verdict,
     VerdictRequest,
 )
+from src.cache import HttpCache
 
 M = TypeVar("M", bound=BaseModel)
 
@@ -67,6 +68,7 @@ class Deps:
     niches: Niches
     ideation: Ideation
     store: Store
+    cache: HttpCache | None = None
 
 
 class Costed(list[dict[str, Any]]):
@@ -148,6 +150,11 @@ class HttpIdeation(_Http):
 
 
 class HttpStore(_Http):
+    async def record_approval(self, run_id: str, action: str, cost: float, approved: bool) -> None:
+        a = await self.post_json(f"/runs/{run_id}/approvals", {"action": action, "estimated_cost": cost})
+        await self.post_json(f"/runs/{run_id}/approvals/{a['id']}",
+                             {"decision": "approved" if approved else "declined"})
+
     async def create_run(self, run_id: str, user_id: str, kind: str) -> None:
         await self.post_json("/runs", {"run_id": run_id, "user_id": user_id, "kind": kind})
 
@@ -173,4 +180,5 @@ def http_deps(s: Any, client: httpx.AsyncClient) -> Deps:
     return Deps(kb=HttpKB(s.kb_url, client), scorers=HttpScorers(s.scorers_url, client),
                 verdict=HttpVerdict(s.verdict_url, client), critic=HttpCritic(s.critic_url, client),
                 niches=HttpNiches(s.niche_url, client), ideation=HttpIdeation(s.ideation_url, client),
-                store=HttpStore(s.profile_url, client))
+                store=HttpStore(s.profile_url, client),
+                cache=HttpCache(s, client) if s.profile_url else None)

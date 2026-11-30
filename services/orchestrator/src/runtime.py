@@ -127,6 +127,7 @@ class RunContext:
     verdict_request: Any = None  # the original VerdictRequest; challenges always start from it
     accepted: list[str] = field(default_factory=list)  # dimensions of accepted objections
     evidence: dict[str, dict[str, str]] = field(default_factory=dict)  # id -> source, url, quote
+    on_approval: Callable[[str, float, bool], Awaitable[None]] | None = None
     budget_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     error: str | None = None
     _waiter: asyncio.Future[Any] | None = None
@@ -174,6 +175,11 @@ class RunContext:
                                          "estimated_cost_usd": cost, "pages": pages}))
         await self.tracer.record("user", "decision", tool="approval", input=action,
                                  output="approved" if ok else "declined")
+        if self.on_approval:
+            try:
+                await self.on_approval(action, cost, ok)
+            except Exception as e:  # noqa: BLE001 - the decision still holds; it is in the trace too
+                log.warning("could not save the approval: %s", e)
         if ok:
             b = self.budget
             b.extra_cost += max(0.0, b.cost + b.reserved_cost + cost - b.limits.max_cost_usd - b.extra_cost)
