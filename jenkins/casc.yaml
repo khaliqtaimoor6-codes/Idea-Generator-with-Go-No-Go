@@ -24,13 +24,18 @@ credentials:
               fileName: kubeconfig
               secretBytes: "${readFileBase64:/run/jenkins-secrets/kubeconfig}"
 jobs:
-  - script: >
-      pipelineJob('idea-validator') {
-        definition { cpsScm {
-          scm { git {
-            remote { url('https://github.com/khaliqtaimoor6-codes/Idea-Generator-with-Go-No-Go.git') }
-            branch(System.getenv('PIPELINE_BRANCH') ?: 'main')
+  # One job per branch. Pointing one job at different branches makes polling compare against the branch of the
+  # last successful build, so it finds "changes" for ever and rebuilds in a loop.
+  - script: |
+      def extra = System.getenv('EXTRA_BRANCH')
+      ([ 'main' ] + (extra ? [extra] : [])).each { b ->
+        pipelineJob(b == 'main' ? 'idea-validator' : 'idea-validator-' + b.replace('/', '-')) {
+          definition { cpsScm {
+            scm { git {
+              remote { url('https://github.com/khaliqtaimoor6-codes/Idea-Generator-with-Go-No-Go.git') }
+              branch('refs/heads/' + b)
+            } }
+            scriptPath('Jenkinsfile')
           } }
-          scriptPath('Jenkinsfile')
-        } }
+        }
       }

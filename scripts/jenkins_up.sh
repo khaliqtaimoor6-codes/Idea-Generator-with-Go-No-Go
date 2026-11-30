@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build and start Jenkins next to the k3d cluster. Login: admin, password in jenkins/.secrets/admin-password.
 # It listens on 127.0.0.1 only. It holds the Docker socket, which is root on the Docker host: never expose it.
-# PIPELINE_BRANCH picks the branch to deliver (default main).
+# EXTRA_BRANCH adds a second job that delivers another branch (to try a pipeline change).
 set -eu
 cd "$(dirname "$0")/.."
 S=jenkins/.secrets
@@ -17,7 +17,7 @@ SOCK_GID=$(MSYS_NO_PATHCONV=1 docker run --rm -v /var/run/docker.sock:/var/run/d
   --entrypoint stat idea-jenkins -c %g /var/run/docker.sock)
 HERE=$(pwd -W 2>/dev/null || pwd)
 MSYS_NO_PATHCONV=1 docker run -d --name idea-jenkins --network k3d-idea-validator \
-  -p 127.0.0.1:8081:8080 --group-add "$SOCK_GID" -e PIPELINE_BRANCH="${PIPELINE_BRANCH:-main}" \
+  -p 127.0.0.1:8081:8080 --group-add "$SOCK_GID" -e EXTRA_BRANCH="${EXTRA_BRANCH:-}" \
   -v idea_jenkins_home:/var/jenkins_home \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$HERE/$S:/run/jenkins-secrets:ro" idea-jenkins >/dev/null
