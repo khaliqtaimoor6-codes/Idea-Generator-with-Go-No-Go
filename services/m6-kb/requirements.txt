@@ -1,0 +1,6 @@
+psycopg2-binary==2.9.9
+qdrant-client==1.7.4
+sentence-transformers==2.2.2
+fastapi==0.115.5
+uvicorn==0.32.1
+pydantic==2.9.2
