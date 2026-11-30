@@ -21,4 +21,9 @@ MSYS_NO_PATHCONV=1 docker run -d --name idea-jenkins --network k3d-idea-validato
   -v idea_jenkins_home:/var/jenkins_home \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$HERE/$S:/run/jenkins-secrets:ro" idea-jenkins >/dev/null
+# Jenkins may load its job list just before a newly added job is written; a restart makes it visible
+if [ -n "${EXTRA_BRANCH:-}" ]; then
+  i=0; until curl -fs -o /dev/null http://localhost:8081/login || [ $i -ge 40 ]; do i=$((i + 1)); sleep 3; done
+  docker restart idea-jenkins >/dev/null
+fi
 echo "Jenkins: http://localhost:8081 (user admin, password in $S/admin-password)"
