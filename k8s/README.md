@@ -41,9 +41,19 @@ kubectl rollout undo deploy/gateway -n idea-validator       # rollback
 
 ## Requests and limits
 
-The current values are starting estimates. Before the report, run a few Validate and Discover runs,
-read `kubectl top pods`, and set requests near typical use and limits near peak plus headroom. Record
-how you measured.
+Measured with `kubectl top pods` every 6 s while three end-to-end runs went through the ingress (k3d, 1 node,
+Bajwa's services as stubs). Peak memory / CPU per pod:
+
+| Pod | Memory | CPU | | Pod | Memory | CPU |
+|---|---|---|---|---|---|---|
+| ideation (stub) | 97Mi | 208m | | postgres | 45Mi | 29m |
+| profile | 90Mi | 317m | | verdict | 42Mi | 7m |
+| agentops | 52Mi | 25m | | qdrant (empty) | 19Mi | 1m |
+| gateway | 47Mi | 252m | | ui | 14Mi | 2m |
+| orchestrator | 46Mi | 54m | | redis | 7Mi | 10m |
+
+profile's CPU peak was close to its 400m limit (password hashing), so its limit is 600m. ideation requests 128Mi.
+Measure again with real models and data; stubs say nothing about M6, M9 or M10.
 
 ## Notes
 
