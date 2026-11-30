@@ -16,6 +16,7 @@ resources:
   - apps/agentops.yaml
   - apps/gateway.yaml
   - apps/ui.yaml
+  - apps/ideation.yaml
   # Bajwa adds apps/{tools,scouts,kb,niche,validators,model-server,critic}.yaml here
 configMapGenerator:
   - name: verdict-config
