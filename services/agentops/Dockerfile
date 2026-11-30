@@ -10,6 +10,8 @@ RUN useradd -m app && mkdir -p /data/traces /data/reports && chown -R app /data
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY services/agentops/src/ ./src/
+COPY prompts/ ./prompts/
+COPY rubrics/ ./rubrics/
 ENV TRACE_DIR=/data/traces REPORTS_DIR=/data/reports REGISTRY_ROOT=/app
 USER app
 EXPOSE 8000
