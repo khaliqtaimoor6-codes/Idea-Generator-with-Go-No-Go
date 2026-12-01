@@ -1,6 +1,7 @@
-"""Tests for the M9 Validation scorers stub."""
+"""Tests for the M9 Validation scorers (stub mode and real path)."""
 from __future__ import annotations
 
+import httpx
 from fastapi.testclient import TestClient
 
 from contracts import (
@@ -9,9 +10,44 @@ from contracts import (
     ScoreIdeaRequest,
     ScoreIdeaResponse,
 )
-from src.main import app
+from src.config import Settings
+from src.main import app, create_app
 
 client = TestClient(app)
+
+
+def real_settings() -> Settings:
+    return Settings(
+        stub_mode=False,
+        service_name="validators",
+        version="0.2.0",
+        model_url="http://model:8000",
+        tools_url="http://tools:8000",
+        agentops_url="",
+        request_timeout=5.0,
+        hosted_model="claude-opus-5-5",
+    )
+
+
+class FakeModel:
+    def __init__(self, mode: str = "ok") -> None:
+        self.mode = mode
+
+    def __call__(self, req: httpx.Request) -> httpx.Response:
+        if self.mode == "model_fail" and req.url.path == "/score":
+            return httpx.Response(500)
+        if self.mode == "hosted_fail":
+            return httpx.Response(500)
+        return httpx.Response(
+            200,
+            json={"score": 4.0, "confidence": 0.75, "reason": "evidence-backed"},
+        )
+
+
+def real_client(mode: str = "ok") -> TestClient:
+    return TestClient(
+        create_app(settings=real_settings(), transport=httpx.MockTransport(FakeModel(mode)))
+    )
 
 REQ = ScoreIdeaRequest(
     run_id="run_ab12",
@@ -84,3 +120,40 @@ def test_scorer_dimensions_match_contract():
         json=REQ.model_copy(update={"scorer": "risk"}).model_dump(mode="json"),
     ).json()
     assert r["risk_blocker"] is None
+
+
+# --- real-mode tests ----------------------------------------------------------
+
+
+def test_real_scores_cite_evidence():
+    c = real_client()
+    res = c.post("/score-idea", json=REQ.model_dump(mode="json"))
+    assert res.status_code == 200
+    data = res.json()
+    ScoreIdeaResponse(**data)
+    assert all(s["evidence_ids"] == ["card_8f21#c2"] for s in data["scores"])
+    assert {s["dimension"] for s in data["scores"]} == {"competition", "differentiation"}
+    assert all(s["score"] == 4.0 for s in data["scores"])
+
+
+def test_abstention_without_evidence():
+    c = real_client()
+    body = REQ.model_copy(update={"evidence": []}).model_dump(mode="json")
+    data = c.post("/score-idea", json=body).json()
+    for s in data["scores"]:
+        assert s["score"] == 0.0 and s["confidence"] == 0.0
+        assert "abstained" in s["reason"]
+
+
+def test_hosted_fallback_when_model_down():
+    c = real_client(mode="model_fail")
+    data = c.post("/score-idea", json=REQ.model_dump(mode="json")).json()
+    assert "fallback" in data["model"]
+
+
+def test_risk_blocker_none_in_real_mode():
+    c = real_client()
+    body = REQ.model_copy(update={"scorer": "risk"}).model_dump(mode="json")
+    data = c.post("/score-idea", json=body).json()
+    assert data["risk_blocker"] is None
+    assert {s["dimension"] for s in data["scores"]} == {"risk"}
