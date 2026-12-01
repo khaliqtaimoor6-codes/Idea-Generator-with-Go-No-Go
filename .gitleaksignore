@@ -1,0 +1,25 @@
+# Jenkins plugin versions that look like API keys. Each was checked against updates.jenkins.io.
+# Exact findings only: the rule and the file are still scanned.
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:2
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:3
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:4
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:5
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:7
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:9
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:10
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:16
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:19
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:22
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:24
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:27
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:31
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:34
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:35
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:36
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:48
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:49
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:50
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:53
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:54
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:60
+f01f4de7fa1dab2b7426eb7233d43fec33d5d822:jenkins/plugins.txt:generic-api-key:67

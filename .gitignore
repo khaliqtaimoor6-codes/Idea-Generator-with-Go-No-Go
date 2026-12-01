@@ -13,3 +13,5 @@ dist/
 *.safetensors
 traces/
 *.db
+jenkins/.secrets/
+.release.yaml
