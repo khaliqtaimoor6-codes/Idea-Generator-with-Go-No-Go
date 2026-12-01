@@ -31,6 +31,7 @@ jobs:
       - run: cd services/tools && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/scouts && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/model-server && mypy --ignore-missing-imports src && pytest -q
+      - run: pytest -q eval/retrieval  # retrieval quality gate (recall@5)
 
   docker-build:
     runs-on: ubuntu-latest
