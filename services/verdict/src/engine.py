@@ -1,6 +1,7 @@
 """M11 Verdict Engine: deterministic rules from Description section 5. No LLM here."""
 from __future__ import annotations
 
+import itertools
 from typing import Literal
 
 from contracts import (
@@ -15,9 +16,11 @@ from contracts import (
 )
 from src.config import VerdictConfig
 
-ENGINE_VERSION = "m11@v1"
+ENGINE_VERSION = "m11@v2"
 FLOOR_DIMS = DIMENSIONS[:5]  # the floor applies to the first five dimensions
 WHATIF_STEP = 0.5
+GATE_NEEDS = {"feasibility": Dimension.feasibility, "risk": Dimension.risk,
+              "duplicate": Dimension.competition}
 
 Values = dict[Dimension, float]
 Weights = dict[str, float]
@@ -97,25 +100,56 @@ def _is_stable_go(values: Values, weights: Weights, scores: dict[Dimension, Dime
     return label == "GO" and sensitivity(values, weights, scores, "GO", cfg)["flipped"] == 0
 
 
+# What to do, never which score to reach: this text becomes part of the idea, so a target score in it
+# would tell the scorer its answer.
+ADVICE: dict[Dimension, str] = {
+    Dimension.demand_pain: "Focus on one recurring complaint that several sources report",
+    Dimension.competition: "Narrow to a smaller user group that current products ignore",
+    Dimension.differentiation: "Build around one feature that the closest products lack",
+    Dimension.feasibility: "Cut the first version to one core feature that fits your hours and skills",
+    Dimension.risk: "Remove the part that handles sensitive data or depends on one platform",
+    Dimension.learning: "Add a component that teaches a skill you want to show",
+}
+
+
 def what_would_make_go(values: Values, weights: Weights, scores: dict[Dimension, DimensionScore],
                        cfg: VerdictConfig, limit: int = 3) -> list[WhatIfChange]:
-    """Smallest single-dimension increase giving a stable GO; weakest dimension first on ties."""
-    found: list[tuple[float, float, WhatIfChange]] = []
-    for d in DIMENSIONS:
-        step = 1
-        while values[d] + step * WHATIF_STEP <= 5.0 + 1e-9:
-            v = dict(values)
-            v[d] = values[d] + step * WHATIF_STEP
-            if _is_stable_go(v, weights, scores, cfg):
-                change = WhatIfChange(
-                    change=f"Raise {d.value} from {values[d]:g} to {v[d]:g}", dimension=d,
-                    new_score_value=v[d], new_score=round(weighted_score(v, weights), 2),
-                    new_verdict="GO")
-                found.append((step * WHATIF_STEP, values[d], change))
-                break
-            step += 1
-    found.sort(key=lambda t: (t[0], t[1]))
-    return [c for _, _, c in found[:limit]]
+    """Smallest change that gives GO: one dimension if possible, otherwise two; stable GO preferred.
+    Within the same size, the weakest dimension comes first."""
+    options: list[tuple[Dimension, ...]] = [(d,) for d in DIMENSIONS]
+    pairs: list[tuple[Dimension, ...]] = list(itertools.combinations(DIMENSIONS, 2))
+    for group in (options, pairs):
+        for stable in (True, False):
+            found: list[tuple[float, float, WhatIfChange]] = []
+            for dims in group:
+                hit = _smallest_raise(dims, values, weights, scores, cfg, stable)
+                if hit:
+                    delta, new = hit
+                    found.append((delta, sum(values[d] for d in dims), WhatIfChange(
+                        change=" and ".join(ADVICE[d] if k == 0 else ADVICE[d][0].lower() + ADVICE[d][1:]
+                                            for k, d in enumerate(dims)),
+                        dimension=dims[0], new_score_value=new[dims[0]],
+                        new_score=round(weighted_score(new, weights), 2), new_verdict="GO")))
+            if found:
+                found.sort(key=lambda f: (f[0], f[1]))
+                return [c for _, _, c in found[:limit]]
+    return []
+
+
+def _smallest_raise(dims: tuple[Dimension, ...], values: Values, weights: Weights,
+                    scores: dict[Dimension, DimensionScore], cfg: VerdictConfig,
+                    stable: bool) -> tuple[float, Values] | None:
+    best: tuple[float, Values] | None = None
+    steps = [[k * WHATIF_STEP for k in range(1, int((5 - values[d]) / WHATIF_STEP + 1e-9) + 1)] for d in dims]
+    for combo in itertools.product(*steps):
+        delta = sum(combo)
+        if best and delta >= best[0]:
+            continue
+        new = {**values, **{d: values[d] + x for d, x in zip(dims, combo, strict=True)}}
+        is_go = classify(new, weights, cfg)[0] == "GO"
+        if is_go and (not stable or _is_stable_go(new, weights, scores, cfg)):
+            best = (delta, new)
+    return best
 
 
 def apply_challenges(scores: list[DimensionScore],
@@ -175,6 +209,10 @@ def decide(req: VerdictRequest, cfg: VerdictConfig) -> Verdict:
         missing = [d.value for d in DIMENSIONS if not scores[d].evidence_ids and scores[d].confidence == 0]
         if missing:  # an abstention is not a score of 0: counting it would be a guess
             label = "INSUFFICIENT_EVIDENCE"
+            score = None
+            for gate, needs in GATE_NEEDS.items():  # a gate nobody could check did not "pass"
+                if needs.value in missing:
+                    del gates[gate]
             reasons.append(f"No evidence-backed score for: {', '.join(missing)}.")
         elif conf < cfg.min_confidence:
             label = "INSUFFICIENT_EVIDENCE"

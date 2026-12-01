@@ -201,3 +201,36 @@ def test_a_failed_gate_still_wins_over_an_abstention():
     r = make_req(blocker="illegal")
     r.scores[0] = r.scores[0].model_copy(update={"score": 0.0, "confidence": 0.0, "evidence_ids": []})
     assert decide(r, CFG).verdict == "NO-GO"
+
+
+def test_portfolio_60_needs_two_changes_and_gets_them():
+    v = decide(make_req({d: 3.0 for d in PORTFOLIO}), CFG)  # no single raise is enough
+    assert (v.verdict, v.score) == ("PIVOT", 60.0)
+    assert v.what_would_make_go and all(" and " in w.change and w.new_score >= 70 for w in v.what_would_make_go)
+
+
+@pytest.mark.parametrize("goal", ["startup", "portfolio", "course_project"])
+@pytest.mark.parametrize("level", [1.0, 2.0, 2.5, 3.0, 3.4])
+def test_every_suggestion_really_reaches_go_or_there_is_none(goal, level):
+    v = decide(make_req({d: level for d in PORTFOLIO}, goal=goal), CFG)
+    if level >= 3.0:
+        assert v.what_would_make_go
+    for w in v.what_would_make_go:
+        assert w.new_verdict == "GO" and w.new_score >= CFG.t_go
+
+
+def test_advice_never_contains_a_target_score():
+    for d in (2.5, 3.0, 3.4):
+        for w in decide(make_req({k: d for k in PORTFOLIO}), CFG).what_would_make_go:
+            assert not any(ch.isdigit() for ch in w.change)
+
+
+def test_unscored_dimensions_show_no_score_and_no_passed_gate():
+    r = make_req()
+    r.scores[:] = [s.model_copy(update={"score": 0.0, "confidence": 0.0, "evidence_ids": []}) for s in r.scores]
+    v = decide(r, CFG)
+    assert v.score is None and set(v.gates) == {"evidence"}
+
+
+def test_ready_reports_the_engine_version_used_as_cache_version():
+    assert client.get("/ready").json()["config"] == f"{CFG.version}/m11@v2"

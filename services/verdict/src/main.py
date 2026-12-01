@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from contracts import Dimension, Verdict, VerdictRequest
 from src.config import load_config
-from src.engine import apply_challenges, decide
+from src.engine import ENGINE_VERSION, apply_challenges, decide
 
 app = FastAPI(title="verdict-engine")
 CONFIG = load_config()
@@ -30,7 +30,8 @@ def health() -> dict[str, str]:
 
 @app.get("/ready")
 def ready() -> dict[str, str]:
-    return {"status": "ready", "config": CONFIG.version}
+    # the verdict cache keys on this, so old answers do not survive a rule or an engine change
+    return {"status": "ready", "config": f"{CONFIG.version}/{ENGINE_VERSION}"}
 
 
 @app.post("/verdict", response_model=Verdict)

@@ -41,7 +41,7 @@ export function VerdictCard({ verdict: v, evidence, onChallenge, onApplyWhatIf }
       <dl class="kpis">
         <div><dt>Score</dt><dd>{v.score === null ? "—" : v.score.toFixed(1)}</dd></div>
         <div><dt>Confidence</dt><dd>{Math.round(v.confidence * 100)}%</dd></div>
-        <div><dt>Weakest</dt><dd>{v.weakest_dimension ? DIMENSION_LABELS[v.weakest_dimension] : "—"}</dd></div>
+        <div><dt>Weakest</dt><dd>{v.weakest_dimension && v.score !== null ? DIMENSION_LABELS[v.weakest_dimension] : "—"}</dd></div>
       </dl>
 
       {v.reasons.length > 0 && (
@@ -54,8 +54,8 @@ export function VerdictCard({ verdict: v, evidence, onChallenge, onApplyWhatIf }
 
       <h3>Gates</h3>
       <ul class="gates">
-        {Object.entries(v.gates).map(([g, r]) => (
-          <li key={g} class={r}>{g}: {r}</li>
+        {["evidence", "feasibility", "risk", "duplicate"].map((g) => (
+          <li key={g} class={v.gates[g] ?? "muted"}>{g}: {v.gates[g] ?? "not checked"}</li>
         ))}
       </ul>
 
@@ -66,7 +66,7 @@ export function VerdictCard({ verdict: v, evidence, onChallenge, onApplyWhatIf }
           {v.scores.map((s) => (
             <tr key={s.dimension} data-testid={`row-${s.dimension}`}>
               <td title={s.reason}>{DIMENSION_LABELS[s.dimension] ?? s.dimension}</td>
-              <td>{s.score.toFixed(1)}</td>
+              <td>{s.evidence_ids.length === 0 && s.confidence === 0 ? "—" : s.score.toFixed(1)}</td>
               <td>{v.weights[s.dimension] ?? "—"}</td>
               <td>{Math.round(s.confidence * 100)}%</td>
               <td>
@@ -74,7 +74,7 @@ export function VerdictCard({ verdict: v, evidence, onChallenge, onApplyWhatIf }
                   s.evidence_ids.map((id) => <EvidenceLink key={id} id={id} evidence={evidence} />)}
               </td>
               <td>
-                {onChallenge && (
+                {onChallenge && s.evidence_ids.length > 0 && (
                   <button type="button" class="link" onClick={() => challenge(s)}>Challenge</button>
                 )}
                 {notes[s.dimension] && <span class="note">{notes[s.dimension]}</span>}
