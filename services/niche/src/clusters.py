@@ -1,0 +1,72 @@
+"""Niche clustering and trend labels from the KB card snapshot.
+
+Groups cards by their `niche_tags`, builds monthly time series from
+`published_at`, labels each niche rising/flat/saturated by least-squares slope,
+and derives gaps from recurring complaint phrases that cite evidence ids.
+"""
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+
+def load_cards(path: Path) -> list[dict[str, Any]]:
+    if not path or not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def _month(date: str) -> str:
+    return date[:7]
+
+
+def _slope(series: list[int]) -> float:
+    """Least-squares slope over equally spaced monthly buckets."""
+    if len(series) < 2:
+        return 0.0
+    n = len(series)
+    xs = list(range(n))
+    mx = sum(xs) / n
+    my = sum(series) / n
+    num = sum((x - mx) * (y - my) for x, y in zip(xs, series, strict=True))
+    den = sum((x - mx) ** 2 for x in xs)
+    return num / den if den else 0.0
+
+
+def cluster(cards: list[dict[str, Any]], rising: float, saturated: float,
+            min_size: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    by_niche: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for c in cards:
+        for niche in c.get("niche_tags", []) or []:
+            by_niche[niche].append(c)
+
+    niches: list[dict[str, Any]] = []
+    gaps: list[dict[str, Any]] = []
+    complaint = re.compile(r"(hard|difficult|no tool|problem|pain|lack|need)", re.I)
+    for niche, members in sorted(by_niche.items()):
+        monthly: Counter[str] = Counter()
+        for c in members:
+            if c.get("published_at"):
+                monthly[_month(c["published_at"])] += 1
+        months = sorted(monthly)
+        series = [monthly[m] for m in months]
+        slope = _slope(series)
+        trend = "rising" if slope >= rising else "saturated" if slope <= saturated else "flat"
+        if len(members) >= min_size:
+            niches.append({
+                "name": niche, "trend": trend, "size": len(members),
+                "trend_slope": round(slope, 3),
+                "monthly": [{"month": m, "launches": monthly[m], "mentions": monthly[m]} for m in months],
+            })
+        for c in members:
+            for chunk in c.get("chunks", []):
+                text = chunk.get("text", "")
+                if complaint.search(text):
+                    gaps.append({
+                        "niche": niche, "gap": text[:200],
+                        "evidence_ids": [f"{c['id']}#{chunk.get('index', 0)}"],
+                    })
+    return niches, gaps[:20]
