@@ -14,8 +14,9 @@ class Settings:
     allowed_domains: list[str]
     rate_limit_per_domain: float  # requests per second per domain
     request_timeout: float
-    max_retries: int
+    max_retries: int  # retries for 5xx / network errors only, never for 4xx
     backoff_base: float
+    user_agent: str
 
 
 def load_settings() -> Settings:
@@ -25,10 +26,11 @@ def load_settings() -> Settings:
         version=os.environ.get("SERVICE_VERSION", "0.1.0"),
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY"),
         allowed_domains=[
-            d.strip()
+            d.strip().lower()
             for d in os.environ.get(
                 "ALLOWED_DOMAINS",
-                "news.ycombinator.com,api.github.com,raw.githubusercontent.com",
+                "hacker-news.firebaseio.com,api.github.com,raw.githubusercontent.com,"
+                "api.anthropic.com,www.reddit.com,reddit.com,oauth.reddit.com",
             ).split(",")
             if d.strip()
         ],
@@ -36,4 +38,7 @@ def load_settings() -> Settings:
         request_timeout=float(os.environ.get("REQUEST_TIMEOUT", "15.0")),
         max_retries=int(os.environ.get("MAX_RETRIES", "3")),
         backoff_base=float(os.environ.get("BACKOFF_BASE", "1.0")),
+        user_agent=os.environ.get(
+            "USER_AGENT", "IdeaValidatorToolLayer/0.2 (+course project; contact: course staff)"
+        ),
     )
