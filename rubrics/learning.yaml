@@ -2,7 +2,7 @@ dimension: learning
 version: 2
 scale: 0-5            # higher is better for the student
 anchors:
-  5: "Student learns multiple new relevant skills with clear growth path."
+  5: "Student learns multiple new relevant skills with a clear growth path."
   4: "Student learns one new relevant skill meaningfully."
   3: "Student practices existing skills in a new context."
   2: "Minimal new learning; mostly familiar territory."
@@ -11,5 +11,9 @@ anchors:
 features: [skills_match, available_hours, team_size, compute]
 output_schema: score, confidence, evidence_ids, reason
 examples:
-  - { input: "build full-stack app learning React and Postgres", expected: { score: 4, evidence_ids: ["card_33b4#c1"] } }
-  - { input: "use existing template with no changes", expected: { score: 1, evidence_ids: [] } }
+  - { input: "learn React, Postgres and deployment in one project", expected: { score: 5, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "learn one new skill such as vector search", expected: { score: 4, evidence_ids: ["card_77a1#c0"] } }
+  - { input: "use known Python skills in a new domain", expected: { score: 3, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "repeat a CRUD app with familiar stack", expected: { score: 2, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "use an unchanged template", expected: { score: 1, evidence_ids: ["card_99e2#c0"] } }
+  - { input: "no learning value", expected: { score: 0, evidence_ids: [] } }

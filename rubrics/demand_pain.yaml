@@ -3,13 +3,17 @@ version: 3
 scale: 0-5            # higher is better for the student
 anchors:
   5: "Five or more independent sources on 2+ platforms show the same recurring problem, with growth in the last 6 months."
-  4: "Three or four independent sources show the same recurring problem, with some growth signals."
-  3: "Two or three sources show the problem, no clear growth."
-  2: "A single source mentions the problem weakly."
+  4: "Three or four independent sources show the problem with some growth signals."
+  3: "Two or three sources show the problem; no clear growth."
+  2: "A single source mentions the problem."
   1: "Vague or isolated mention of discomfort."
   0: "No evidence of the problem."
 features: [n_sources, n_platforms, complaint_count, trend_growth]
 output_schema: score, confidence, evidence_ids, reason
 examples:
-  - { input: "students complain about finding study partners", expected: { score: 5, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "six posts on HN and GitHub in the last 3 months about the same pain", expected: { score: 5, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "four independent sources mention the problem", expected: { score: 4, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "two sources show the problem", expected: { score: 3, evidence_ids: ["card_77a1#c0"] } }
+  - { input: "one Hacker News thread mentions the pain", expected: { score: 2, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "one vague complaint in a comment", expected: { score: 1, evidence_ids: ["card_99e2#c0"] } }
   - { input: "no one talks about this", expected: { score: 0, evidence_ids: [] } }

@@ -2,14 +2,18 @@ dimension: differentiation
 version: 2
 scale: 0-5            # higher is better for the student
 anchors:
-  5: "Clear unique positioning with defensible moat; users would switch specifically for this."
+  5: "Clear unique positioning with a defensible moat; users would switch specifically for this."
   4: "Distinct angle and at least one unique feature competitors lack."
   3: "Some differentiation but overlap with existing solutions."
   2: "Minimal differentiation; mostly me-too."
   1: "Nearly identical to existing products."
-  0: "Duplicate product already exists with same core features."
+  0: "Duplicate product already exists with the same core features."
 features: [duplicate_product, n_competitors, differentiation_score]
 output_schema: score, confidence, evidence_ids, reason
 examples:
-  - { input: "AI study partner matching with timetable integration", expected: { score: 4, evidence_ids: ["card_8f21#c2"] } }
-  - { input: "generic todo list app", expected: { score: 1, evidence_ids: [] } }
+  - { input: "unique moat, users would switch for it", expected: { score: 5, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "unique feature competitors lack", expected: { score: 4, evidence_ids: ["card_77a1#c0"] } }
+  - { input: "some differentiation but clear overlap", expected: { score: 3, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "minimal differentiation, mostly me-too", expected: { score: 2, evidence_ids: ["card_99e2#c0"] } }
+  - { input: "nearly identical to an existing product", expected: { score: 1, evidence_ids: ["card_99e2#c0"] } }
+  - { input: "exact duplicate core features exist", expected: { score: 0, evidence_ids: ["card_99e2#c0"] } }
