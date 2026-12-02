@@ -1,12 +1,7 @@
 """M4 Scout agents: fetch public idea sources through M5 Tool Layer.
 
-Sources:
-  - Hacker News Firebase API (top stories)
-  - GitHub REST API (search repositories)
-  - Reddit JSON (r/entrepreneur hot)
-
-Each source is fetched independently through M5 /fetch; one source failing
-does not block the others.  Runs as a CronJob and on demand.
+Each item is shaped for M6i ingestion: {name, summary, url, source}.
+No usernames or private data. Sources support paging so we can reach 1,500 cards.
 """
 from __future__ import annotations
 
@@ -19,12 +14,9 @@ from typing import Any
 
 import httpx
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from src.config import load_settings
-
-app = FastAPI(title="scouts")
-SETTINGS = load_settings()
+from src.config import Settings, load_settings
 
 
 class SourceResult(BaseModel):
@@ -35,6 +27,8 @@ class SourceResult(BaseModel):
 
 class ScoutIn(BaseModel):
     sources: list[str] | None = None
+    pages: int = Field(default=1, ge=1, le=20)
+    per_page: int = Field(default=100, ge=1, le=100)
 
 
 class ScoutOut(BaseModel):
@@ -42,131 +36,120 @@ class ScoutOut(BaseModel):
     fetched_at: str
 
 
-async def _fetch_json(client: httpx.AsyncClient, url: str) -> Any:
-    resp = await client.post(
-        f"{SETTINGS.tools_url}/fetch",
-        json={"url": url},
-        timeout=SETTINGS.request_timeout,
-    )
+def _item(name: str, summary: str, url: str, source: str) -> dict[str, str]:
+    """Shape consumed by M6i ingestion (contracts.IdeaCard fields)."""
+    return {"name": name[:200], "summary": summary[:1000], "url": url, "source": source}
+
+
+async def _fetch_json(client: httpx.AsyncClient, s: Settings, url: str) -> Any:
+    resp = await client.post(f"{s.tools_url}/fetch", json={"url": url}, timeout=s.request_timeout)
     if resp.status_code >= 400:
-        raise RuntimeError(f"M5 /fetch returned {resp.status_code}: {resp.text}")
+        raise RuntimeError(f"M5 /fetch returned {resp.status_code}")
     data = resp.json()
-    return data.get("body", "")
+    body = data.get("body", "")
+    return json.loads(body) if isinstance(body, str) else body
 
 
-async def _fetch_hn(client: httpx.AsyncClient, limit: int = 10) -> list[dict[str, Any]]:
-    body = await _fetch_json(
-        client, "https://hacker-news.firebaseio.com/v0/topstories.json"
-    )
-    ids = json.loads(body) if isinstance(body, str) else body
-    items: list[dict[str, Any]] = []
-    for iid in ids[:limit]:
-        try:
-            item_body = await _fetch_json(
-                client, f"https://hacker-news.firebaseio.com/v0/item/{iid}.json"
-            )
-            item = json.loads(item_body) if isinstance(item_body, str) else item_body
-            if item and item.get("title"):
-                items.append(
-                    {
-                        "title": item.get("title", ""),
-                        "url": item.get("url", ""),
-                        "source": "hackernews",
-                        "score": item.get("score", 0),
-                        "by": item.get("by", ""),
-                    }
-                )
-        except Exception:
-            continue
-    return items
+async def _fetch_hn(client: httpx.AsyncClient, s: Settings, body: ScoutIn) -> list[dict[str, str]]:
+    """Hacker News Firebase API, paged through topstories."""
+    ids = await _fetch_json(client, s, "https://hacker-news.firebaseio.com/v0/topstories.json")
+    out: list[dict[str, str]] = []
+    start = 0
+    for _ in range(body.pages):
+        page = ids[start : start + body.per_page]
+        if not page:
+            break
+        for iid in page:
+            try:
+                it = await _fetch_json(client, s, f"https://hacker-news.firebaseio.com/v0/item/{iid}.json")
+                if it and it.get("title"):
+                    url = it.get("url", f"https://news.ycombinator.com/item?id={iid}")
+                    out.append(_item(it["title"], it.get("text", it["title"])[:1000], url, "hackernews"))
+            except Exception:
+                continue
+        start += body.per_page
+    return out
 
 
-async def _fetch_github(client: httpx.AsyncClient, limit: int = 10) -> list[dict[str, Any]]:
-    body = await _fetch_json(
-        client,
-        "https://api.github.com/search/repositories?q=startup+tool&sort=updated&order=desc"
-        f"&per_page={limit}",
-    )
-    data = json.loads(body) if isinstance(body, str) else body
-    items: list[dict[str, Any]] = []
-    for repo in data.get("items", []):
-        items.append(
-            {
-                "title": repo.get("full_name", ""),
-                "url": repo.get("html_url", ""),
-                "source": "github",
-                "score": repo.get("stargazers_count", 0),
-                "by": repo.get("owner", {}).get("login", ""),
-            }
-        )
-    return items
+async def _fetch_github(client: httpx.AsyncClient, s: Settings, body: ScoutIn) -> list[dict[str, str]]:
+    """GitHub REST search with page parameter."""
+    out: list[dict[str, str]] = []
+    for page in range(1, body.pages + 1):
+        url = ("https://api.github.com/search/repositories?q=startup+tool&sort=updated&order=desc"
+               f"&per_page={body.per_page}&page={page}")
+        data = await _fetch_json(client, s, url)
+        repos = data.get("items", []) if isinstance(data, dict) else []
+        for repo in repos:
+            out.append(_item(repo.get("full_name", ""),
+                             (repo.get("description") or repo.get("full_name", ""))[:1000],
+                             repo.get("html_url", ""), "github"))
+        if not repos:
+            break
+    return out
 
 
-async def _fetch_reddit(client: httpx.AsyncClient, limit: int = 10) -> list[dict[str, Any]]:
-    body = await _fetch_json(
-        client,
-        f"https://www.reddit.com/r/entrepreneur/hot.json?limit={limit}",
-    )
-    data = json.loads(body) if isinstance(body, str) else body
-    items: list[dict[str, Any]] = []
-    for child in data.get("data", {}).get("children", []):
-        post = child.get("data", {})
-        items.append(
-            {
-                "title": post.get("title", ""),
-                "url": post.get("url", ""),
-                "source": "reddit",
-                "score": post.get("score", 0),
-                "by": post.get("author", ""),
-            }
-        )
-    return items
+async def _fetch_reddit(client: httpx.AsyncClient, s: Settings, body: ScoutIn) -> list[dict[str, str]]:
+    """Reddit public JSON API with after-cursor paging; no usernames."""
+    out: list[dict[str, str]] = []
+    after = ""
+    for _ in range(body.pages):
+        url = f"https://www.reddit.com/r/entrepreneur/hot.json?limit={body.per_page}&raw_json=1"
+        if after:
+            url += f"&after={after}"
+        data = await _fetch_json(client, s, url)
+        children = data.get("data", {}).get("children", []) if isinstance(data, dict) else []
+        for child in children:
+            p = child.get("data", {})
+            out.append(_item(p.get("title", ""), (p.get("selftext") or p.get("title", ""))[:1000],
+                             "https://www.reddit.com" + p.get("permalink", ""), "reddit"))
+        after = data.get("data", {}).get("after", "") if isinstance(data, dict) else ""
+        if not children or not after:
+            break
+    return out
 
 
-SOURCE_FETCHERS: dict[str, Any] = {
-    "hackernews": _fetch_hn,
-    "github": _fetch_github,
-    "reddit": _fetch_reddit,
-}
+FETCHERS: dict[str, Any] = {"hackernews": _fetch_hn, "github": _fetch_github, "reddit": _fetch_reddit}
 
 
-@asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    yield
+def create_app(settings: Settings | None = None,
+               transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+    s = settings or load_settings()
+    client = httpx.AsyncClient(timeout=60.0, transport=transport)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        await client.aclose()
+
+    app = FastAPI(title="scouts", lifespan=lifespan)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/ready")
+    def ready() -> dict[str, object]:
+        return {"status": "ready", "stub_mode": s.stub_mode}
+
+    @app.post("/scout", response_model=ScoutOut)
+    async def scout(body: ScoutIn) -> ScoutOut:
+        sources = body.sources or list(FETCHERS.keys())
+        results: list[SourceResult] = []
+
+        async def one(name: str) -> None:
+            fn = FETCHERS.get(name)
+            if fn is None:
+                results.append(SourceResult(source=name, items=[], error=f"unknown source: {name}"))
+                return
+            try:
+                results.append(SourceResult(source=name, items=await fn(client, s, body)))
+            except Exception as e:
+                results.append(SourceResult(source=name, items=[], error=str(e)[:200]))
+
+        await asyncio.gather(*(one(n) for n in sources))
+        return ScoutOut(results=results, fetched_at=str(time.time()))
+
+    return app
 
 
-app = FastAPI(title="scouts", lifespan=lifespan)
-
-
-@app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
-
-
-@app.get("/ready")
-def ready() -> dict[str, object]:
-    return {"status": "ready", "stub_mode": SETTINGS.stub_mode}
-
-
-@app.post("/scout", response_model=ScoutOut)
-async def scout(body: ScoutIn) -> ScoutOut:
-    sources = body.sources or list(SOURCE_FETCHERS.keys())
-    results: list[SourceResult] = []
-
-    async def _one(name: str) -> None:
-        fn = SOURCE_FETCHERS.get(name)
-        if fn is None:
-            results.append(
-                SourceResult(source=name, items=[], error=f"unknown source: {name}")
-            )
-            return
-        try:
-            async with httpx.AsyncClient(timeout=60.0) as client:
-                items = await fn(client)
-            results.append(SourceResult(source=name, items=items, error=None))
-        except Exception as e:
-            results.append(SourceResult(source=name, items=[], error=str(e)[:200]))
-
-    await asyncio.gather(*(_one(s) for s in sources))
-
-    return ScoutOut(results=results, fetched_at=str(time.time()))
+app = create_app()
