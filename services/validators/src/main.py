@@ -30,6 +30,11 @@ from contracts import (
 )
 from src.config import Settings, load_settings
 
+
+class NoModelJudgement(Exception):
+    """No model produced a real score; the dimension must abstain."""
+
+
 SCORER_DIMS: dict[str, list[Dimension]] = {
     "demand": [Dimension.demand_pain],
     "competition": [Dimension.competition, Dimension.differentiation],
@@ -103,19 +108,19 @@ def create_app(
             endpoints.append((f"{s.model_url}/score", "scorer-lora@v2"))
         if s.tools_url:
             endpoints.append((f"{s.tools_url}/anthropic", f"hosted-fallback({s.hosted_model})"))
-        last = "no model configured"
+        errors = []
         for url, model in endpoints:
             try:
                 res = await client.post(url, json=payload)
                 res.raise_for_status()
                 data = res.json()
                 return (
-                    float(data.get("score", 3.0)), float(data.get("confidence", 0.6)),
+                    float(data["score"]), float(data["confidence"]),
                     str(data.get("reason", f"model score for {dim.value}")), model,
                 )
             except (httpx.HTTPError, ValueError, KeyError) as e:
-                last = f"{model} failed: {type(e).__name__}"
-        return 3.0, 0.4, last, "heuristic-fallback"
+                errors.append(f"{model}: {type(e).__name__}")
+        raise NoModelJudgement("; ".join(errors) or "no model configured")
 
     @app.post("/score-idea", response_model=ScoreIdeaResponse)
     async def score_idea(req: ScoreIdeaRequest) -> ScoreIdeaResponse:
@@ -150,7 +155,19 @@ def create_app(
                     reason="abstained: no evidence ids", rubric_version=f"{d.value}@v2",
                 ))
                 continue
-            score, conf, reason, model = await judge(req, d, feats)
+            try:
+                score, conf, reason, model = await judge(req, d, feats)
+            except NoModelJudgement as e:
+                # Without a real model judgement this dimension abstains. Never
+                # fabricate a 3.0 that would pass every gate.
+                scores.append(DimensionScore(
+                    dimension=d, score=0.0, confidence=0.0,
+                    reason=f"abstained: no model judgement ({str(e)[:150]})",
+                    rubric_version=f"{d.value}@v2",
+                ))
+                await t.record(f"{req.scorer}_scorer", "decision", tool="score",
+                               output=f"{d.value}=abstained", error=str(e)[:200])
+                continue
             model_used = model
             scores.append(DimensionScore(
                 dimension=d, score=score, confidence=conf, evidence_ids=evidence_ids,
@@ -159,16 +176,15 @@ def create_app(
             await t.record(f"{req.scorer}_scorer", "llm_call", tool="score",
                            output=f"{d.value}={score}", model=model)
 
+        # Extra fields come only from the model's judgement, never from cheap
+        # heuristics. With no judgement the dimension abstained, so leave None.
         extra: dict[str, Any] = {}
         if req.scorer == "feasibility":
-            extra["estimated_effort_hours"] = feats["available_hours"] / 2
+            extra["estimated_effort_hours"] = None
         if req.scorer == "risk":
             extra["risk_blocker"] = None
         if req.scorer == "competition":
-            n_competitors = feats["n_sources"]
-            extra["duplicate_product"] = "Existing product" if n_competitors >= 3 else None
-            for sc in scores:
-                sc.features["n_competitors"] = n_competitors
+            extra["duplicate_product"] = None
         return ScoreIdeaResponse(scores=scores, model=model_used, **extra)
 
     return app

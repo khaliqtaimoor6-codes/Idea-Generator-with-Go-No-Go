@@ -157,3 +157,27 @@ def test_risk_blocker_none_in_real_mode():
     data = c.post("/score-idea", json=body).json()
     assert data["risk_blocker"] is None
     assert {s["dimension"] for s in data["scores"]} == {"risk"}
+
+
+def test_no_model_abstains_instead_of_fabricating_score():
+    """Taimoor: a 1-hour student with 'replace Google' must not pass every gate.
+    With no model available, every dimension abstains (score 0, confidence 0).
+    """
+    from src.config import Settings as S
+    from src.main import create_app as ca
+    no_model = S(
+        stub_mode=False, service_name="validators", version="0.2.0",
+        model_url="", tools_url="", agentops_url="", request_timeout=5.0,
+        hosted_model="claude-opus-5-5",
+    )
+    c = TestClient(ca(settings=no_model))
+    body = REQ.model_dump(mode="json")
+    body["idea_text"] = "build a search engine to replace Google"
+    body["profile"]["hours_per_week"] = 1
+    body["profile"]["weeks_available"] = 1
+    for scorer in ("demand", "competition", "feasibility", "risk"):
+        b = dict(body, scorer=scorer)
+        data = c.post("/score-idea", json=b).json()
+        assert all(s["score"] == 0.0 and s["confidence"] == 0.0 for s in data["scores"]), scorer
+        assert data["estimated_effort_hours"] is None or scorer != "feasibility"
+        assert data["duplicate_product"] is None or scorer != "competition"
