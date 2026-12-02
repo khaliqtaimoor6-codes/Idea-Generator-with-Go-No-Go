@@ -63,4 +63,13 @@ describe("VerdictCard (U6, U7, U8, U10)", () => {
     expect(screen.getByText("card_0#c0").closest("a")!.getAttribute("href")).toContain("ycombinator");
     expect(screen.getByText("card_1#c0").closest("a")).toBeNull();
   });
+
+  it("shows unscored dimensions and unchecked gates as such, not as 0 or pass", () => {
+    const v = verdict({ verdict: "INSUFFICIENT_EVIDENCE", score: null, gates: { evidence: "pass" } });
+    v.scores = v.scores.map((s) => ({ ...s, score: 0, confidence: 0, evidence_ids: [] }));
+    render(<VerdictCard verdict={v} onChallenge={async () => ""} />);
+    expect(screen.getByText("feasibility: not checked")).toBeTruthy();
+    expect(screen.queryByText("0.0")).toBeNull();
+    expect(screen.queryByText("Challenge")).toBeNull();
+  });
 });
