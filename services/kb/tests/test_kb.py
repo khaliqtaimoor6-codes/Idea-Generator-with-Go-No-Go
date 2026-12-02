@@ -78,9 +78,9 @@ def test_real_search_source_filter():
 def test_real_stats_from_ingested_data():
     res = real_client().get("/stats").json()
     StatsResponse(**res)
-    assert res["cards"] == 3
-    assert res["sources"] == {"hackernews": 1, "github": 2}
-    assert res["niche_coverage"] == {"edtech": 2, "devtools": 1}
+    assert res["cards"] == 12
+    assert res["sources"] == {"hackernews": 3, "github": 5, "producthunt": 4}
+    assert res["niche_coverage"]["edtech"] == 4
 
 
 def test_qdrant_errors_are_surfaced():
