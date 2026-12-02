@@ -32,9 +32,9 @@ class Gap(BaseModel):
 def create_app(settings: Settings | None = None, snapshot: Path | None = None) -> FastAPI:
     s = settings or load_settings()
     snap = snapshot or (Path(s.snapshot_path) if s.snapshot_path else Path(""))
-    cards = load_cards(snap)
+    cards, chunks = load_cards(snap)
     niches_data, gaps_data = (
-        cluster(cards, s.rising_slope, s.saturated_slope, s.min_niche_size) if cards else ([], [])
+        cluster(cards, chunks, s.rising_slope, s.saturated_slope, s.min_niche_size) if cards else ([], [])
     )
 
     app = FastAPI(title="niche")

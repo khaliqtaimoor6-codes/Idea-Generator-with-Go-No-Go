@@ -13,10 +13,24 @@ from pathlib import Path
 from typing import Any
 
 
-def load_cards(path: Path) -> list[dict[str, Any]]:
+def load_cards(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Read the snapshot written by M6i (#19): _kind card/chunk lines.
+
+    Returns (cards, chunks) with chunks carrying the real <card_id>#c<n> id.
+    """
+    cards: list[dict[str, Any]] = []
+    chunks: list[dict[str, Any]] = []
     if not path or not path.is_file():
-        return []
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        return cards, chunks
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if row.get("_kind") == "card":
+            cards.append(row["data"])
+        elif row.get("_kind") == "chunk":
+            chunks.append(row["data"])
+    return cards, chunks
 
 
 def _month(date: str) -> str:
@@ -36,7 +50,8 @@ def _slope(series: list[int]) -> float:
     return num / den if den else 0.0
 
 
-def cluster(cards: list[dict[str, Any]], rising: float, saturated: float,
+def cluster(cards: list[dict[str, Any]], chunks: list[dict[str, Any]],
+            rising: float, saturated: float,
             min_size: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     by_niche: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for c in cards:
@@ -61,12 +76,14 @@ def cluster(cards: list[dict[str, Any]], rising: float, saturated: float,
                 "trend_slope": round(slope, 3),
                 "monthly": [{"month": m, "launches": monthly[m], "mentions": monthly[m]} for m in months],
             })
-        for c in members:
-            for chunk in c.get("chunks", []):
-                text = chunk.get("text", "")
-                if complaint.search(text):
-                    gaps.append({
-                        "niche": niche, "gap": text[:200],
-                        "evidence_ids": [f"{c['id']}#{chunk.get('index', 0)}"],
-                    })
+        member_ids = {c["id"] for c in members}
+        for chunk in chunks:
+            if chunk.get("card_id") not in member_ids:
+                continue
+            text = chunk.get("text", "")
+            if complaint.search(text):
+                gaps.append({
+                    "niche": niche, "gap": text[:200],
+                    "evidence_ids": [chunk["id"]],  # real <card_id>#c<n> from #19
+                })
     return niches, gaps[:20]
