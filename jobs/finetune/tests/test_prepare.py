@@ -1,36 +1,41 @@
-"""Tests for M10t data preparation: anti-leakage, split by idea, coverage."""
+"""Tests for M10t prep: reads M6i's #19 snapshot, anti-leakage, split by idea."""
 from __future__ import annotations
 
-from jobs.finetune.prepare import DIMENSIONS, build_examples, split_by_idea
+from pathlib import Path
+
+from jobs.finetune.prepare import DIMENSIONS, build_examples, load_cards, split_by_idea
+
+FIXTURE = Path(__file__).resolve().parents[3] / "eval" / "fixtures" / "ingested_cards.jsonl"
 
 
-def card(i: int, name: str = "Study partner tool") -> dict:
-    return {
-        "id": f"card_{i}",
-        "name": f"{name} {i}",
-        "summary": "AI that matches students by timetable",
-        "chunks": [{"index": 0, "text": "finding a study partner is hard"}],
-    }
+def test_load_cards_reads_m6i_snapshot():
+    cards = load_cards(str(FIXTURE))
+    assert len(cards) >= 10
+    assert all(c.get("chunks") for c in cards)
+    assert all("#c" in ch["id"] for c in cards for ch in c["chunks"])
 
 
 def test_all_dimensions_covered():
-    examples = build_examples([card(i) for i in range(10)], set())
+    cards = load_cards(str(FIXTURE))
+    examples = build_examples(cards, set())
     assert {e["dimension"] for e in examples} == set(DIMENSIONS)
-    assert len(examples) == 60  # 10 cards x 6 dimensions
 
 
-def test_evidence_ids_format():
-    examples = build_examples([card(1)], set())
-    assert all(e["evidence_ids"] == ["card_1#0"] for e in examples)
+def test_evidence_ids_are_real_m6i_ids():
+    cards = load_cards(str(FIXTURE))
+    examples = build_examples(cards, set())
+    assert examples
+    assert all(all("#c" in eid for eid in ex["evidence_ids"]) for ex in examples)
 
 
 def test_split_by_idea_no_leakage():
-    examples = build_examples([card(i) for i in range(10)], set())
+    examples = build_examples(load_cards(str(FIXTURE)), set())
     train, test = split_by_idea(examples)
     assert set(e["idea_id"] for e in train).isdisjoint(e["idea_id"] for e in test)
 
 
 def test_labelled_ideas_excluded():
-    forbidden = {"study partner tool 1"}
-    examples = build_examples([card(i) for i in range(3)], forbidden)
-    assert all("study partner tool 1" not in e["idea_text"] for e in examples)
+    cards = load_cards(str(FIXTURE))
+    forbidden = {cards[0]["name"].strip().lower()}
+    examples = build_examples(cards, forbidden)
+    assert all(cards[0]["name"] not in e["idea_text"] for e in examples)

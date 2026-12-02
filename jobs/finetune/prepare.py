@@ -33,10 +33,24 @@ def labelled_texts() -> set[str]:
 
 
 def load_cards(path: str) -> list[dict[str, Any]]:
+    """Read M6i's #19 snapshot: _kind card/chunk lines, chunks carry real ids."""
     p = Path(path)
     if not p.is_file():
         return []
-    return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+    cards: list[dict[str, Any]] = []
+    chunks: list[dict[str, Any]] = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if row.get("_kind") == "card":
+            cards.append(row["data"])
+        elif row.get("_kind") == "chunk":
+            chunks.append(row["data"])
+    by_id = {c["id"]: c for c in cards}
+    for ch in chunks:
+        by_id.setdefault(ch["card_id"], {}).setdefault("chunks", []).append(ch)
+    return list(by_id.values())
 
 
 def build_examples(cards: list[dict[str, Any]], forbidden: set[str]) -> list[dict[str, Any]]:
@@ -52,12 +66,10 @@ def build_examples(cards: list[dict[str, Any]], forbidden: set[str]) -> list[dic
         if not idea or idea.lower() in forbidden:
             continue
         evidence_ids = [
-            f"{card['id']}#{c.get('index', 0)}"
-            for c in card.get("chunks", [])
-            if c.get("text")
+            c["id"] for c in card.get("chunks", []) if c.get("text")
         ]
         if not evidence_ids:
-            evidence_ids = [f"{card['id']}#0"]
+            evidence_ids = [f"{card['id']}#c0"]
         for dim in DIMENSIONS:
             key = f"{card['id']}|{dim}"
             if key in seen:
