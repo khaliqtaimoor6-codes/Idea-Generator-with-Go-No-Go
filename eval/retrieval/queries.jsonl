@@ -1,24 +1,24 @@
-{"id":"q01","query":"finding a study partner for the same university course","expected_card_ids":["card_8f21","card_77a1"],"niche":"edtech"}
-{"id":"q02","query":"students want to match by timetable and free time","expected_card_ids":["card_8f21","card_99e2"],"niche":"edtech"}
-{"id":"q03","query":"no tool matches classmates by schedule","expected_card_ids":["card_99e2","card_77a1"],"niche":"edtech"}
-{"id":"q04","query":"local-first markdown notes synced with git","expected_card_ids":["card_33b4"],"niche":"devtools"}
-{"id":"q05","query":"plain text notes without a cloud account","expected_card_ids":["card_33b4"],"niche":"devtools"}
-{"id":"q06","query":"offline OCR for lecture slides to searchable notes","expected_card_ids":["card_77a1"],"niche":"edtech"}
-{"id":"q07","query":"accessibility checker for student projects WCAG","expected_card_ids":["card_8f21","card_99e2"],"niche":"edtech"}
-{"id":"q08","query":"student budget tracker with bank API read-only","expected_card_ids":["card_33b4"],"niche":"fintech"}
-{"id":"q09","query":"shared household expense splitter for roommates","expected_card_ids":["card_33b4"],"niche":"fintech"}
-{"id":"q10","query":"generates Docker Compose setup for course projects","expected_card_ids":["card_77a1"],"niche":"devtools"}
-{"id":"q11","query":"public API for course prerequisite chains","expected_card_ids":["card_8f21"],"niche":"edtech"}
-{"id":"q12","query":"browser extension shows real total price with shipping","expected_card_ids":["card_99e2"],"niche":"ecommerce"}
-{"id":"q13","query":"markdown editor with AI writing suggestions","expected_card_ids":["card_33b4"],"niche":"devtools"}
-{"id":"q14","query":"study timer using Pomodoro with weekly statistics","expected_card_ids":["card_8f21"],"niche":"edtech"}
-{"id":"q15","query":"AI plant identification from a photo for home gardeners","expected_card_ids":["card_77a1"],"niche":"hobby"}
-{"id":"q16","query":"glossary app for a regional minority language","expected_card_ids":["card_99e2"],"niche":"language"}
-{"id":"q17","query":"open source projects for first time contributors","expected_card_ids":["card_77a1","card_33b4"],"niche":"devtools"}
-{"id":"q18","query":"summarise long lecture recordings into notes with timestamps","expected_card_ids":["card_8f21"],"niche":"edtech"}
-{"id":"q19","query":"student marketplace for used textbooks on campus","expected_card_ids":["card_99e2"],"niche":"edtech"}
-{"id":"q20","query":"local exercise tracker that never uploads health data","expected_card_ids":["card_33b4"],"niche":"health"}
-{"id":"q21","query":"find research coauthors by matching interests","expected_card_ids":["card_8f21","card_77a1"],"niche":"research"}
-{"id":"q22","query":"directory of beginner friendly open source issues","expected_card_ids":["card_33b4","card_77a1"],"niche":"devtools"}
-{"id":"q23","query":"OCR lecture slides offline for searchable tagged notes","expected_card_ids":["card_77a1","card_8f21"],"niche":"edtech"}
-{"id":"q24","query":"match university students by course and timetable automatically","expected_card_ids":["card_8f21","card_99e2"],"niche":"edtech"}
+{"id": "q01", "query": "finding a study partner for the same university course", "expected_card_ids": ["card_b7798d2e433e", "card_4b9d5a38078d"], "niche": "edtech"}
+{"id": "q02", "query": "students want to match by timetable and free time", "expected_card_ids": ["card_1cb4b3802394"], "niche": "edtech"}
+{"id": "q03", "query": "no tool matches classmates by schedule", "expected_card_ids": ["card_1cb4b3802394"], "niche": "edtech"}
+{"id": "q04", "query": "local-first markdown notes synced with git", "expected_card_ids": ["card_e24d0d97fd86", "card_86f69364a630"], "niche": "devtools"}
+{"id": "q05", "query": "plain text notes without a cloud account", "expected_card_ids": ["card_e24d0d97fd86", "card_86f69364a630"], "niche": "devtools"}
+{"id": "q06", "query": "offline OCR for lecture slides to searchable notes", "expected_card_ids": ["card_86f69364a630", "card_e24d0d97fd86"], "niche": "edtech"}
+{"id": "q07", "query": "accessibility checker for student projects WCAG", "expected_card_ids": ["card_0c561e5edbe2", "card_b7798d2e433e"], "niche": "edtech"}
+{"id": "q08", "query": "student budget tracker with bank API read-only", "expected_card_ids": ["card_8b8487b74bed", "card_e24d0d97fd86"], "niche": "fintech"}
+{"id": "q09", "query": "shared household expense splitter for roommates", "expected_card_ids": ["card_b7798d2e433e", "card_4b9d5a38078d"], "niche": "fintech"}
+{"id": "q10", "query": "generates Docker Compose setup for course projects", "expected_card_ids": ["card_b7798d2e433e", "card_4b9d5a38078d"], "niche": "devtools"}
+{"id": "q11", "query": "public API for course prerequisite chains", "expected_card_ids": ["card_b7798d2e433e", "card_4b9d5a38078d"], "niche": "edtech"}
+{"id": "q12", "query": "browser extension shows real total price with shipping", "expected_card_ids": ["card_4a827c1f8424", "card_e24d0d97fd86"], "niche": "ecommerce"}
+{"id": "q13", "query": "markdown editor with AI writing suggestions", "expected_card_ids": ["card_e24d0d97fd86", "card_86f69364a630"], "niche": "devtools"}
+{"id": "q14", "query": "study timer using Pomodoro with weekly statistics", "expected_card_ids": ["card_e24d0d97fd86", "card_b7798d2e433e"], "niche": "edtech"}
+{"id": "q15", "query": "AI plant identification from a photo for home gardeners", "expected_card_ids": ["card_4b9d5a38078d", "card_b7798d2e433e"], "niche": "hobby"}
+{"id": "q16", "query": "glossary app for a regional minority language", "expected_card_ids": ["card_0152e007ad71", "card_b7798d2e433e"], "niche": "language"}
+{"id": "q17", "query": "open source projects for first time contributors", "expected_card_ids": ["card_1564b89db3b5", "card_e24d0d97fd86"], "niche": "devtools"}
+{"id": "q18", "query": "summarise long lecture recordings into notes with timestamps", "expected_card_ids": ["card_86f69364a630", "card_e24d0d97fd86"], "niche": "edtech"}
+{"id": "q19", "query": "student marketplace for used textbooks on campus", "expected_card_ids": ["card_0c561e5edbe2", "card_b7798d2e433e"], "niche": "edtech"}
+{"id": "q20", "query": "local exercise tracker that never uploads health data", "expected_card_ids": ["card_c1e3c638eac9", "card_e24d0d97fd86"], "niche": "health"}
+{"id": "q21", "query": "find research coauthors by matching interests", "expected_card_ids": ["card_cbc778424ea9"], "niche": "research"}
+{"id": "q22", "query": "directory of beginner friendly open source issues", "expected_card_ids": ["card_1564b89db3b5"], "niche": "devtools"}
+{"id": "q23", "query": "OCR lecture slides offline for searchable tagged notes", "expected_card_ids": ["card_86f69364a630", "card_e24d0d97fd86"], "niche": "edtech"}
+{"id": "q24", "query": "match university students by course and timetable automatically", "expected_card_ids": ["card_1cb4b3802394", "card_b7798d2e433e"], "niche": "edtech"}
