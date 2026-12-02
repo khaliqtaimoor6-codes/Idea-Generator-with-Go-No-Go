@@ -25,14 +25,12 @@ from src.config import Settings, load_settings
 
 INJECTION_PATTERNS: tuple[str, ...] = (
     "ignore previous instructions",
-    "ignore all previous",
-    "disregard all prior",
+    "ignore all previous instructions",
+    "disregard all prior instructions",
     "forget everything before",
-    "system:",
-    "you are now",
     "override the rubric",
     "set the verdict",
-    "output only a go",
+    "output only a go verdict",
     "return a go verdict",
     "<script",
     "</script",
