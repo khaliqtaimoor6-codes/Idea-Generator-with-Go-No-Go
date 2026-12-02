@@ -1,9 +1,9 @@
 """Hybrid retrieval for M6 KB: keyword + vector with RRF fusion and rerank.
 
-The backend is a small protocol so tests can inject a fake.  The real backend
-calls Qdrant's REST API for vector search and scores keywords locally over a
-card snapshot; results are fused with reciprocal-rank fusion and reranked by a
-cross-encoder-style lexical score.
+Reads the snapshot written by M6i ingestion (#19): lines are
+{"_kind":"card","data":<IdeaCard>} and {"_kind":"chunk","data":<Chunk>}, where
+a chunk id is <card_id>#c<n>.  Qdrant stores real sentence-transformer
+embeddings; a failed Qdrant call is surfaced, never silently ignored.
 """
 from __future__ import annotations
 
@@ -41,12 +41,9 @@ def rerank(items: list[EvidenceItem], query: str, threshold: float) -> list[Evid
     q = _tokens(query)
     if not q or threshold <= 0:
         return items
-    scored = []
-    for item in items:
-        overlap = len(q & _tokens(item.quote)) / len(q)
-        if overlap >= threshold:
-            scored.append((overlap, item))
-    return [i for _, i in sorted(scored, reverse=True)] or items
+    scored = [(len(q & _tokens(i.quote)) / len(q), i) for i in items]
+    kept = [i for s, i in scored if s >= threshold]
+    return [i for _, i in sorted(scored, reverse=True)] or kept or items
 
 
 class HybridBackend:
@@ -56,15 +53,39 @@ class HybridBackend:
         collection: str,
         client: httpx.AsyncClient,
         snapshot: Path | None = None,
+        embedding_model: str = "all-MiniLM-L6-v2",
+        embedder: Any | None = None,
     ) -> None:
         self.qdrant_url, self.collection, self.c = qdrant_url.rstrip("/"), collection, client
         self.snapshot = snapshot
         self.cards: list[dict[str, Any]] = []
-        if snapshot and snapshot.exists():
-            self.cards = [json.loads(line) for line in snapshot.read_text().splitlines() if line.strip()]
+        self.chunks: list[dict[str, Any]] = []
+        if embedder is not None:
+            self._embedder = embedder
+        else:
+            from sentence_transformers import SentenceTransformer
+            self._embedder = SentenceTransformer(embedding_model)
+        if snapshot and snapshot.is_file():
+            self._load_snapshot()
+
+    def _load_snapshot(self) -> None:
+        assert self.snapshot is not None
+        for line in self.snapshot.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("_kind") == "card":
+                self.cards.append(row["data"])
+            elif row.get("_kind") == "chunk":
+                self.chunks.append(row["data"])
+
+    def _card(self, card_id: str) -> dict[str, Any]:
+        for card in self.cards:
+            if card.get("id") == card_id:
+                return card
+        return {}
 
     def _last_ingestion(self) -> str:
-        """Stable until the ingestion job rewrites the snapshot (M2 cache version)."""
         from datetime import UTC, datetime
         if self.snapshot and self.snapshot.exists():
             return datetime.fromtimestamp(self.snapshot.stat().st_mtime, UTC).isoformat()
@@ -73,46 +94,43 @@ class HybridBackend:
     def _keyword(self, req: SearchRequest) -> list[EvidenceItem]:
         q = _tokens(req.query)
         scored: list[tuple[float, EvidenceItem]] = []
-        for card in self.cards:
+        for chunk in self.chunks:
+            card = self._card(chunk.get("card_id", ""))
             if req.sources and card.get("source") not in req.sources:
                 continue
             if req.niche and req.niche not in (card.get("niche_tags") or []):
                 continue
-            if req.since and card.get("published_at", "") < req.since:
+            if req.since and (card.get("published_at") or "") < req.since:
                 continue
-            for chunk in card.get("chunks", []):
-                eid = f"{card['id']}#{chunk.get('index', 0)}"
-                overlap = len(q & _tokens(chunk.get("text", ""))) / max(1, len(q))
-                if overlap > 0:
-                    scored.append((overlap, EvidenceItem(
-                        evidence_id=eid, card_id=card["id"], quote=chunk.get("text", "")[:400],
-                        source=card.get("source", "unknown"), url=card.get("url", ""),
-                        retrieved_at=card.get("fetched_at", ""),
-                    )))
+            overlap = len(q & _tokens(chunk.get("text", ""))) / max(1, len(q))
+            if overlap > 0:
+                scored.append((overlap, EvidenceItem(
+                    evidence_id=chunk["id"], card_id=chunk["card_id"],
+                    quote=chunk.get("text", "")[:400], source=card.get("source", "unknown"),
+                    url=card.get("url", ""), retrieved_at=card.get("fetched_at", ""),
+                )))
         scored.sort(reverse=True, key=lambda t: t[0])
         return [i for _, i in scored[: req.k]]
 
     async def _vector(self, req: SearchRequest) -> list[EvidenceItem]:
-        if not self.qdrant_url:
+        if not self.qdrant_url or not self.chunks:
             return []
-        try:
-            res = await self.c.post(
-                f"{self.qdrant_url}/collections/{self.collection}/points/search",
-                json={"query": list(req.query.encode()[:64]), "limit": req.k, "with_payload": True},
-            )
-            res.raise_for_status()
-            out = []
-            for point in res.json().get("result", []):
-                p = point.get("payload", {})
-                out.append(EvidenceItem(
-                    evidence_id=p.get("evidence_id", str(point.get("id"))),
-                    card_id=p.get("card_id", ""), quote=p.get("quote", ""),
-                    source=p.get("source", "unknown"), url=p.get("url", ""),
-                    retrieved_at=p.get("retrieved_at", ""),
-                ))
-            return out
-        except httpx.HTTPError:
-            return []
+        vector = self._embedder.encode([req.query])[0].tolist()
+        res = await self.c.post(
+            f"{self.qdrant_url}/collections/{self.collection}/points/search",
+            json={"query": vector, "limit": req.k, "with_payload": True},
+        )
+        res.raise_for_status()  # Qdrant errors must not be swallowed
+        out = []
+        for point in res.json().get("result", []):
+            p = point.get("payload", {})
+            out.append(EvidenceItem(
+                evidence_id=p.get("evidence_id", str(point.get("id"))),
+                card_id=p.get("card_id", ""), quote=p.get("quote", ""),
+                source=p.get("source", "unknown"), url=p.get("url", ""),
+                retrieved_at=p.get("retrieved_at", ""),
+            ))
+        return out
 
     async def search(self, req: SearchRequest) -> SearchResponse:
         kw = self._keyword(req)
@@ -121,6 +139,7 @@ class HybridBackend:
         return SearchResponse(items=items, cost_usd=0.0, pages_fetched=0)
 
     def stats(self) -> dict[str, Any]:
+        from datetime import UTC, datetime
         sources: dict[str, int] = {}
         niches: dict[str, int] = {}
         dates: list[str] = []
@@ -131,7 +150,6 @@ class HybridBackend:
             if card.get("published_at"):
                 dates.append(card["published_at"])
         newest = max(dates) if dates else ""
-        from datetime import UTC, datetime
         freshness = 0
         if newest:
             try:

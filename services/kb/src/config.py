@@ -17,6 +17,7 @@ class Settings:
     rerank_threshold: float
     request_timeout: float
     snapshot_path: str
+    embedding_model: str
 
 
 def load_settings() -> Settings:
@@ -31,4 +32,5 @@ def load_settings() -> Settings:
         rerank_threshold=float(os.environ.get("RERANK_THRESHOLD", "0.0")),
         request_timeout=float(os.environ.get("REQUEST_TIMEOUT", "20.0")),
         snapshot_path=os.environ.get("KB_SNAPSHOT", ""),
+        embedding_model=os.environ.get("EMBEDDING_MODEL", "all-MiniLM-L6-v2"),
     )

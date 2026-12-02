@@ -74,10 +74,17 @@ def create_app(
 ) -> FastAPI:
     s = settings or load_settings()
     client = httpx.AsyncClient(timeout=s.request_timeout, transport=transport)
-    be: Backend = backend or HybridBackend(
-        qdrant_url=s.qdrant_url, collection=s.collection, client=client,
-        snapshot=Path(s.snapshot_path) if s.snapshot_path else None,
-    )
+    # Only load the real backend (and its embedding model) outside stub mode.
+    if backend is not None:
+        be: Backend = backend
+    elif s.stub_mode:
+        be = None  # type: ignore[assignment]
+    else:
+        be = HybridBackend(
+            qdrant_url=s.qdrant_url, collection=s.collection, client=client,
+            snapshot=Path(s.snapshot_path) if s.snapshot_path else None,
+            embedding_model=s.embedding_model,
+        )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
