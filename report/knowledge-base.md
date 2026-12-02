@@ -1,0 +1,31 @@
+# Knowledge base (M6)
+
+The knowledge base turns public items into searchable evidence. The pipeline is
+M5 Tool Layer (the single internet exit) → M4 Scouts → M6i Ingestion → M6 KB.
+
+**Ingestion.** M6i accepts scout items shaped as `{name, summary, url, source}`. It
+dedupes by exact URL and near-duplicate name (`SequenceMatcher` ≥ 0.85), assigns a
+stable `card_id`, writes chunks that keep the `card_id`, and persists cards and
+chunks to a snapshot. Evidence ids are `<card_id>#c<n>`, which every score and
+claim must cite. Persistence matters: a restart must not re-ingest the same items.
+Cards are `contracts.IdeaCard` so the schema is shared with the rest of the system.
+
+**Retrieval.** M6 `POST /search` fuses keyword (Postgres full-text over the card
+snapshot) and vector (Qdrant) rankings with reciprocal-rank fusion, then reranks
+the top candidates. Filters cover niche, source and date (`since`). `deep: true`
+triggers on-demand scouting through M5 and reports the cost and pages fetched.
+`STUB_MODE=true` returns fixed fixtures from 3+ platforms so the evidence gate
+(3+ sources on 2+ platforms) can pass before real data exists.
+
+**Quality gate.** `eval/retrieval/queries.jsonl` holds 24 hand-written queries with
+expected cards. `test_retrieval.py` is a CI gate on recall@5, driven by
+`RECALL_AT5_BASELINE`; the baseline is raised as retrieval improves. Until the real
+KB is ingested the gate uses a deterministic keyword scorer over fixture cards.
+
+**Drift.** `GET /stats` reports card counts, per-source counts, niche coverage and
+freshness for M13's drift report. `last_ingestion` is derived from the snapshot
+file's modification time — it changes only when ingestion writes the KB, so M2's
+verdict cache is invalidated on real data changes, not on every request.
+
+**Current state:** the code and quality gate are in place, but 0 of the target
+1,500 cards have been ingested; demos currently use the stub snapshot.
