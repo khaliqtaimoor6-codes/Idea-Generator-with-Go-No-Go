@@ -12,11 +12,11 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from urllib.parse import urlparse
-from urllib.robotparser import RobotFileParser
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import Response
+from protego import Protego
 from pydantic import BaseModel, Field
 
 from src.config import Settings, load_settings
@@ -85,10 +85,9 @@ async def _robots_ok(client: httpx.AsyncClient, url: str, s: Settings) -> bool:
     except httpx.HTTPError:
         return True
     if resp.status_code >= 400:
-        return True  # no robots.txt = allowed
-    rp = RobotFileParser()
-    rp.parse(resp.text.splitlines())
-    return rp.can_fetch(s.user_agent, url)
+        return True
+    # Protego handles wildcard paths and group precedence; HN's API is allowed.
+    return Protego.parse(resp.text).can_fetch(url, s.user_agent)
 
 
 class FetchIn(BaseModel):
@@ -179,7 +178,9 @@ def create_app(
         headers["x-api-key"] = s.anthropic_api_key
         headers["User-Agent"] = s.user_agent
         body = await request.body()
-        resp = await client.request(request.method, target, headers=headers, content=body)
+        resp = await client.request(
+            request.method, target, headers=headers, content=body, timeout=s.anthropic_timeout
+        )
         return Response(content=resp.content, status_code=resp.status_code,
                         media_type=resp.headers.get("content-type"))
 

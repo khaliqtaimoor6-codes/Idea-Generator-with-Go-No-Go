@@ -14,6 +14,7 @@ class Settings:
     allowed_domains: list[str]
     rate_limit_per_domain: float  # requests per second per domain
     request_timeout: float
+    anthropic_timeout: float  # hosted-LLM calls need at least 120 s
     max_retries: int  # retries for 5xx / network errors only, never for 4xx
     backoff_base: float
     user_agent: str
@@ -36,6 +37,7 @@ def load_settings() -> Settings:
         ],
         rate_limit_per_domain=float(os.environ.get("RATE_LIMIT_PER_DOMAIN", "1.0")),
         request_timeout=float(os.environ.get("REQUEST_TIMEOUT", "15.0")),
+        anthropic_timeout=max(120.0, float(os.environ.get("ANTHROPIC_TIMEOUT", "120.0"))),
         max_retries=int(os.environ.get("MAX_RETRIES", "3")),
         backoff_base=float(os.environ.get("BACKOFF_BASE", "1.0")),
         user_agent=os.environ.get(

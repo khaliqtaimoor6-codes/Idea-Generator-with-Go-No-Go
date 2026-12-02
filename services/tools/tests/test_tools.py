@@ -14,7 +14,7 @@ def settings(**over: object) -> Settings:
         anthropic_api_key="test-key",
         allowed_domains=["hacker-news.firebaseio.com", "api.github.com",
                          "api.anthropic.com", "www.reddit.com", "reddit.com"],
-        rate_limit_per_domain=100.0, request_timeout=5.0,
+        rate_limit_per_domain=100.0, request_timeout=5.0, anthropic_timeout=120.0,
         max_retries=2, backoff_base=0.0,
         user_agent="IdeaValidatorToolLayer/0.2 (test)",
     )
@@ -109,3 +109,11 @@ def test_anthropic_sdk_path_passthrough():
     assert str(req.url) == "https://api.anthropic.com/v1/messages"
     assert req.headers.get("x-api-key") == "test-key"
     assert req.headers.get("anthropic-version") == "2023-06-01"
+
+
+def test_protego_wildcard_and_hn_api_allowed():
+    """Protego handles wildcard Allow/Disallow; HN's /v0/ API stays allowed."""
+    robots = "User-agent: *\nDisallow: /item/\nAllow: /v0/"
+    c = client(FakeNet(robots=robots))
+    assert c.post("/fetch", json={"url": "https://hacker-news.firebaseio.com/v0/topstories.json"}).status_code == 200
+    assert c.post("/fetch", json={"url": "https://hacker-news.firebaseio.com/item/x"}).status_code == 403
