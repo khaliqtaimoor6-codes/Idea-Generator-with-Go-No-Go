@@ -103,3 +103,18 @@ def test_real_stats_aggregates_snapshot():
     finally:
         Path(path).unlink()
 
+
+
+def test_last_ingestion_stable_until_snapshot_changes():
+    """M2 caches verdicts on last_ingestion; it must not change on every /stats call."""
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+        for c in SNAPSHOT_CARDS:
+            f.write(json.dumps(c) + "\n")
+        path = f.name
+    try:
+        c = real_client(path)
+        first = c.get("/stats").json()["last_ingestion"]
+        second = c.get("/stats").json()["last_ingestion"]
+        assert first == second  # stable across calls
+    finally:
+        Path(path).unlink()

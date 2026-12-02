@@ -58,9 +58,17 @@ class HybridBackend:
         snapshot: Path | None = None,
     ) -> None:
         self.qdrant_url, self.collection, self.c = qdrant_url.rstrip("/"), collection, client
+        self.snapshot = snapshot
         self.cards: list[dict[str, Any]] = []
         if snapshot and snapshot.exists():
             self.cards = [json.loads(line) for line in snapshot.read_text().splitlines() if line.strip()]
+
+    def _last_ingestion(self) -> str:
+        """Stable until the ingestion job rewrites the snapshot (M2 cache version)."""
+        from datetime import UTC, datetime
+        if self.snapshot and self.snapshot.exists():
+            return datetime.fromtimestamp(self.snapshot.stat().st_mtime, UTC).isoformat()
+        return "1970-01-01T00:00:00+00:00"
 
     def _keyword(self, req: SearchRequest) -> list[EvidenceItem]:
         q = _tokens(req.query)
@@ -135,5 +143,5 @@ class HybridBackend:
                 freshness = 0
         return {
             "cards": len(self.cards), "sources": sources, "freshness_days": max(0, freshness),
-            "niche_coverage": niches, "last_ingestion": datetime.now(UTC).isoformat(),
+            "niche_coverage": niches, "last_ingestion": self._last_ingestion(),
         }
