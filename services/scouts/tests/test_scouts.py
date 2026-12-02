@@ -47,11 +47,11 @@ class FakeM5:
                                           "description": f"a startup tool page {page}",
                                           "html_url": f"https://github.com/user/tool-{page}",
                                           "owner": {"login": "bob"}}]})
-        if "reddit.com" in url:
-            return json.dumps({"data": {"children": [
-                {"data": {"title": "Reddit idea", "selftext": "need a study partner",
-                          "permalink": "/r/entrepreneur/comments/1/x", "author": "carol"}}
-            ], "after": ""}})
+        if "api.stackexchange.com" in url:
+            return json.dumps({"items": [
+                {"title": "StackExchange idea", "body": "need a study partner",
+                 "link": "https://stackoverflow.com/questions/1/x"},
+            ], "has_more": False})
         return ""
 
 
@@ -84,12 +84,12 @@ def test_github_paging():
     assert net.gh_pages == [1, 2, 3]
 
 
-def test_reddit_output_no_username():
+def test_stackexchange_output_no_username():
     net = FakeM5()
-    res = client(net).post("/scout", json={"sources": ["reddit"]}).json()
+    res = client(net).post("/scout", json={"sources": ["stackexchange"]}).json()
     items = res["results"][0]["items"]
     assert len(items) == 1
-    assert items[0]["source"] == "reddit"
+    assert items[0]["source"] == "stackexchange"
     assert "author" not in items[0] and "by" not in items[0]
 
 

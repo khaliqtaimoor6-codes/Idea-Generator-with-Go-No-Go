@@ -88,27 +88,29 @@ async def _fetch_github(client: httpx.AsyncClient, s: Settings, body: ScoutIn) -
     return out
 
 
-async def _fetch_reddit(client: httpx.AsyncClient, s: Settings, body: ScoutIn) -> list[dict[str, str]]:
-    """Reddit public JSON API with after-cursor paging; no usernames."""
+async def _fetch_stackexchange(client: httpx.AsyncClient, s: Settings, body: ScoutIn) -> list[dict[str, str]]:
+    """StackExchange official API (permits crawling) with page-based paging."""
     out: list[dict[str, str]] = []
-    after = ""
-    for _ in range(body.pages):
-        url = f"https://www.reddit.com/r/entrepreneur/hot.json?limit={body.per_page}&raw_json=1"
-        if after:
-            url += f"&after={after}"
+    for page in range(1, body.pages + 1):
+        url = (
+            "https://api.stackexchange.com/2.3/questions?order=desc&sort=activity"
+            f"&tagged=startup&site=stackoverflow&pagesize={body.per_page}&page={page}"
+        )
         data = await _fetch_json(client, s, url)
-        children = data.get("data", {}).get("children", []) if isinstance(data, dict) else []
-        for child in children:
-            p = child.get("data", {})
-            out.append(_item(p.get("title", ""), (p.get("selftext") or p.get("title", ""))[:1000],
-                             "https://www.reddit.com" + p.get("permalink", ""), "reddit"))
-        after = data.get("data", {}).get("after", "") if isinstance(data, dict) else ""
-        if not children or not after:
+        items = data.get("items", []) if isinstance(data, dict) else []
+        for q in items:
+            out.append(_item(q.get("title", ""), (q.get("body") or q.get("title", ""))[:1000],
+                             q.get("link", ""), "stackexchange"))
+        if not items or not data.get("has_more"):
             break
     return out
 
 
-FETCHERS: dict[str, Any] = {"hackernews": _fetch_hn, "github": _fetch_github, "reddit": _fetch_reddit}
+FETCHERS: dict[str, Any] = {
+    "hackernews": _fetch_hn,
+    "github": _fetch_github,
+    "stackexchange": _fetch_stackexchange,
+}
 
 
 def create_app(settings: Settings | None = None,
