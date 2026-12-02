@@ -31,7 +31,7 @@ def load_settings() -> Settings:
             for d in os.environ.get(
                 "ALLOWED_DOMAINS",
                 "hacker-news.firebaseio.com,api.github.com,raw.githubusercontent.com,"
-                "api.anthropic.com,www.reddit.com,reddit.com,oauth.reddit.com",
+                "api.anthropic.com,api.stackexchange.com",
             ).split(",")
             if d.strip()
         ],
