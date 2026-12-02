@@ -12,6 +12,7 @@ class Settings:
     version: str
     tools_url: str
     dedupe_threshold: float  # 0..1, near-duplicate name similarity threshold
+    snapshot_path: str  # persisted cards/chunks; a restart must not re-ingest
 
 
 def load_settings() -> Settings:
@@ -21,4 +22,5 @@ def load_settings() -> Settings:
         version=os.environ.get("SERVICE_VERSION", "0.1.0"),
         tools_url=os.environ.get("TOOLS_URL", "http://tools:8000").rstrip("/"),
         dedupe_threshold=float(os.environ.get("DEDUPE_THRESHOLD", "0.85")),
+        snapshot_path=os.environ.get("SNAPSHOT_PATH", ""),
     )
