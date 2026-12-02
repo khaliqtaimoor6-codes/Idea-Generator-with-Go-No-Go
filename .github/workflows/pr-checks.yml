@@ -21,6 +21,7 @@ jobs:
       - run: cd services/gateway && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/ideation && mypy --ignore-missing-imports src && pytest -q
       - run: python -m pytest -q jobs/evaluation/tests
+      - run: python -m pytest -q jobs/finetune/tests  # M10t data prep: anti-leakage, split, coverage
       - run: cd services/agentops && python -m src.registry --root ../.. --check  # rubric/prompt version bumps
       - run: cd services/kb && mypy --ignore-missing-imports src && pytest -q
       - run: cd services/niche && mypy --ignore-missing-imports src && pytest -q

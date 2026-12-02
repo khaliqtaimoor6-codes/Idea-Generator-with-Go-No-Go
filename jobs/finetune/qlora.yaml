@@ -1,0 +1,13 @@
+# QLoRA settings for M10 scorer model (recorded in the repo for the report).
+base_model: "Qwen/Qwen2.5-1.5B-Instruct"   # 1-3B model
+quantization: 4bit
+rank: 16
+alpha: 32
+learning_rate: 0.0002
+epochs: 3
+batch_size: 4
+max_seq_len: 1024
+train_file: jobs/finetune/data/train.jsonl
+test_file: jobs/finetune/data/test.jsonl
+output_dir: jobs/finetune/out
+# Never train on eval/labelled/ ideas. 60+ draft labels must be hand-checked.
