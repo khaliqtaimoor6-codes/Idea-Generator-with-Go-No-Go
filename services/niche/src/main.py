@@ -56,7 +56,15 @@ def create_app(settings: Settings | None = None, snapshot: Path | None = None) -
             )]
         result = niches_data
         if wish:
-            result = [n for n in result if wish.lower() in n["name"].lower()]
+            # A wish is a phrase ("tools for students"), not a niche name;
+            # match on any significant word so it can find devtools/edtech.
+            words = {w.lower() for w in wish.replace("-", " ").split() if len(w) > 3}
+            stop = {"this", "that", "with", "from", "tool", "tools"}
+            keywords = words - stop
+            def matches(n: dict[str, object]) -> bool:
+                name = str(n["name"]).lower().replace("-", " ")
+                return any(k in name or k.rstrip("s") in name for k in keywords)
+            result = [n for n in result if matches(n)] or result
         return [Niche(**n) for n in result]
 
     @app.get("/gaps", response_model=list[Gap])

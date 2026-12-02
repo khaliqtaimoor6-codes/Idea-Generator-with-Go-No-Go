@@ -89,3 +89,18 @@ def test_real_gaps_cite_evidence():
         assert all(g["niche"] == "edtech" for g in res)
     finally:
         Path(path).unlink()
+
+
+def test_wish_phrase_matches_niches():
+    """Taimoor: 'tools for students' returned 0 niches; it should find devtools."""
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+        for c in SNAPSHOT:
+            f.write(json.dumps(c) + "\n")
+        path = f.name
+    try:
+        c = TestClient(create_app(settings=real_settings(), snapshot=Path(path)))
+        res = c.get("/niches?wish=tools%20for%20students").json()
+        assert len(res) >= 1  # was 0 before the fix
+        assert any("dev" in n["name"] or "edtech" in n["name"] for n in res)
+    finally:
+        Path(path).unlink()
