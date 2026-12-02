@@ -27,5 +27,6 @@ freshness for M13's drift report. `last_ingestion` is derived from the snapshot
 file's modification time — it changes only when ingestion writes the KB, so M2's
 verdict cache is invalidated on real data changes, not on every request.
 
-**Current state:** the code and quality gate are in place, but 0 of the target
-1,500 cards have been ingested; demos currently use the stub snapshot.
+**Built:** the ingestion service, hybrid-search code, retrieval quality gate
+and drift stats endpoint are implemented and tested against a 12-card snapshot
+produced by M6i's own writer. The 1,500-card target has not been ingested.

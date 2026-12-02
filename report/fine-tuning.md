@@ -23,11 +23,6 @@ confidence 0–1), retries once on invalid JSON, then falls back to the hosted
 model through M5 `/anthropic`. The `model` field contains `fallback` when the
 fine-tuned model was not usable, so M13 can count fallbacks on the dashboard.
 
-**Comparison.** The report compares base vs fine-tuned vs hosted on the
-hand-checked test set: mean absolute error, share within 1 point, valid-JSON
-rate, share of real evidence ids, latency and cost, plus at least one case where
-fine-tuning did not help.
-
-**Current state:** the data pipeline, anti-leakage rules and recorded settings
-are in place; no model has been trained yet and the comparison table is pending
-the Kaggle/Colab run.
+**Built.** The data-preparation pipeline, split-by-idea anti-leakage rules,
+hosted-model fallback in M10, and recorded QLoRA settings are implemented.
+No model has been trained and no comparison table exists yet.

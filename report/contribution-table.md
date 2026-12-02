@@ -1,8 +1,14 @@
 # Contribution table
 
-Fill from `git log` and PR stats so it matches the history. Names are as they
-appear in the commit author field (`khaliqtaimoor6-codes` and `Taimoor khaliq`
-are the same person).
+Commit counts from `git shortlog -sn origin/main` at the time of writing. The
+two Taimoor authors (`khaliqtaimoor6-codes`, `Taimoor khaliq`) are one person:
+
+| Author | Commits on main |
+|---|---|
+| Taimoor (khaliqtaimoor6-codes + Taimoor khaliq) | 38 |
+| Bajwa (Ali Haider Bajwa) | 13 |
+
+Most of Bajwa's work is in open PRs, so these counts will rise after merges.
 
 | Area | Owner | Evidence in history |
 |---|---|---|
