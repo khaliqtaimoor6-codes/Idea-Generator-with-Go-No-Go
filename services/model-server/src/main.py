@@ -93,8 +93,11 @@ def create_app(
             f"Evidence ids: {req.evidence_ids}. Features: {req.features}. "
             "Return JSON with score, confidence and reason."
         )
+        # M5 #18 forwards raw Anthropic SDK requests at /anthropic/v1/messages
+        # and returns the raw response unchanged.
         res = await client.post(
-            f"{s.tools_url}/anthropic",
+            f"{s.tools_url}/anthropic/v1/messages",
+            headers={"anthropic-version": "2023-06-01"},
             json={
                 "messages": [{"role": "user", "content": prompt}],
                 "model": s.hosted_model,
@@ -104,8 +107,9 @@ def create_app(
         res.raise_for_status()
         data = res.json()
         import json
-        text = data.get("content", "")
-        parsed = json.loads(text) if isinstance(text, str) else text
+        blocks = data.get("content", [])
+        text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
+        parsed = json.loads(text) if text else {}
         return ScoreOut(
             score=float(parsed["score"]),
             confidence=float(parsed.get("confidence", 0.5)),

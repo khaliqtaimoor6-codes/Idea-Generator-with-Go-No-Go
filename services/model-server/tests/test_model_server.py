@@ -42,9 +42,10 @@ class BadScorer:
 
 class Hosted:
     def __call__(self, req: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"content": json.dumps({
+        # M5 #18 returns the raw Anthropic response: content is text blocks.
+        return httpx.Response(200, json={"content": [{"type": "text", "text": json.dumps({
             "score": 3.0, "confidence": 0.6, "reason": "hosted"
-        })})
+        })}]})
 
 
 def test_health_ready():
