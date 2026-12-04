@@ -64,9 +64,11 @@ class Tracer:
 
 
 def _injection_hit(text: str) -> str | None:
-    lowered = text.lower()
+    # Collapse case and whitespace so IGNORE previous instructions and
+    # mixed spacing cannot slip past the pattern match.
+    lowered = " ".join(text.lower().split())
     for pat in INJECTION_PATTERNS:
-        if pat in lowered:
+        if " ".join(pat.split()) in lowered:
             return pat
     return None
 
