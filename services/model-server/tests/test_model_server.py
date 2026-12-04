@@ -93,3 +93,13 @@ def test_real_mode_without_model_returns_503():
     c = TestClient(create_app(settings=real))
     r = c.post("/score", json=REQ.model_dump())
     assert r.status_code == 503
+
+
+def test_stub_mode_model_says_stub():
+    stub = make_settings().__class__(
+        stub_mode=True, service_name="model-server", version="0.1.0",
+        model_name="scorer-lora@v2", tools_url="", hosted_model="",
+        request_timeout=5.0, max_retries=1,
+    )
+    c = TestClient(create_app(settings=stub))
+    assert c.post("/score", json=REQ.model_dump()).json()["model"] == "stub"

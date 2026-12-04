@@ -133,7 +133,7 @@ def create_app(
         for attempt in range(s.max_retries + 1):
             try:
                 raw = await backend.generate(req)
-                out = ScoreOut(**raw, model=s.model_name)
+                out = ScoreOut(**raw, model="stub" if s.stub_mode else s.model_name)
                 await t.record("model-server", "llm_call", tool=s.model_name,
                                output=str(raw), retries=attempt)
                 return out
