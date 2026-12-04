@@ -11,9 +11,9 @@ anchors:
 features: [n_sources, n_platforms, complaint_count, trend_growth]
 output_schema: score, confidence, evidence_ids, reason
 examples:
-  - { input: "five independent sources on HN, GitHub and Product Hunt in the last 6 months show the same recurring pain", expected: { score: 5, evidence_ids: ["card_8f21#c2", "card_77a1#c0", "card_33b4#c1", "card_99e2#c0", "card_77a1#c1"] } }
-  - { input: "four independent sources mention the problem", expected: { score: 4, evidence_ids: ["card_8f21#c2"] } }
-  - { input: "two sources show the problem", expected: { score: 3, evidence_ids: ["card_77a1#c0"] } }
-  - { input: "one Hacker News thread mentions the pain", expected: { score: 2, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "five independent sources on HN, GitHub and StackExchange in the last 6 months show the same recurring pain", expected: { score: 5, evidence_ids: ["card_8f21#c2", "card_77a1#c0", "card_33b4#c1", "card_99e2#c0", "card_55a2#c0"] } }
+  - { input: "four independent sources mention the problem", expected: { score: 4, evidence_ids: ["card_8f21#c2", "card_77a1#c0", "card_33b4#c1", "card_99e2#c0"] } }
+  - { input: "two sources show the problem", expected: { score: 3, evidence_ids: ["card_8f21#c2", "card_77a1#c0"] } }
+  - { input: "one Hacker News thread mentions the pain", expected: { score: 2, evidence_ids: ["card_8f21#c2"] } }
   - { input: "one vague complaint in a comment", expected: { score: 1, evidence_ids: ["card_99e2#c0"] } }
   - { input: "no one talks about this", expected: { score: 0, evidence_ids: [] } }
