@@ -21,6 +21,16 @@ DIMENSIONS = ["demand_pain", "competition", "differentiation", "feasibility", "r
 LABELLED_IDEAS = Path(__file__).resolve().parents[2] / "eval" / "labelled" / "ideas.jsonl"
 
 
+DEDUPE_THRESHOLD = 0.85
+
+
+def is_near_labelled(text: str, labelled: set[str]) -> bool:
+    """Exclude near-duplicates of labelled-set ideas, not just exact text."""
+    from difflib import SequenceMatcher
+    t = text.strip().lower()
+    return any(SequenceMatcher(None, t, known).ratio() >= DEDUPE_THRESHOLD for known in labelled)
+
+
 def labelled_texts() -> set[str]:
     """Idea texts that must never appear in training (verdict tuning set)."""
     if not LABELLED_IDEAS.exists():
@@ -63,7 +73,7 @@ def build_examples(cards: list[dict[str, Any]], forbidden: set[str]) -> list[dic
     seen: set[str] = set()
     for card in cards:
         idea = (card.get("name") or card.get("summary") or "").strip()
-        if not idea or idea.lower() in forbidden:
+        if not idea or is_near_labelled(idea, forbidden):
             continue
         evidence_ids = [
             c["id"] for c in card.get("chunks", []) if c.get("text")
