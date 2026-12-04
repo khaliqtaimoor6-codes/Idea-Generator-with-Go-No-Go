@@ -1,0 +1,19 @@
+dimension: competition
+version: 2
+scale: 0-5            # higher is better for the student
+anchors:
+  5: "No existing product with the same core features for the same user; unique positioning."
+  4: "One or two indirect competitors, clear differentiation."
+  3: "A few competitors with some overlap but a distinct angle."
+  2: "Several competitors with similar features."
+  1: "Many direct competitors; hard to differentiate."
+  0: "A duplicate product already exists with the same features and user."
+features: [n_competitors, differentiation_score, duplicate_product]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - { input: "no existing product does this for the same user", expected: { score: 5, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "one indirect competitor, clear different angle", expected: { score: 4, evidence_ids: ["card_77a1#c0"] } }
+  - { input: "a few competitors but a distinct angle", expected: { score: 3, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "several competitors with similar features", expected: { score: 2, evidence_ids: ["card_99e2#c0"] } }
+  - { input: "many direct competitors, hard to stand out", expected: { score: 1, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "duplicate product with the same core features exists", expected: { score: 0, evidence_ids: ["card_99e2#c0"] } }

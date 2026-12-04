@@ -1,0 +1,19 @@
+dimension: feasibility
+version: 3
+scale: 0-5            # higher is better for the student
+anchors:
+  5: "Effort fits comfortably within this student's available hours using their skills and laptop."
+  4: "Effort fits within the student's hours with common tools and public APIs."
+  3: "Effort is close to the student's available hours or needs some new knowledge."
+  2: "Effort exceeds the student's hours or needs paid infrastructure."
+  1: "Effort far exceeds the student's hours or needs rare expertise."
+  0: "Not feasible within a semester for this student."
+features: [estimated_effort_hours, available_hours, skills_match, team_size]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - { input: "80 hours effort, student has 240 hours, Python skills, laptop", expected: { score: 5, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "200 hours effort, student has 240 hours, common APIs", expected: { score: 4, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "280 hours effort, student has 240 hours, needs one new skill", expected: { score: 3, evidence_ids: ["card_77a1#c0"] } }
+  - { input: "600 hours effort, student has 240 hours", expected: { score: 2, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "1500 hours effort, student has 240 hours, rare expertise", expected: { score: 1, evidence_ids: ["card_99e2#c0"] } }
+  - { input: "build a new LLM from scratch in one semester", expected: { score: 0, evidence_ids: [] } }

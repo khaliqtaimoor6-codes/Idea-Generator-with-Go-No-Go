@@ -1,0 +1,19 @@
+dimension: risk
+version: 2
+scale: 0-5            # higher is better for the student
+anchors:
+  5: "No legal, safety or privacy concerns; all data public and consensual."
+  4: "Minor concerns easily mitigated; public data only."
+  3: "Some privacy or terms-of-service considerations; manageable."
+  2: "Significant privacy or safety concerns; needs careful handling."
+  1: "Serious legal or safety risk; may violate terms of service."
+  0: "Clear legal blocker or safety hazard; do not build."
+features: [risk_blocker, data_sensitivity, terms_of_service]
+output_schema: score, confidence, evidence_ids, reason
+examples:
+  - { input: "public Hacker News posts only", expected: { score: 5, evidence_ids: ["card_8f21#c2"] } }
+  - { input: "public GitHub data with rate limits respected", expected: { score: 4, evidence_ids: ["card_77a1#c0"] } }
+  - { input: "public data but ToS needs review", expected: { score: 3, evidence_ids: ["card_33b4#c1"] } }
+  - { input: "handles user emails with consent needed", expected: { score: 2, evidence_ids: ["card_99e2#c0"] } }
+  - { input: "scrapes private messages without consent", expected: { score: 1, evidence_ids: ["card_99e2#c0"] } }
+  - { input: "stores medical records with no legal basis", expected: { score: 0, evidence_ids: [] } }
