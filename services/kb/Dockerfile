@@ -3,7 +3,10 @@ FROM python:3.12-slim AS build
 WORKDIR /app
 COPY services/kb/requirements.txt .
 COPY libs/contracts /libs/contracts
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt /libs/contracts
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt /libs/contracts \
+ && PYTHONPATH=/install/lib/python3.12/site-packages python -c \
+    "from huggingface_hub import snapshot_download; \
+     snapshot_download('sentence-transformers/all-MiniLM-L6-v2', local_dir='/install/model')"
 
 FROM python:3.12-slim
 RUN useradd -m app
