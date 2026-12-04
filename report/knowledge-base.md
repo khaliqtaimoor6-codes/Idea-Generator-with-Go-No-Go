@@ -10,12 +10,14 @@ chunks to a snapshot. Evidence ids are `<card_id>#c<n>`, which every score and
 claim must cite. Persistence matters: a restart must not re-ingest the same items.
 Cards are `contracts.IdeaCard` so the schema is shared with the rest of the system.
 
-**Retrieval.** M6 `POST /search` fuses keyword (Postgres full-text over the card
-snapshot) and vector (Qdrant) rankings with reciprocal-rank fusion, then reranks
-the top candidates. Filters cover niche, source and date (`since`). `deep: true`
-triggers on-demand scouting through M5 and reports the cost and pages fetched.
-`STUB_MODE=true` returns fixed fixtures from 3+ platforms so the evidence gate
-(3+ sources on 2+ platforms) can pass before real data exists.
+**Retrieval.** M6 `POST /search` reads the card/chunk snapshot written by M6i and
+scores two rankings: a keyword overlap over the chunk text and a vector search
+against Qdrant using a sentence-transformer embedding baked into the image (no
+internet needed in the cluster). The two rankings are fused with reciprocal-rank
+fusion and the top candidates are reranked by lexical overlap. Filters cover
+niche, source and date (`since`). `STUB_MODE=true` returns fixed fixtures from 3+
+platforms so the evidence gate (3+ sources on 2+ platforms) can pass before real
+data exists.
 
 **Quality gate.** `eval/retrieval/queries.jsonl` holds 24 hand-written queries with
 expected cards. `test_retrieval.py` is a CI gate on recall@5, driven by

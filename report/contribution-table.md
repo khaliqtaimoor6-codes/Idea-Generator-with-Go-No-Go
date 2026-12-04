@@ -1,15 +1,22 @@
 # Contribution table
 
-Commit counts from `git shortlog -sn origin/main`, pasted verbatim:
+Commit counts from `git shortlog -sn origin/main` and `git shortlog --no-merges
+-sn origin/main`, pasted verbatim:
 
 ```
-   32	khaliqtaimoor6-codes
+$ git shortlog -sn origin/main
+   33	khaliqtaimoor6-codes
    28	Ali Haider Bajwa
-    9	Taimoor khaliq
+   10	Taimoor khaliq
+
+$ git shortlog --no-merges -sn origin/main
+   30	khaliqtaimoor6-codes
+   19	Ali Haider Bajwa
 ```
 
 The two Taimoor authors (`khaliqtaimoor6-codes`, `Taimoor khaliq`) are the same
-person, so Taimoor has 41 commits and Bajwa 28 on `main`.
+person, so Taimoor has 43 commits (30 non-merge) and Bajwa 28 (19 non-merge) on
+`main`.
 
 | Area | Owner | Evidence in history |
 |---|---|---|
