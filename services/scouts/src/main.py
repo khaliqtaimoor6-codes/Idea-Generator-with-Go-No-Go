@@ -92,9 +92,11 @@ async def _fetch_stackexchange(client: httpx.AsyncClient, s: Settings, body: Sco
     """StackExchange official API (permits crawling) with page-based paging."""
     out: list[dict[str, str]] = []
     for page in range(1, body.pages + 1):
+        # softwarerecs has real "what software exists for X" questions; the
+        # stackoverflow "startup" tag means app start-up errors, not new ventures.
         url = (
             "https://api.stackexchange.com/2.3/questions?order=desc&sort=activity"
-            f"&tagged=startup&site=stackoverflow&pagesize={body.per_page}&page={page}"
+            f"&site=softwarerecs&pagesize={body.per_page}&page={page}"
         )
         data = await _fetch_json(client, s, url)
         items = data.get("items", []) if isinstance(data, dict) else []

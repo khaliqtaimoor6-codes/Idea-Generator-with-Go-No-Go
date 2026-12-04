@@ -105,3 +105,22 @@ def test_per_source_failure_isolation():
     by = {r["source"]: r for r in res["results"]}
     assert by["github"]["error"] is not None
     assert by["hackernews"]["error"] is None
+
+
+def test_stackexchange_uses_softwarerecs_not_startup_tag():
+    """Taimoor: the stackoverflow 'startup' tag means app start-up errors."""
+    net = FakeM5()
+    fetched = []
+    orig = net.__call__
+
+    def capture(req):
+        if req.url.path == "/fetch":
+            fetched.append(json.loads(req.content)["url"])
+        return orig(req)
+
+    import httpx as hx
+    c = TestClient(create_app(settings=settings(), transport=hx.MockTransport(capture)))
+    c.post("/scout", json={"sources": ["stackexchange"]})
+    url = next(u for u in fetched if "api.stackexchange.com" in u)
+    assert "site=softwarerecs" in url
+    assert "tagged=startup" not in url
