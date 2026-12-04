@@ -1,72 +1,86 @@
-"""Retrieval quality gate: recall@5 on 24 queries against the real M6 KB.
+"""Retrieval quality gate: recall@5 on 24 queries against M6's real search code.
 
-In CI with KB_URL set, calls the KB's POST /search endpoint over HTTP. Locally
-(KB_URL unset) uses the same card/chunk data M6i #19 wrote via a keyword search,
-so the gate runs without a live service. RECALL_AT5_BASELINE is the floor; a
-regression below it fails CI. Default floor is > 0 so an empty result fails.
+Builds the real HybridBackend over the committed M6i snapshot, with a fake
+embedder and an empty-Qdrant transport so the test exercises M6's keyword path,
+fuse() and rerank() without a live KB or internet. Set KB_URL to test a running
+KB over HTTP instead. RECALL_AT5_BASELINE is committed just under the measured
+overall recall, so a regression in M6's search fails CI.
 """
 from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
+
+from contracts import SearchRequest
 
 REPO = Path(__file__).resolve().parents[2]
 QUERIES = Path(__file__).with_name("queries.jsonl")
 FIXTURE = REPO / "eval" / "fixtures" / "ingested_cards.jsonl"
-BASELINE = float(os.environ.get("RECALL_AT5_BASELINE", "0.1"))
+BASELINE = float(os.environ.get("RECALL_AT5_BASELINE", "0.95"))
 KB_URL = os.environ.get("KB_URL", "").rstrip("/")
+
+# Load M6's real modules from its service dir so its `src.config`/`src.search`
+# imports resolve to the KB service (not another service's `src`).
+sys.path.insert(0, str(REPO / "services" / "kb"))
+import src.main as kb_main  # noqa: E402
+import src.search as kb_search  # noqa: E402
+
+
+class FakeEmbedder:
+    def encode(self, texts: list[str]) -> list:
+        class V:
+            def __init__(self, t: str) -> None:
+                self.v = [float(len(t)), float(sum(t.encode()) % 100)]
+            def tolist(self) -> list[float]:
+                return self.v
+        return [V(t) for t in texts]
+
+
+def empty_qdrant(req: httpx.Request) -> httpx.Response:
+    return httpx.Response(200, json={"result": []})
+
+
+def backend():
+    return kb_search.HybridBackend(
+        qdrant_url="http://qdrant", collection="cards",
+        client=httpx.AsyncClient(transport=httpx.MockTransport(empty_qdrant)),
+        snapshot=FIXTURE, embedder=FakeEmbedder(),
+    )
+
+
+def local_client() -> TestClient:
+    settings = kb_main.load_settings().__class__(
+        stub_mode=False, service_name="kb", version="0.2.0",
+        qdrant_url="http://qdrant", collection="cards", agentops_url="", tools_url="",
+        rerank_threshold=0.0, request_timeout=30.0,
+        snapshot_path=str(FIXTURE), embedding_model="/usr/local/model",
+    )
+    return TestClient(kb_main.create_app(settings=settings, backend=backend()))
 
 
 def load_queries() -> list[dict]:
     return [json.loads(line) for line in QUERIES.read_text().splitlines() if line.strip()]
 
 
-def load_cards() -> list[dict]:
-    cards: list[dict] = []
-    chunks: list[dict] = []
-    for line in FIXTURE.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        row = json.loads(line)
-        (cards if row.get("_kind") == "card" else chunks).append(row["data"])
-    by_id = {c["id"]: c for c in cards}
-    for ch in chunks:
-        by_id.setdefault(ch["card_id"], {}).setdefault("chunks", []).append(ch)
-    return list(by_id.values())
-
-
-def _tokens(text: str) -> set[str]:
-    return {w for w in text.lower().replace("-", " ").split() if len(w) > 2}
-
-
-def local_search(query: str, k: int = 5) -> set[str]:
-    """Keyword search over the actual M6i snapshot (no hand-written cards)."""
-    q = _tokens(query)
-    scored = []
-    for card in load_cards():
-        text = " ".join(c.get("text", "") for c in card.get("chunks", []))
-        overlap = len(q & _tokens(text)) / max(1, len(q))
-        if overlap > 0:
-            scored.append((overlap, card["id"]))
-    scored.sort(reverse=True)
-    return {cid for _, cid in scored[:k]}
-
-
-def kb_search(query: str, k: int = 5) -> set[str]:
-    resp = httpx.post(f"{KB_URL}/search", json={"query": query, "k": k}, timeout=30.0)
-    resp.raise_for_status()
-    return {item["card_id"] for item in resp.json()["items"]}
-
-
 def recall_at5(query: dict) -> float:
     expected = set(query["expected_card_ids"])
     if not expected:
         return 0.0
-    got = kb_search(query["query"]) if KB_URL else local_search(query["query"])
+    if KB_URL:
+        resp = httpx.post(f"{KB_URL}/search", json={"query": query["query"], "k": 5}, timeout=30.0)
+        resp.raise_for_status()
+        got = {i["card_id"] for i in resp.json()["items"]}
+    else:
+        payload = SearchRequest(query=query["query"], k=5).model_dump(mode="json")
+        resp = local_client().post("/search", json=payload)
+        resp.raise_for_status()
+        got = {i["card_id"] for i in resp.json()["items"]}
     return len(expected & got) / len(expected)
 
 
@@ -80,12 +94,11 @@ def test_queries_file_has_20plus():
 
 @pytest.mark.parametrize("query", load_queries(), ids=lambda q: q["id"])
 def test_recall_at5_above_baseline(query: dict):
-    assert recall_at5(query) >= BASELINE, (
-        f"recall@5 for {query['id']} below baseline {BASELINE}"
-    )
+    assert recall_at5(query) >= BASELINE, f"recall@5 for {query['id']} below {BASELINE}"
 
 
 def test_overall_recall():
     qs = load_queries()
     overall = sum(recall_at5(q) for q in qs) / len(qs)
+    print(f"measured overall recall@5: {overall:.3f}")
     assert overall >= BASELINE, f"overall recall@5 {overall:.2f} below baseline {BASELINE}"
