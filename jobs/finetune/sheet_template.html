@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>M10 labelling sheet</title>
+<style>
+  :root { --fg: #1d1d1f; --muted: #6b6b70; --line: #dcdce0; --bg: #fafafa; --accent: #2f5fd0; --done: #1f8a4c; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.45 system-ui, sans-serif; color: var(--fg); background: var(--bg); margin: 0; }
+  header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 20px;
+           display: flex; gap: 12px; align-items: center; z-index: 1; }
+  header b { margin-right: auto; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .idea { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+  .idea h2 { font-size: 18px; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .ev { border-left: 3px solid var(--line); padding: 4px 10px; margin: 6px 0; font-size: 14px; }
+  .ev label { display: flex; gap: 8px; align-items: flex-start; }
+  .ev a { color: var(--accent); font-size: 12px; }
+  .dims { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .dim { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  .dim.set { border-color: var(--done); }
+  .dim h3 { font-size: 14px; margin: 0 0 4px; }
+  .opt { display: flex; gap: 6px; font-size: 13px; padding: 2px 0; cursor: pointer; }
+  .opt input { margin-top: 3px; }
+  .extra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .extra label { font-size: 13px; color: var(--muted); }
+  .extra input, textarea { width: 100%; font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 5px; }
+  textarea { margin-top: 8px; min-height: 38px; }
+  nav { display: flex; gap: 8px; align-items: center; margin: 4px 0 12px; }
+  .warn { color: #b3261e; font-size: 13px; }
+  .check { display: inline-flex; gap: 8px; padding: 8px 12px; border: 2px solid var(--done); border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <b>M10 scorer training labels</b>
+  <span id="progress"></span>
+  <button id="export" class="primary">Export JSONL</button>
+</header>
+<main>
+  <p><b>Scores are pre-filled by Claude.</b> Check at least 10 ideas: read the idea and evidence, change any score you disagree with,
+    then tick <b>I checked these scores</b>. Use <b>Next unchecked</b> to move on, and <b>Export JSONL</b> when done.</p>
+  <p class="meta">Score each dimension for <i>this student</i> using the anchors (higher is better for the student).
+    Tick the evidence that actually supports your scores. Choose <b>can't tell</b> when the evidence is not enough:
+    that teaches the model to abstain. Labels save in this browser automatically.</p>
+  <nav><button id="prev">&larr; Prev</button><span id="pos"></span><button id="next">Next &rarr;</button>
+    <button id="nextOpen">Next unchecked</button></nav>
+  <div id="card"></div>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const KEY = "m10-labels-v2";
+let storage = null;
+try { storage = window.localStorage; storage.getItem(KEY); } catch { storage = null; }
+const store = JSON.parse((storage && storage.getItem(KEY)) || "{}");
+let i = 0;
+const save = () => { if (storage) storage.setItem(KEY, JSON.stringify(store)); progress(); };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
+const lab = id => (store[id] ||= structuredClone(DATA.ideas.find(x => x.id === id).draft ||
+  { scores: {}, evidence: [], effort: "", blocker: "", duplicate: "", note: "", skip: false, checked: false }));
+const complete = idea => { const l = store[idea.id]; return !!(l && l.checked); };
+
+function progress() {
+  const n = DATA.ideas.filter(complete).length;
+  document.getElementById("progress").textContent = `${n} / ${DATA.ideas.length} ideas checked (need 10+)`;
+}
+
+function render() {
+  const idea = DATA.ideas[i], l = lab(idea.id), p = idea.profile;
+  document.getElementById("pos").textContent = `Idea ${i + 1} of ${DATA.ideas.length}`;
+  const ev = idea.evidence.map(e => `
+    <div class="ev"><label><input type="checkbox" data-ev="${esc(e.evidence_id)}" ${l.evidence.includes(e.evidence_id) ? "checked" : ""}>
+      <span>${esc(e.quote)}<br><a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">${esc(e.source)}</a>
+      <span class="meta">${esc(e.evidence_id)}</span></span></label></div>`).join("") || `<p class="warn">No evidence found.</p>`;
+  const dims = DATA.dimensions.map(d => {
+    const r = DATA.rubrics[d];
+    const opts = [5, 4, 3, 2, 1, 0].map(s => `
+      <label class="opt"><input type="radio" name="${d}" value="${s}" ${l.scores[d] === s ? "checked" : ""}><span><b>${s}</b> ${esc(r.anchors[s])}</span></label>`).join("");
+    return `<div class="dim ${d in l.scores ? "set" : ""}"><h3>${d.replace("_", " ")}</h3>${opts}
+      <label class="opt"><input type="radio" name="${d}" value="null" ${l.scores[d] === null ? "checked" : ""}><span><b>can't tell</b> (abstain)</span></label></div>`;
+  }).join("");
+  document.getElementById("card").innerHTML = `
+    <div class="idea">
+      <h2>${esc(idea.idea_text)}</h2>
+      <div class="meta">Student: ${p.hours_per_week} h/week &times; ${p.weeks_available} weeks
+        (${p.hours_per_week * p.weeks_available} h), team of ${p.team_size}, skills: ${esc((p.skills || []).join(", ") || "none listed")},
+        goal: ${esc(p.goal)}</div>
+      <h3>Evidence (tick what supports your scores)</h3>${ev}
+      <div class="dims">${dims}</div>
+      <div class="extra">
+        <label>Estimated effort (hours, whole team)<input data-f="effort" type="number" min="1" value="${esc(l.effort)}"></label>
+        <label>Risk blocker (empty = none)<input data-f="blocker" value="${esc(l.blocker)}"></label>
+        <label>Existing product that already does this (empty = none)<input data-f="duplicate" value="${esc(l.duplicate)}"></label>
+      </div>
+      <textarea data-f="note" placeholder="Optional note: why these scores">${esc(l.note)}</textarea>
+      <label class="meta"><input type="checkbox" data-skip ${l.skip ? "checked" : ""}> Skip this idea (unclear or unusable)</label>
+      <p><label class="check"><input type="checkbox" data-checked ${l.checked ? "checked" : ""}> <b>I checked these scores</b> (change any you disagree with first)</label></p>
+    </div>`;
+}
+
+document.getElementById("card").addEventListener("change", e => {
+  const t = e.target, l = lab(DATA.ideas[i].id);
+  if (t.type === "radio") { l.scores[t.name] = t.value === "null" ? null : Number(t.value); t.closest(".dim").classList.add("set"); }
+  else if (t.dataset.ev) { l.evidence = l.evidence.filter(x => x !== t.dataset.ev); if (t.checked) l.evidence.push(t.dataset.ev); }
+  else if ("skip" in t.dataset) l.skip = t.checked;
+  else if ("checked" in t.dataset) l.checked = t.checked;
+  else if (t.dataset.f) l[t.dataset.f] = t.value;
+  save();
+});
+document.getElementById("card").addEventListener("input", e => {
+  if (e.target.dataset.f) { lab(DATA.ideas[i].id)[e.target.dataset.f] = e.target.value; save(); }
+});
+const go = n => { i = (n + DATA.ideas.length) % DATA.ideas.length; render(); scrollTo(0, 0); };
+document.getElementById("prev").onclick = () => go(i - 1);
+document.getElementById("next").onclick = () => go(i + 1);
+document.getElementById("nextOpen").onclick = () => {
+  for (let k = 1; k <= DATA.ideas.length; k++) { const j = (i + k) % DATA.ideas.length; if (!complete(DATA.ideas[j])) return go(j); }
+};
+document.getElementById("export").onclick = () => {
+  const rows = [];
+  for (const idea of DATA.ideas) {
+    const l = store[idea.id] || idea.draft;
+    if (!l || l.skip) continue;
+    for (const d of DATA.dimensions) {
+      if (!(d in l.scores)) continue;
+      const abstain = l.scores[d] === null || l.evidence.length === 0;
+      rows.push({ idea_id: idea.id, idea_text: idea.idea_text, profile: idea.profile, dimension: d,
+        rubric_version: DATA.rubrics[d].version, evidence: idea.evidence,
+        score: abstain ? 0 : l.scores[d], confidence: abstain ? 0 : 1, evidence_ids: abstain ? [] : l.evidence,
+        estimated_effort_hours: l.effort === "" ? null : Number(l.effort), risk_blocker: l.blocker || null,
+        duplicate_product: l.duplicate || null, reason: l.note, labelled_by: l.checked ? "claude-draft, checked by taimoor" : "claude-draft", hand_checked: !!l.checked });
+    }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.map(r => JSON.stringify(r)).join("\n") + "\n"], { type: "application/jsonl" }));
+  a.download = "m10-labels-taimoor.jsonl"; a.click();
+};
+if (!storage) document.querySelector("main p").insertAdjacentHTML("afterend",
+  '<p class="warn">This browser blocks saving here: export before closing the page.</p>');
+progress(); render();
+</script>
+</body>
+</html>

@@ -1,6 +1,9 @@
 """M10 Model Server: POST /score behind /health and /ready.
 
-The fine-tuned llama.cpp model (or a stub) produces a score for one dimension.
+The fine-tuned scorer (Qwen2.5-1.5B + QLoRA, as a q8_0 GGUF) runs in a llama.cpp server next to this
+service; LLAMA_URL points at it. We build the same prompt the model was trained on (src/prompt.py),
+then check its JSON answer. Cited ids must come from the evidence we sent; a score with no valid
+citation becomes an abstention (score 0, confidence 0).
 Its output is validated against the schema; on an invalid response we retry once,
 then fall back to the hosted model through M5 /anthropic, marking `model` with
 "fallback".  Weights stay out of git (release asset / registry).
@@ -11,6 +14,7 @@ import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Protocol
 
 import httpx
@@ -19,6 +23,13 @@ from pydantic import BaseModel, Field, ValidationError
 
 from contracts import TraceRecord
 from src.config import Settings, load_settings
+from src.prompt import SYSTEM, build_prompt, load_anchors, parse_answer
+
+
+class EvidenceIn(BaseModel):
+    evidence_id: str
+    source: str = ""
+    quote: str = ""
 
 
 class ScoreIn(BaseModel):
@@ -26,6 +37,8 @@ class ScoreIn(BaseModel):
     idea_text: str
     evidence_ids: list[str] = []
     features: dict[str, float] = {}
+    profile: dict[str, Any] | None = None  # contracts.Profile as JSON
+    evidence: list[EvidenceIn] = []  # quotes the model reads; ids it may cite
 
 
 class ScoreOut(BaseModel):
@@ -33,6 +46,21 @@ class ScoreOut(BaseModel):
     confidence: float = Field(ge=0, le=1)
     reason: str = ""
     model: str = ""
+    evidence_ids: list[str] = []
+    estimated_effort_hours: float | None = None
+    risk_blocker: str | None = None
+    duplicate_product: str | None = None
+
+
+def check_citations(raw: dict[str, Any], req: ScoreIn) -> dict[str, Any]:
+    """Keep only ids we actually sent. A score with no valid citation is not evidence-backed: abstain."""
+    allowed = {e.evidence_id for e in req.evidence} or set(req.evidence_ids)
+    cited = [i for i in raw.get("evidence_ids") or [] if i in allowed]
+    out = {**raw, "evidence_ids": cited}
+    if not cited or float(raw.get("confidence", 0)) == 0:
+        out.update(score=0.0, confidence=0.0, evidence_ids=[],
+                   reason=raw.get("reason") or "not enough evidence to judge")
+    return out
 
 
 class Scorer(Protocol):
@@ -42,6 +70,28 @@ class Scorer(Protocol):
 class StubScorer:
     async def generate(self, req: ScoreIn) -> dict[str, Any]:
         return {"score": 3.0, "confidence": 0.7, "reason": "stub score"}
+
+
+class LlamaCppScorer:
+    """Calls llama.cpp's OpenAI-compatible server (llama-server -m scorer-q8_0.gguf)."""
+
+    def __init__(self, url: str, rubrics: dict[str, str], client: httpx.AsyncClient) -> None:
+        self.url, self.rubrics, self.c = url.rstrip("/"), rubrics, client
+
+    async def generate(self, req: ScoreIn) -> dict[str, Any]:
+        if req.dimension not in self.rubrics:
+            raise ValueError(f"no rubric for {req.dimension}")
+        if req.profile is None:
+            raise ValueError("profile is required for the fine-tuned scorer")
+        evidence = [e.model_dump() for e in req.evidence] or [
+            {"evidence_id": i, "source": "", "quote": ""} for i in req.evidence_ids]
+        user = build_prompt(req.dimension, self.rubrics[req.dimension], req.idea_text, req.profile, evidence)
+        res = await self.c.post(f"{self.url}/v1/chat/completions", json={
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
+            "temperature": 0, "max_tokens": 220,
+        })
+        res.raise_for_status()
+        return parse_answer(res.json()["choices"][0]["message"]["content"])
 
 
 class Tracer:
@@ -75,6 +125,8 @@ def create_app(
         backend: Scorer | None = scorer
     elif s.stub_mode:
         backend = StubScorer()
+    elif s.llama_url:
+        backend = LlamaCppScorer(s.llama_url, load_anchors(Path(s.rubrics_dir)), client)
     else:
         backend = None
 
@@ -133,16 +185,24 @@ def create_app(
         for attempt in range(s.max_retries + 1):
             try:
                 raw = await backend.generate(req)
-                out = ScoreOut(**raw, model="stub" if s.stub_mode else s.model_name)
+                ScoreOut(**{**raw, "model": ""})  # reject out-of-range output before anything else
+                if not s.stub_mode:
+                    raw = check_citations(raw, req)
+                out = ScoreOut(**{**raw, "model": "stub" if s.stub_mode else s.model_name})
                 await t.record("model-server", "llm_call", tool=s.model_name,
                                output=str(raw), retries=attempt)
                 return out
-            except (ValidationError, ValueError, TypeError) as e:
+            except (ValidationError, ValueError, TypeError, KeyError, httpx.HTTPError) as e:
                 await t.record("model-server", "llm_call", tool=s.model_name,
                                error=f"invalid output attempt {attempt}: {type(e).__name__}")
 
         # fall back to hosted model via M5, with a fallback marker
-        out = await hosted(req)
+        if not s.tools_url:
+            raise HTTPException(503, "model output invalid and no hosted fallback configured")
+        try:
+            out = await hosted(req)
+        except (httpx.HTTPError, ValueError, KeyError, ValidationError) as e:
+            raise HTTPException(503, f"hosted fallback failed: {type(e).__name__}") from e
         await t.record("model-server", "llm_call", tool="hosted",
                        output=str(out.model_dump()), error="fell back after invalid output")
         return out

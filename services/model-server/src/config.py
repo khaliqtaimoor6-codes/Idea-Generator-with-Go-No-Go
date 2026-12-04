@@ -15,6 +15,8 @@ class Settings:
     hosted_model: str
     request_timeout: float
     max_retries: int
+    llama_url: str = ""  # llama.cpp server running the fine-tuned GGUF
+    rubrics_dir: str = "rubrics"
 
 
 def load_settings() -> Settings:
@@ -22,9 +24,11 @@ def load_settings() -> Settings:
         stub_mode=os.environ.get("STUB_MODE", "true").lower() == "true",
         service_name=os.environ.get("SERVICE_NAME", "model-server"),
         version=os.environ.get("SERVICE_VERSION", "0.1.0"),
-        model_name=os.environ.get("MODEL_NAME", "scorer-lora@v2"),
+        model_name=os.environ.get("MODEL_NAME", "scorer-qwen1.5b-qlora-q8_0"),
         tools_url=os.environ.get("TOOLS_URL", "").rstrip("/"),
         hosted_model=os.environ.get("HOSTED_MODEL", "claude-opus-5-5"),
         request_timeout=float(os.environ.get("REQUEST_TIMEOUT", "20.0")),
         max_retries=int(os.environ.get("MAX_RETRIES", "1")),
+        llama_url=os.environ.get("LLAMA_URL", "").rstrip("/"),
+        rubrics_dir=os.environ.get("RUBRICS_DIR", "rubrics"),
     )

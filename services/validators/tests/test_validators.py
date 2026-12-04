@@ -181,3 +181,36 @@ def test_no_model_abstains_instead_of_fabricating_score():
         assert all(s["score"] == 0.0 and s["confidence"] == 0.0 for s in data["scores"]), scorer
         assert data["estimated_effort_hours"] is None or scorer != "feasibility"
         assert data["duplicate_product"] is None or scorer != "competition"
+
+
+class RecordingModel:
+    """Fake M10 that records what M9 sends and answers like the fine-tuned scorer."""
+
+    def __init__(self, answer: dict) -> None:
+        self.answer, self.sent = answer, []
+
+    def __call__(self, req: httpx.Request) -> httpx.Response:
+        import json
+        self.sent.append(json.loads(req.content))
+        return httpx.Response(200, json=self.answer)
+
+
+def test_m10_gets_quotes_and_profile_and_extras_come_back():
+    fake = RecordingModel({"score": 2.0, "confidence": 0.8, "evidence_ids": ["card_8f21#c2"],
+                           "reason": "existing tool", "duplicate_product": "StudyBuddy"})
+    c = TestClient(create_app(settings=real_settings(), transport=httpx.MockTransport(fake)))
+    data = c.post("/score-idea", json=REQ.model_dump(mode="json")).json()
+    sent = fake.sent[0]
+    assert sent["evidence"][0]["quote"] == "Finding a study partner is hard"
+    assert sent["profile"]["hours_per_week"] == 10 and sent["profile"]["goal"] == "portfolio"
+    assert data["duplicate_product"] == "StudyBuddy"
+    assert all(s["score"] == 2.0 for s in data["scores"])
+
+
+def test_model_abstention_is_kept():
+    fake = RecordingModel({"score": 0, "confidence": 0, "evidence_ids": [], "reason": "not enough evidence to judge"})
+    c = TestClient(create_app(settings=real_settings(), transport=httpx.MockTransport(fake)))
+    data = c.post("/score-idea", json=REQ.model_dump(mode="json")).json()
+    for s in data["scores"]:
+        assert s["score"] == 0 and s["confidence"] == 0 and s["evidence_ids"] == []
+    assert data["duplicate_product"] is None

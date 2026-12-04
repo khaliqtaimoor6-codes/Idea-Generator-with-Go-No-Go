@@ -28,7 +28,7 @@ REQ = ScoreIn(dimension="demand_pain", idea_text="A study partner tool", evidenc
 
 class GoodScorer:
     async def generate(self, req: ScoreIn) -> dict:
-        return {"score": 4.0, "confidence": 0.7, "reason": "evidence-backed"}
+        return {"score": 4.0, "confidence": 0.7, "reason": "evidence-backed", "evidence_ids": ["card_8f21#c2"]}
 
 
 class BadScorer:
@@ -103,3 +103,67 @@ def test_stub_mode_model_says_stub():
     )
     c = TestClient(create_app(settings=stub))
     assert c.post("/score", json=REQ.model_dump()).json()["model"] == "stub"
+
+
+# --- llama.cpp backend (the fine-tuned GGUF) ---
+
+PROFILE = {"user_id": "u", "skills": ["python"], "hours_per_week": 5.0, "weeks_available": 12.0,
+           "team_size": 1, "compute": "laptop", "goal": "learning", "interests": []}
+EVIDENCE = [{"evidence_id": "card_a#c0", "source": "hackernews", "quote": "Founders overspend on LLM APIs"},
+            {"evidence_id": "card_b#c0", "source": "github", "quote": "SpendLens tracks AI spend"}]
+LREQ = {"dimension": "feasibility", "idea_text": "An LLM spend dashboard", "profile": PROFILE, "evidence": EVIDENCE,
+        "evidence_ids": ["card_a#c0", "card_b#c0"]}
+
+
+class Llama:
+    """Fake llama-server: records the prompt and answers with a fixed reply."""
+
+    def __init__(self, reply: str) -> None:
+        self.reply, self.bodies = reply, []
+
+    def __call__(self, req: httpx.Request) -> httpx.Response:
+        self.bodies.append(json.loads(req.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": self.reply}}]})
+
+
+def llama_app(reply: str) -> tuple[TestClient, Llama]:
+    from dataclasses import replace
+    from pathlib import Path
+    fake = Llama(reply)
+    rubrics = Path(__file__).resolve().parents[3] / "rubrics"
+    s = replace(make_settings(), llama_url="http://llama:8080", rubrics_dir=str(rubrics), tools_url="")
+    return TestClient(create_app(settings=s, transport=httpx.MockTransport(fake))), fake
+
+
+def test_llama_prompt_matches_training_format():
+    c, fake = llama_app('{"score": 4, "confidence": 0.8, "evidence_ids": ["card_a#c0"], "reason": "fits",'
+                        ' "estimated_effort_hours": 60}')
+    res = c.post("/score", json=LREQ).json()
+    assert res["score"] == 4 and res["evidence_ids"] == ["card_a#c0"] and res["estimated_effort_hours"] == 60
+    user = fake.bodies[0]["messages"][1]["content"]
+    assert "Student: 5 h/week for 12 weeks, team of 1, skills: python, goal: learning" in user
+    assert "[card_a#c0] (hackernews) Founders overspend on LLM APIs" in user
+    assert 'Also return "estimated_effort_hours".' in user
+    assert fake.bodies[0]["temperature"] == 0
+
+
+def test_llama_made_up_ids_become_abstention():
+    c, _ = llama_app('```json\n{"score": 5, "confidence": 0.8, "evidence_ids": ["card_zzz#c9"], "reason": "x"}\n```')
+    res = c.post("/score", json=LREQ).json()
+    assert res["score"] == 0 and res["confidence"] == 0 and res["evidence_ids"] == []
+
+
+def test_llama_drops_unknown_ids_keeps_real_ones():
+    c, _ = llama_app('{"score": 3, "confidence": 0.8, "evidence_ids": ["card_b#c0", "card_zzz#c9"], "reason": "x"}')
+    assert c.post("/score", json=LREQ).json()["evidence_ids"] == ["card_b#c0"]
+
+
+def test_llama_abstention_passes_through():
+    c, _ = llama_app('{"score": 0, "confidence": 0, "evidence_ids": [], "reason": "not enough evidence to judge"}')
+    res = c.post("/score", json=LREQ).json()
+    assert res["score"] == 0 and res["confidence"] == 0
+
+
+def test_bad_output_without_fallback_is_503_not_crash():
+    c, _ = llama_app('```json\n{"score": 2, "evidence_ids": [card_a]}\n```')  # invalid JSON, like the base model
+    assert c.post("/score", json=LREQ).status_code == 503
