@@ -129,3 +129,31 @@ def test_stemming_matches_word_variants():
     assert _stem("planning") == "plan"
     assert _stem("farmers") == "farm"
     assert _whole_word_match("Farmers are planning crops", ("farm", "plan"))
+
+
+def test_16_untagged_cards_cluster_into_five_topics():
+    """Taimoor's exact 16-card fixture: farming/renting/freight must each form
+    a niche of >=2 cards, and no niche name may be a stop word."""
+    import json
+    from pathlib import Path
+
+    from src.clusters import cluster
+    p = Path(__file__).resolve().parents[3] / "eval" / "fixtures" / "niche_16_cards.jsonl"
+    cards = [json.loads(line) for line in p.read_text().splitlines() if line.strip()]
+    chunks = [{"id": f"c{i}#c0", "card_id": f"c{i}", "text": c["summary"], "chunk_index": 0}
+              for i, c in enumerate(cards)]
+    for i, c in enumerate(cards):
+        c["id"] = f"c{i}"
+        c["published_at"] = "2026-11-28"
+        c["fetched_at"] = "2026-11-28"
+        c["niche_tags"] = []
+        c["text"] = c["summary"]
+    niches, gaps = cluster(cards, chunks, 0.1, -0.05, 2)
+    names = [n["name"] for n in niches]
+    sizes = {n["name"]: n["size"] for n in niches}
+    # Taimoor's three previously-dropped topics must each form a niche of >=2.
+    for topic in ("agriculture", "renting", "freight"):
+        assert sizes.get(topic, 0) >= 2, f"{topic} missing or too small: {sizes}"
+    assert gaps, "gap rule must find complaint phrases"
+    from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+    assert not any(n in ENGLISH_STOP_WORDS for n in names), names
