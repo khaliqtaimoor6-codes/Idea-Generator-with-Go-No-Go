@@ -32,5 +32,6 @@ def load_settings() -> Settings:
         rerank_threshold=float(os.environ.get("RERANK_THRESHOLD", "0.0")),
         request_timeout=float(os.environ.get("REQUEST_TIMEOUT", "20.0")),
         snapshot_path=os.environ.get("KB_SNAPSHOT", ""),
-        embedding_model=os.environ.get("EMBEDDING_MODEL", "all-MiniLM-L6-v2"),
+        # Baked into the image at build time; no internet needed in the cluster.
+        embedding_model=os.environ.get("EMBEDDING_MODEL", "/usr/local/model"),
     )
