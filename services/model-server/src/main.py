@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from typing import Any, Protocol
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, ValidationError
 
 from contracts import TraceRecord
@@ -70,7 +70,13 @@ def create_app(
 ) -> FastAPI:
     s = settings or load_settings()
     client = httpx.AsyncClient(timeout=s.request_timeout, transport=transport)
-    backend: Scorer = scorer if scorer is not None else StubScorer()
+    # In real mode a real scorer must be injected; the stub is only for STUB_MODE.
+    if scorer is not None:
+        backend: Scorer | None = scorer
+    elif s.stub_mode:
+        backend = StubScorer()
+    else:
+        backend = None
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -119,6 +125,9 @@ def create_app(
 
     @app.post("/score", response_model=ScoreOut)
     async def score(req: ScoreIn) -> ScoreOut:
+        if backend is None:
+            # No real model loaded: refuse to score. M9 will abstain, never a fake 3.0.
+            raise HTTPException(503, "no scorer model loaded")
         t = Tracer("model-score", client, "")
 
         for attempt in range(s.max_retries + 1):

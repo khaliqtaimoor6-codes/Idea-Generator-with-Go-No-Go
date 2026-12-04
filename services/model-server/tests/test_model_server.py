@@ -79,3 +79,17 @@ def test_stub_mode():
     )))
     res = c.post("/score", json=REQ.model_dump()).json()
     assert res["score"] == 3.0
+
+
+def test_real_mode_without_model_returns_503():
+    """Taimoor: 'replace Google' for a 1-hour student must not get a 3.0.
+    With no real model loaded, /score returns 503 so M9 abstains.
+    """
+    real = Settings(
+        stub_mode=False, service_name="model-server", version="0.2.0",
+        model_name="scorer-lora@v2", tools_url="", hosted_model="",
+        request_timeout=5.0, max_retries=1,
+    )
+    c = TestClient(create_app(settings=real))
+    r = c.post("/score", json=REQ.model_dump())
+    assert r.status_code == 503
