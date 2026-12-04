@@ -53,9 +53,27 @@ def _slope(series: list[int]) -> float:
 def cluster(cards: list[dict[str, Any]], chunks: list[dict[str, Any]],
             rising: float, saturated: float,
             min_size: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    # Real ingestion (#19) does not set niche_tags, so derive niches from the
+    # card text. Keyword buckets are a simple, deterministic clustering that
+    # works on public titles/summaries without an embedding model.
+    NICHE_KEYWORDS = {
+        "edtech": ("student", "study", "course", "class", "learn", "timetable",
+                   "lecture", "textbook", "campus"),
+        "devtools": ("developer", "code", "git", "markdown", "api", "docker", "open source", "tool"),
+        "fintech": ("budget", "bank", "expense", "money", "finance", "price", "spending"),
+        "health": ("health", "exercise", "workout", "fitness", "medical"),
+        "research": ("research", "coauthor", "paper", "scientist", "citation"),
+        "hobby": ("plant", "garden", "hobby", "photo", "game"),
+    }
     by_niche: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for c in cards:
-        for niche in c.get("niche_tags", []) or []:
+        tags = list(c.get("niche_tags") or [])
+        if not tags:
+            text = f"{c.get('name', '')} {c.get('summary', '')}".lower()
+            for niche, words in NICHE_KEYWORDS.items():
+                if any(w in text for w in words):
+                    tags.append(niche)
+        for niche in tags:
             by_niche[niche].append(c)
 
     niches: list[dict[str, Any]] = []

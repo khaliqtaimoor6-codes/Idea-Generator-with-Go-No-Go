@@ -55,3 +55,32 @@ def test_wish_phrase_matches_niches():
     c = TestClient(create_app(settings=real_settings(str(FIXTURE))))
     res = c.get("/niches?wish=tools%20for%20students").json()
     assert len(res) >= 1
+
+
+def test_real_ingestion_cards_without_tags_are_clustered():
+    """Taimoor: real ingestion sets no niche_tags; M7 must still find niches."""
+    import json
+    import tempfile
+    from pathlib import Path
+    cards = [
+        {"id": "card_1", "name": "Study Buddy", "summary": "help students find study partners for a course",
+         "published_at": "2026-11-28", "source": "hackernews", "url": "https://x/1",
+         "fetched_at": "2026-11-28", "niche_tags": [], "text": "study partners"},
+        {"id": "card_2", "name": "Timetable Match", "summary": "match students by timetable and lecture schedule",
+         "published_at": "2026-11-28", "source": "github", "url": "https://x/2",
+         "fetched_at": "2026-11-28", "niche_tags": [], "text": "timetable"},
+        {"id": "card_3", "name": "Budget App", "summary": "student budget tracker for expenses",
+         "published_at": "2026-11-28", "source": "github", "url": "https://x/3",
+         "fetched_at": "2026-11-28", "niche_tags": [], "text": "budget"},
+    ]
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+        for c in cards:
+            f.write(json.dumps({"_kind": "card", "data": c}) + "\n")
+        p = f.name
+    try:
+        c = TestClient(create_app(settings=real_settings(p)))
+        res = c.get("/niches").json()
+        assert len(res) >= 1, "real cards with no niche_tags must still cluster"
+        assert any(n["name"] == "edtech" for n in res)
+    finally:
+        Path(p).unlink()
