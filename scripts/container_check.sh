@@ -8,6 +8,7 @@ PORT=8000; ROUTE=/health; RUN_AS=1000; STUB=true
 case "$NAME" in
   ui) PORT=8080; ROUTE=/config.js; RUN_AS=101 ;;
   ideation) STUB=false ;; # also build the real model client (dummy key, no call is made)
+  kb) STUB=false ;; # loads the baked-in embedding model, proving the image is self-contained
 esac
 ID=$(docker run -d --user "$RUN_AS" --cap-drop ALL --security-opt no-new-privileges -p "127.0.0.1::$PORT" \
   -e STUB_MODE="$STUB" -e ANTHROPIC_API_KEY=dummy-not-a-key \
