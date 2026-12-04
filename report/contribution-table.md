@@ -1,14 +1,15 @@
 # Contribution table
 
-Commit counts from `git shortlog -sn origin/main` at the time of writing. The
-two Taimoor authors (`khaliqtaimoor6-codes`, `Taimoor khaliq`) are one person:
+Commit counts from `git shortlog -sn origin/main`, pasted verbatim:
 
-| Author | Commits on main |
-|---|---|
-| Taimoor (khaliqtaimoor6-codes + Taimoor khaliq) | 38 |
-| Bajwa (Ali Haider Bajwa) | 13 |
+```
+   32	khaliqtaimoor6-codes
+   28	Ali Haider Bajwa
+    9	Taimoor khaliq
+```
 
-Most of Bajwa's work is in open PRs, so these counts will rise after merges.
+The two Taimoor authors (`khaliqtaimoor6-codes`, `Taimoor khaliq`) are the same
+person, so Taimoor has 41 commits and Bajwa 28 on `main`.
 
 | Area | Owner | Evidence in history |
 |---|---|---|
