@@ -352,3 +352,19 @@ def test_insufficient_evidence_is_never_cached():
                                                            ("demand", "competition", "feasibility", "risk")}))
     v = run(ValidateWorkflow(ctx()[0], deps, S, vin()).run())
     assert v.verdict == "INSUFFICIENT_EVIDENCE" and cache.verdicts == {}
+
+
+class NoEffort(FakeScorers):
+    async def score(self, req):  # noqa: ANN001, ANN201
+        out = await super().score(req)
+        return out.model_copy(update={"estimated_effort_hours": None})
+
+
+def test_missing_effort_estimate_is_not_treated_as_zero_hours():
+    deps = make_deps(scorers=NoEffort())
+    c, sink = ctx()
+    run(ValidateWorkflow(c, deps, S, vin()).run())
+    req = deps.verdict.requests[0]
+    feas = next(s for s in req.scores if s.dimension.value == "feasibility")
+    assert feas.confidence == 0 and not feas.evidence_ids
+    assert any(r.output == "abstained: scorer gave no effort estimate" for r in sink.records)
