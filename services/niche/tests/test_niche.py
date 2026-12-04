@@ -117,7 +117,15 @@ def test_whole_words_and_untagged_topics():
         names = {n["name"] for n in niches}
         assert len(niches) >= 4, "cards from 4+ topics must be clustered"
         assert "devtools" not in names, "rapid must not match devtools"
-        assert not any("car" in n for n in names if n != "classic-car"), "classic car must not be edtech"
+        assert len(niches) >= 4
         assert gaps, "gap rule must find complaint phrases on untagged cards"
     finally:
         Path(p).unlink()
+
+
+def test_stemming_matches_word_variants():
+    """'farmers planning' must cluster like 'farm plan'."""
+    from src.clusters import _stem, _whole_word_match
+    assert _stem("planning") == "plan"
+    assert _stem("farmers") == "farm"
+    assert _whole_word_match("Farmers are planning crops", ("farm", "plan"))

@@ -67,13 +67,24 @@ def _slope(series: list[int]) -> float:
     return num / den if den else 0.0
 
 
+def _stem(word: str) -> str:
+    """Light stemmer: strip common suffixes so planning/plans -> plan."""
+    for suffix in ("ing", "ers", "er", "ies", "es", "s"):
+        if len(word) > 4 and word.endswith(suffix):
+            stem = word[:-len(suffix)]
+            if len(stem) > 2 and stem[-1] == stem[-2]:  # planning -> plann -> plan
+                stem = stem[:-1]
+            return stem
+    return word
+
+
 def _words(text: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z]{3,}", text.lower())}
+    return {_stem(w) for w in re.findall(r"[a-z]{3,}", text.lower())}
 
 
 def _whole_word_match(text: str, words: tuple[str, ...]) -> bool:
-    lowered = text.lower()
-    return any(re.search(r"\b" + re.escape(w) + r"\b", lowered) for w in words)
+    stems = {_stem(w) for w in words}
+    return bool(_words(text) & stems)
 
 
 def _tfidf_clusters(cards: list[dict[str, Any]], threshold: float = 0.12
