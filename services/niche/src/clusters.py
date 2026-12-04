@@ -1,23 +1,42 @@
 """Niche clustering and trend labels from the KB card snapshot.
 
-Groups cards by their `niche_tags`, builds monthly time series from
-`published_at`, labels each niche rising/flat/saturated by least-squares slope,
-and derives gaps from recurring complaint phrases that cite evidence ids.
+Real ingestion (#19) sets no niche_tags, so niches come from card text:
+known keyword buckets first (whole-word), then TF-IDF clustering of the
+unmatched cards, named by their top terms. Gaps quote complaint phrases and
+cite the real <card_id>#c<n> chunk ids from #19.
 """
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+NICHE_KEYWORDS = {
+    "edtech": ("student", "study", "course", "class", "learn", "timetable",
+               "lecture", "textbook", "campus", "school", "teacher"),
+    "devtools": ("developer", "code", "git", "markdown", "api", "docker",
+                 "open source", "tool", "software", "programming", "deploy"),
+    "fintech": ("budget", "bank", "expense", "money", "finance", "price",
+                "spending", "invoice", "payment", "invest"),
+    "health": ("health", "exercise", "workout", "fitness", "medical",
+               "patient", "clinic", "therapy"),
+    "research": ("research", "coauthor", "paper", "scientist", "citation",
+                 "thesis", "literature", "experiment"),
+    "hobby": ("plant", "garden", "hobby", "photo", "game", "collect",
+              "craft", "music", "film"),
+}
+
+GAP_PATTERNS = (
+    r"struggle\s+to", r"no\s+simple\s+way", r"wish\s+existed", r"wish\s+there\s+was",
+    r"still\s+.*\s+by\s+phone", r"hard\s+to", r"difficult\s+to", r"no\s+tool",
+    r"problem", r"pain", r"lack\s+of", r"need\s+a", r"manual", r"spreadsheet",
+)
+
 
 def load_cards(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Read the snapshot written by M6i (#19): _kind card/chunk lines.
-
-    Returns (cards, chunks) with chunks carrying the real <card_id>#c<n> id.
-    """
     cards: list[dict[str, Any]] = []
     chunks: list[dict[str, Any]] = []
     if not path or not path.is_file():
@@ -38,55 +57,88 @@ def _month(date: str) -> str:
 
 
 def _slope(series: list[int]) -> float:
-    """Least-squares slope over equally spaced monthly buckets."""
     if len(series) < 2:
         return 0.0
     n = len(series)
     xs = list(range(n))
-    mx = sum(xs) / n
-    my = sum(series) / n
+    mx, my = sum(xs) / n, sum(series) / n
     num = sum((x - mx) * (y - my) for x, y in zip(xs, series, strict=True))
     den = sum((x - mx) ** 2 for x in xs)
     return num / den if den else 0.0
 
 
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]{3,}", text.lower())}
+
+
+def _whole_word_match(text: str, words: tuple[str, ...]) -> bool:
+    lowered = text.lower()
+    return any(re.search(r"\b" + re.escape(w) + r"\b", lowered) for w in words)
+
+
+def _tfidf_clusters(cards: list[dict[str, Any]], threshold: float = 0.12
+                    ) -> dict[str, list[dict[str, Any]]]:
+    if not cards:
+        return {}
+    docs = [_words(f"{c.get('name', '')} {c.get('summary', '')}") for c in cards]
+    n = len(docs)
+    df: Counter[str] = Counter()
+    for d in docs:
+        df.update(d)
+    idf = {w: math.log((1 + n) / (1 + c)) + 1 for w, c in df.items()}
+    vecs = []
+    for d in docs:
+        tf = Counter(d)
+        norm = math.sqrt(sum((tf[w] * idf[w]) ** 2 for w in tf)) or 1.0
+        vecs.append({w: tf[w] * idf[w] / norm for w in tf})
+
+    assigned: dict[int, str] = {}
+    clusters: dict[str, list[int]] = defaultdict(list)
+    for i in range(n):
+        if i in assigned:
+            continue
+        label = "-".join(sorted(vecs[i], key=lambda w: vecs[i][w], reverse=True)[:2]) or "topic"
+        clusters[label].append(i)
+        assigned[i] = label
+        for j in range(i + 1, n):
+            if j in assigned:
+                continue
+            sim = sum(v * vecs[j].get(k, 0.0) for k, v in vecs[i].items())
+            if sim >= threshold:
+                clusters[label].append(j)
+                assigned[j] = label
+    return {label: [cards[i] for i in idxs] for label, idxs in clusters.items()}
+
+
 def cluster(cards: list[dict[str, Any]], chunks: list[dict[str, Any]],
             rising: float, saturated: float,
             min_size: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    # Real ingestion (#19) does not set niche_tags, so derive niches from the
-    # card text. Keyword buckets are a simple, deterministic clustering that
-    # works on public titles/summaries without an embedding model.
-    NICHE_KEYWORDS = {
-        "edtech": ("student", "study", "course", "class", "learn", "timetable",
-                   "lecture", "textbook", "campus"),
-        "devtools": ("developer", "code", "git", "markdown", "api", "docker", "open source", "tool"),
-        "fintech": ("budget", "bank", "expense", "money", "finance", "price", "spending"),
-        "health": ("health", "exercise", "workout", "fitness", "medical"),
-        "research": ("research", "coauthor", "paper", "scientist", "citation"),
-        "hobby": ("plant", "garden", "hobby", "photo", "game"),
-    }
     by_niche: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    unmatched: list[dict[str, Any]] = []
     for c in cards:
         tags = list(c.get("niche_tags") or [])
+        text = f"{c.get('name', '')} {c.get('summary', '')}"
         if not tags:
-            text = f"{c.get('name', '')} {c.get('summary', '')}".lower()
-            for niche, words in NICHE_KEYWORDS.items():
-                if any(w in text for w in words):
-                    tags.append(niche)
-        for niche in tags:
-            by_niche[niche].append(c)
+            tags = [n for n, words in NICHE_KEYWORDS.items() if _whole_word_match(text, words)]
+        if tags:
+            for niche in tags:
+                by_niche[niche].append(c)
+        else:
+            unmatched.append(c)
+
+    for label, members in _tfidf_clusters(unmatched).items():
+        by_niche[label].extend(members)
 
     niches: list[dict[str, Any]] = []
     gaps: list[dict[str, Any]] = []
-    complaint = re.compile(r"(hard|difficult|no tool|problem|pain|lack|need)", re.I)
+    gap_re = re.compile("|".join(GAP_PATTERNS), re.I)
     for niche, members in sorted(by_niche.items()):
         monthly: Counter[str] = Counter()
         for c in members:
             if c.get("published_at"):
                 monthly[_month(c["published_at"])] += 1
         months = sorted(monthly)
-        series = [monthly[m] for m in months]
-        slope = _slope(series)
+        slope = _slope([monthly[m] for m in months])
         trend = "rising" if slope >= rising else "saturated" if slope <= saturated else "flat"
         if len(members) >= min_size:
             niches.append({
@@ -96,12 +148,9 @@ def cluster(cards: list[dict[str, Any]], chunks: list[dict[str, Any]],
             })
         member_ids = {c["id"] for c in members}
         for chunk in chunks:
-            if chunk.get("card_id") not in member_ids:
-                continue
-            text = chunk.get("text", "")
-            if complaint.search(text):
+            if chunk.get("card_id") in member_ids and gap_re.search(chunk.get("text", "")):
                 gaps.append({
-                    "niche": niche, "gap": text[:200],
-                    "evidence_ids": [chunk["id"]],  # real <card_id>#c<n> from #19
+                    "niche": niche, "gap": chunk.get("text", "")[:200],
+                    "evidence_ids": [chunk["id"]],
                 })
     return niches, gaps[:20]

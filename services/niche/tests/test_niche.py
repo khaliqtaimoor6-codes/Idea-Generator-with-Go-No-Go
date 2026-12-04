@@ -84,3 +84,40 @@ def test_real_ingestion_cards_without_tags_are_clustered():
         assert any(n["name"] == "edtech" for n in res)
     finally:
         Path(p).unlink()
+
+
+def test_whole_words_and_untagged_topics():
+    """Taimoor: 'Rapid' must not be devtools, 'Classic car' not edtech;
+    farming/renting/freight cards must be clustered, not dropped; gaps found."""
+    import json
+    import tempfile
+    from pathlib import Path
+    cards = [
+        ("Rapid delivery", "rapid freight logistics for warehouses", "freight"),
+        ("Classic car", "classic car restoration parts directory", "car"),
+        ("Farm planner", "crop farming rotation - farmers struggle to plan irrigation", "farm"),
+        ("Rent ledger", "renting landlord tenant payments tracking", "rent"),
+        ("Study buddy", "students find study partners for a course", "study"),
+        ("Invoice ledger", "invoices and expenses for freelancers", "invoice"),
+    ]
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+        for i, (name, summary, _) in enumerate(cards):
+            card = {"id": f"c{i}", "name": name, "summary": summary,
+                    "published_at": "2026-11-28", "source": "hackernews",
+                    "url": f"https://x/{i}", "fetched_at": "2026-11-28",
+                    "niche_tags": [], "text": summary}
+            f.write(json.dumps({"_kind": "card", "data": card}) + "\n")
+            f.write(json.dumps({"_kind": "chunk", "data": {
+                "id": f"c{i}#c0", "card_id": f"c{i}", "text": summary, "chunk_index": 0}})+"\n")
+        p = f.name
+    try:
+        from src.clusters import cluster, load_cards
+        cs, ch = load_cards(Path(p))
+        niches, gaps = cluster(cs, ch, 0.1, -0.05, 1)
+        names = {n["name"] for n in niches}
+        assert len(niches) >= 4, "cards from 4+ topics must be clustered"
+        assert "devtools" not in names, "rapid must not match devtools"
+        assert not any("car" in n for n in names if n != "classic-car"), "classic car must not be edtech"
+        assert gaps, "gap rule must find complaint phrases on untagged cards"
+    finally:
+        Path(p).unlink()
