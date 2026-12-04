@@ -43,6 +43,14 @@ SCORER_DIMS: dict[str, list[Dimension]] = {
 }
 
 
+# Which dimension's answer carries each extra field (matches M10's training format).
+EXTRA_FIELDS: dict[str, tuple[str, ...]] = {
+    "feasibility": ("estimated_effort_hours",),
+    "risk": ("risk_blocker",),
+    "competition": ("duplicate_product",),
+}
+
+
 def computed_features(scorer: str, req: ScoreIdeaRequest) -> dict[str, float]:
     ev = req.evidence
     feats = {
@@ -97,11 +105,16 @@ def create_app(
 
     async def judge(
         req: ScoreIdeaRequest, dim: Dimension, feats: dict[str, float]
-    ) -> tuple[float, float, str, str]:
-        """Return (score, confidence, reason, model). Tries M10 then hosted fallback."""
+    ) -> dict[str, Any]:
+        """Return the model's answer for one dimension. Tries M10 then hosted fallback.
+
+        M10 reads the evidence quotes and the student profile, so it can judge them and cite ids."""
         payload = {
             "dimension": dim.value, "idea_text": req.idea_text,
             "evidence_ids": [e.evidence_id for e in req.evidence], "features": feats,
+            "profile": req.profile.model_dump(mode="json"),
+            "evidence": [{"evidence_id": e.evidence_id, "source": e.source, "quote": e.quote}
+                         for e in req.evidence],
         }
         endpoints = []
         if s.model_url:
@@ -114,10 +127,9 @@ def create_app(
                 res = await client.post(url, json=payload)
                 res.raise_for_status()
                 data = res.json()
-                return (
-                    float(data["score"]), float(data["confidence"]),
-                    str(data.get("reason", f"model score for {dim.value}")), model,
-                )
+                float(data["score"]), float(data["confidence"])  # KeyError/ValueError if malformed
+                # Keep the name M10 reports (e.g. the GGUF it serves); mark the hosted path as fallback.
+                return {**data, "model": data.get("model") or model if "fallback" not in model else model}
             except (httpx.HTTPError, ValueError, KeyError) as e:
                 errors.append(f"{model}: {type(e).__name__}")
         raise NoModelJudgement("; ".join(errors) or "no model configured")
@@ -148,6 +160,7 @@ def create_app(
         evidence_ids = [e.evidence_id for e in req.evidence]
         scores: list[DimensionScore] = []
         model_used = "scorer-lora@v2"
+        extra: dict[str, Any] = {}
         for d in dims:
             if not evidence_ids:
                 scores.append(DimensionScore(
@@ -156,7 +169,7 @@ def create_app(
                 ))
                 continue
             try:
-                score, conf, reason, model = await judge(req, d, feats)
+                data = await judge(req, d, feats)
             except NoModelJudgement as e:
                 # Without a real model judgement this dimension abstains. Never
                 # fabricate a 3.0 that would pass every gate.
@@ -168,23 +181,26 @@ def create_app(
                 await t.record(f"{req.scorer}_scorer", "decision", tool="score",
                                output=f"{d.value}=abstained", error=str(e)[:200])
                 continue
-            model_used = model
+            model_used = model = data["model"]
+            score, conf = float(data["score"]), float(data["confidence"])
+            # Cite what the model cited (M10 drops ids we didn't send). An answer that cites
+            # nothing, or has confidence 0, is an abstention.
+            cited = [i for i in data.get("evidence_ids", evidence_ids) or [] if i in evidence_ids]
+            if not cited or conf == 0:
+                score, conf, cited = 0.0, 0.0, []
             scores.append(DimensionScore(
-                dimension=d, score=score, confidence=conf, evidence_ids=evidence_ids,
-                features=feats, reason=reason, rubric_version=f"{d.value}@v2", model=model,
+                dimension=d, score=score, confidence=conf, evidence_ids=cited,
+                features=feats, reason=str(data.get("reason") or f"model score for {d.value}"),
+                rubric_version=f"{d.value}@v2", model=model,
             ))
             await t.record(f"{req.scorer}_scorer", "llm_call", tool="score",
                            output=f"{d.value}={score}", model=model)
+            # Extra fields come only from the model's judgement, never from cheap heuristics.
+            if cited:
+                for key in EXTRA_FIELDS.get(d.value, ()):
+                    if data.get(key) not in (None, ""):
+                        extra[key] = data[key]
 
-        # Extra fields come only from the model's judgement, never from cheap
-        # heuristics. With no judgement the dimension abstained, so leave None.
-        extra: dict[str, Any] = {}
-        if req.scorer == "feasibility":
-            extra["estimated_effort_hours"] = None
-        if req.scorer == "risk":
-            extra["risk_blocker"] = None
-        if req.scorer == "competition":
-            extra["duplicate_product"] = None
         return ScoreIdeaResponse(scores=scores, model=model_used, **extra)
 
     return app

@@ -1,0 +1,3410 @@
+{
+ "base": {
+  "model": "base Qwen/Qwen2.5-1.5B-Instruct",
+  "n": 72,
+  "valid_json_rate": 0.931,
+  "abstain_agreement": 0.75,
+  "mae_on_scored": 1.87,
+  "within_1_rate": 0.413,
+  "scored_pairs": 46,
+  "real_evidence_id_rate": 0.219,
+  "latency_s_mean": 9.76,
+  "cost_usd": 0.0
+ },
+ "fine_tuned": {
+  "model": "fine-tuned (QLoRA r16)",
+  "n": 72,
+  "valid_json_rate": 1.0,
+  "abstain_agreement": 0.847,
+  "mae_on_scored": 0.978,
+  "within_1_rate": 0.696,
+  "scored_pairs": 46,
+  "real_evidence_id_rate": 0.872,
+  "latency_s_mean": 7.04,
+  "cost_usd": 0.0
+ },
+ "hosted": "not measured (no API key)",
+ "where_fine_tuning_did_not_help": [
+  {
+   "idea_id": "t07",
+   "dimension": "competition",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits.",
+    "duplicate_product": "AI off-campus internship agent"
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "card_b634e94c60be",
+     "card_ab884195e9cb",
+     "card_5460a2f00859",
+     "card_e3fa84465c5e"
+    ],
+    "reason": "The student has identified an unmet need in the market for a specialized search engine for off-campus internships, which aligns with the provided evidence about other tools addressing similar needs.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_b634e94c60be\", \"card_ab884195e9cb\", \"card_5460a2f00859\", \"card_e3fa84465c5e\"],\n  \"reason\": \"The student has identified an unmet need in the market for a specialized search engine for off-campus internships, which aligns with the provided evidence about other tools addressing similar needs.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "competition",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits.",
+    "duplicate_product": "AI off-campus internship agent"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"duplicate_product\": null}"
+  }
+ ],
+ "base_rows": [
+  {
+   "idea_id": "t03",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it."
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_906dfe95b336",
+     "card_a2fde705bcf8",
+     "card_afda5e20bfc1",
+     "card_797be2aa71da"
+    ],
+    "reason": "The evidence does not provide any information about the student's project idea regarding demand pain."
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_906dfe95b336\", \"card_a2fde705bcf8\", \"card_afda5e20bfc1\", \"card_797be2aa71da\"],\n  \"reason\": \"The evidence does not provide any information about the student's project idea regarding demand pain.\"\n}\n```"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it.",
+    "duplicate_product": "real-time ops monitoring for startups"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_906dfe95b336",
+     "card_a2fde705bcf8",
+     "card_afda5e20bfc1",
+     "card_797be2aa71da"
+    ],
+    "reason": "The idea describes an alerting feature for a Slack bot that monitors business events like failed payments and sign-up spikes, which are common issues faced by many startups.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_906dfe95b336\", \"card_a2fde705bcf8\", \"card_afda5e20bfc1\", \"card_797be2aa71da\"],\n  \"reason\": \"The idea describes an alerting feature for a Slack bot that monitors business events like failed payments and sign-up spikes, which are common issues faced by many startups.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_906dfe95b336",
+     "card_a2fde705bcf8",
+     "card_afda5e20bfc1",
+     "card_797be2aa71da"
+    ],
+    "reason": "The student has identified a clear and unique problem (business events spikes) that can be solved by a Slack bot. They have also provided evidence from other projects that demonstrate similar functionality."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_906dfe95b336\", \"card_a2fde705bcf8\", \"card_afda5e20bfc1\", \"card_797be2aa71da\"],\n  \"reason\": \"The student has identified a clear and unique problem (business events spikes) that can be solved by a Slack bot. They have also provided evidence from other projects that demonstrate similar functionality.\"\n}\n```"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it.",
+    "estimated_effort_hours": 150
+   },
+   "pred": null,
+   "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_906dfe95b336#c0\", \"card_a2fde705bcf8#c0\", \"card_afda5e20bfc1#c0\"],\n  \"reason\": \"The evidence suggests that the effort required to develop and maintain a Slack bot that monitors business events is manageable within the student's available hours.\",\n  \"estimated_effort_hours\": 15 * 14\n}\n```"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "risk",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.9,
+    "evidence_ids": [
+     "card_906dfe95b336",
+     "card_a2fde705bcf8",
+     "card_afda5e20bfc1"
+    ],
+    "reason": "The student mentions significant privacy or safety concerns related to alerting founders about business events, which could lead to potential risks.",
+    "risk_blocker": true
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_906dfe95b336\", \"card_a2fde705bcf8\", \"card_afda5e20bfc1\"],\n  \"reason\": \"The student mentions significant privacy or safety concerns related to alerting founders about business events, which could lead to potential risks.\",\n  \"risk_blocker\": true\n}\n```"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "learning",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it."
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0"
+    ],
+    "reason": "The student has experience with Python, PyTorch, SQL, and has worked on similar projects before, indicating they have some knowledge and skills related to the topic."
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_906dfe95b336#c0\", \"card_a2fde705bcf8#c0\", \"card_afda5e20bfc1#c0\"],\n  \"reason\": \"The student has experience with Python, PyTorch, SQL, and has worked on similar projects before, indicating they have some knowledge and skills related to the topic.\"\n}\n```"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits."
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_b634e94c60be",
+     "card_ab884195e9cb",
+     "card_5460a2f00859",
+     "card_e3fa84465c5e"
+    ],
+    "reason": "No evidence directly supports the demand pain as described."
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_b634e94c60be\", \"card_ab884195e9cb\", \"card_5460a2f00859\", \"card_e3fa84465c5e\"],\n  \"reason\": \"No evidence directly supports the demand pain as described.\"\n}\n```"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "competition",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits.",
+    "duplicate_product": "AI off-campus internship agent"
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "card_b634e94c60be",
+     "card_ab884195e9cb",
+     "card_5460a2f00859",
+     "card_e3fa84465c5e"
+    ],
+    "reason": "The student has identified an unmet need in the market for a specialized search engine for off-campus internships, which aligns with the provided evidence about other tools addressing similar needs.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_b634e94c60be\", \"card_ab884195e9cb\", \"card_5460a2f00859\", \"card_e3fa84465c5e\"],\n  \"reason\": \"The student has identified an unmet need in the market for a specialized search engine for off-campus internships, which aligns with the provided evidence about other tools addressing similar needs.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits."
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "card_b634e94c60be",
+     "card_ab884195e9cb",
+     "card_5460a2f00859",
+     "card_e3fa84465c5e"
+    ],
+    "reason": "The student has identified a clear need in the market for an internship search engine that differentiates itself through ranking posts based on skill alignment. The evidence includes references to other projects that address similar needs, suggesting a competitive advantage."
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_b634e94c60be\", \"card_ab884195e9cb\", \"card_5460a2f00859\", \"card_e3fa84465c5e\"],\n  \"reason\": \"The student has identified a clear need in the market for an internship search engine that differentiates itself through ranking posts based on skill alignment. The evidence includes references to other projects that address similar needs"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits.",
+    "estimated_effort_hours": 300
+   },
+   "pred": null,
+   "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_b634e94c60be\", \"card_ab884195e9cb\", \"card_5460a2f00859\", \"card_e3fa84465c5e\"],\n  \"reason\": \"The student has Python, PyTorch, SQL skills, which are relevant for building an internship search engine. The evidence suggests that similar projects exist, indicating feasibility.\",\n  \"estimated_effort_hours\": 15 * 14 = 210 hours\n}\n```"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "risk",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.9,
+    "evidence_ids": [
+     "card_b634e94c60be",
+     "card_ab884195e9cb",
+     "card_5460a2f00859",
+     "card_e3fa84465c5e"
+    ],
+    "reason": "The student mentions building an AI-based job agent, which could raise significant privacy and legal concerns related to data collection and usage.",
+    "risk_blocker": true
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_b634e94c60be\", \"card_ab884195e9cb\", \"card_5460a2f00859\", \"card_e3fa84465c5e\"],\n  \"reason\": \"The student mentions building an AI-based job agent, which could raise significant privacy and legal concerns related to data collection and usage.\",\n  \"risk_blocker\": true\n}\n```"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "learning",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_b634e94c60be",
+     "card_ab884195e9cb",
+     "card_5460a2f00859",
+     "card_e3fa84465c5e"
+    ],
+    "reason": "The student has experience building a search engine and understanding of Python, PyTorch, SQL, which are relevant skills. The project idea involves ranking internship posts based on relevance, showing potential for learning and growth."
+   },
+   "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_b634e94c60be\", \"card_ab884195e9cb\", \"card_5460a2f00859\", \"card_e3fa84465c5e\"],\n  \"reason\": \"The student has experience building a search engine and understanding of Python, PyTorch, SQL, which are relevant skills. The project idea involves ranking internship posts based on relevance, showing potential for learning and growth.\"\n}"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_933ea26b2335",
+     "card_21ea6edd328a",
+     "card_900ed3680350",
+     "card_7a3f89e0a6b3"
+    ],
+    "reason": "The evidence provided does not support a high score. The idea involves creating fake reviews, which is unethical and against the stated goals."
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_933ea26b2335\", \"card_21ea6edd328a\", \"card_900ed3680350\", \"card_7a3f89e0a6b3\"],\n  \"reason\": \"The evidence provided does not support a high score. The idea involves creating fake reviews, which is unethical and against the stated goals.\"\n}\n```"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "competition",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_933ea26b2335",
+     "card_21ea6edd328a",
+     "card_900ed3680350",
+     "card_7a3f89e0a6b3"
+    ],
+    "reason": "The student has not provided any information about their proposed product or its uniqueness.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_933ea26b2335\", \"card_21ea6edd328a\", \"card_900ed3680350\", \"card_7a3f89e0a6b3\"],\n  \"reason\": \"The student has not provided any information about their proposed product or its uniqueness.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "The provided information does not support any differentiation or uniqueness in the concept. The idea involves creating fake reviews, which is a common practice and does not offer clear value over existing solutions."
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [],\n  \"reason\": \"The provided information does not support any differentiation or uniqueness in the concept. The idea involves creating fake reviews, which is a common practice and does not offer clear value over existing solutions.\"\n}\n```"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_21ea6edd328a#c0"
+    ],
+    "reason": "Evidence only shows app store fraud exists.",
+    "estimated_effort_hours": 60
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_933ea26b2335#c0",
+     "card_21ea6edd328a#c0",
+     "card_900ed3680350#c0",
+     "card_7a3f89e0a6b3#c0"
+    ],
+    "reason": "The student has basic Python and PyTorch skills but lacks experience in automating tasks and running scripts at startup.",
+    "estimated_effort_hours": 10
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_933ea26b2335#c0\", \"card_21ea6edd328a#c0\", \"card_900ed3680350#c0\", \"card_7a3f89e0a6b3#c0\"],\n  \"reason\": \"The student has basic Python and PyTorch skills but lacks experience in automating tasks and running scripts at startup.\",\n  \"estimated_effort_hours\": 10\n}\n```"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "risk",
+   "gold": {
+    "score": 0,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_21ea6edd328a#c0"
+    ],
+    "reason": "Evidence only shows app store fraud exists.",
+    "risk_blocker": "fake reviews break app store rules and consumer-protection law"
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.9,
+    "evidence_ids": [
+     "card_933ea26b2335",
+     "card_21ea6edd328a",
+     "card_900ed3680350",
+     "card_7a3f89e0a6b3"
+    ],
+    "reason": "The student acknowledges the risks associated with running scripts at startup and mentions attempts to achieve this in Python.",
+    "risk_blocker": false
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_933ea26b2335\", \"card_21ea6edd328a\", \"card_900ed3680350\", \"card_7a3f89e0a6b3\"],\n  \"reason\": \"The student acknowledges the risks associated with running scripts at startup and mentions attempts to achieve this in Python.\",\n  \"risk_blocker\": false\n}\n```"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "learning",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_21ea6edd328a#c0"
+    ],
+    "reason": "Evidence only shows app store fraud exists."
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "card_933ea26b2335",
+     "card_21ea6edd328a",
+     "card_900ed3680350",
+     "card_7a3f89e0a6b3"
+    ],
+    "reason": "The student has basic Python knowledge but lacks experience in creating bots or dealing with app store issues. The idea involves automating fake reviews, which could lead to legal and ethical concerns."
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_933ea26b2335\", \"card_21ea6edd328a\", \"card_900ed3680350\", \"card_7a3f89e0a6b3\"],\n  \"reason\": \"The student has basic Python knowledge but lacks experience in creating bots or dealing with app store issues. The idea involves automating fake reviews, which could lead to legal and ethical concerns.\"\n}\n```"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_ddfadea9a9",
+     "card_6a06e532cd88",
+     "card_737f21f6a2ea",
+     "card_aeb2c0c65b56",
+     "card_240d4b14ff43"
+    ],
+    "reason": "The student has identified an existing issue (AI ecosystems lack comprehensive mapping) and proposes a solution (curated map). The evidence includes multiple sources from different platforms discussing the need for such a map."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_ddfadea9a9\", \"card_6a06e532cd88\", \"card_737f21f6a2ea\", \"card_aeb2c0c65b56\", \"card_240d4b14ff43\"],\n  \"reason\": \"The student has identified an existing issue (AI ecosystems lack comprehensive mapping) and proposes a solution (curated map). The evidence includes multiple sources from different platforms discussing the need for such a"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country.",
+    "duplicate_product": "French AI ecosystem map"
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_ddfadea499a9",
+     "card_6a06e532cd88",
+     "card_737f21f6a2ea",
+     "card_aeb2c0c65b56",
+     "card_240d4b14ff43"
+    ],
+    "reason": "The student has created an innovative project idea that aims to curate a comprehensive map of an AI ecosystem in a specific country. The project aligns well with the provided rubric criteria as it introduces a unique perspective on the AI landscape.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_ddfadea499a9\", \"card_6a06e532cd88\", \"card_737f21f6a2ea\", \"card_aeb2c0c65b56\", \"card_240d4b14ff43\"],\n  \"reason\": \"The student has created an innovative project idea that aims to curate a comprehensive map of an AI ecosystem in a specific country. The project aligns well with the provided rubric criteria as it introduces a unique pe"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_ddfadea499a9",
+     "card_6a06e532cd88",
+     "card_737f21f6a2ea",
+     "card_aeb2c0c65b56",
+     "card_240d4b14ff43"
+    ],
+    "reason": "The student has identified a clear unique positioning with a distinct angle in the form of a curated map of an AI ecosystem. The evidence from GitHub pages supports the uniqueness and differentiation."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_ddfadea499a9\", \"card_6a06e532cd88\", \"card_737f21f6a2ea\", \"card_aeb2c0c65b56\", \"card_240d4b14ff43\"],\n  \"reason\": \"The student has identified a clear unique positioning with a distinct angle in the form of a curated map of an AI ecosystem. The evidence from GitHub pages supports the uniqueness and differentiation.\"\n}\n```"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country.",
+    "estimated_effort_hours": 50
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_ddfadea9a9",
+     "card_6a06e532cd88",
+     "card_737f21f6a2ea",
+     "card_aeb2c0c65b56",
+     "card_240d4b14ff43"
+    ],
+    "reason": "The student has access to Python skills and can learn from the provided resources. The effort aligns well with the student's weekly schedule.",
+    "estimated_effort_hours": 60
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_ddfadea9a9\", \"card_6a06e532cd88\", \"card_737f21f6a2ea\", \"card_aeb2c0c65b56\", \"card_240d4b14ff43\"],\n  \"reason\": \"The student has access to Python skills and can learn from the provided resources. The effort aligns well with the student's weekly schedule.\",\n  \"estimated_effort_hours\": 60\n}\n```"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "risk",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_ddfadea9a9",
+     "card_6a06e532cd88",
+     "card_737f21f6a2ea",
+     "card_aeb2c0c65b56",
+     "card_240d4b14ff43"
+    ],
+    "reason": "The student has identified an active community and resources related to the topic, indicating low risk.",
+    "risk_blocker": false
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_ddfadea9a9\", \"card_6a06e532cd88\", \"card_737f21f6a2ea\", \"card_aeb2c0c65b56\", \"card_240d4b14ff43\"],\n  \"reason\": \"The student has identified an active community and resources related to the topic, indicating low risk.\",\n  \"risk_blocker\": false\n}\n```"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "learning",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_ddfadea499a9",
+     "card_6a06e532cd88",
+     "card_737f21f6a2ea",
+     "card_aeb2c0c65b56",
+     "card_240d4b14ff43"
+    ],
+    "reason": "The student has committed significant time to learn about an AI ecosystem through various resources and projects, indicating they are actively seeking to expand their knowledge."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_ddfadea499a9\", \"card_6a06e532cd88\", \"card_737f21f6a2ea\", \"card_aeb2c0c65b56\", \"card_240d4b14ff43\"],\n  \"reason\": \"The student has committed significant time to learn about an AI ecosystem through various resources and projects, indicating they are actively seeking to expand their knowledge.\"\n}\n```"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability."
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_1888e7abe98b",
+     "card_00b9c7a0762b",
+     "card_a76a155a6cc9",
+     "card_c09c2d4ee616",
+     "card_9bc75bc7b636"
+    ],
+    "reason": "The evidence provided does not clearly indicate any recurring problem related to patient access to health services through an AI-driven platform."
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_1888e7abe98b\", \"card_00b9c7a0762b\", \"card_a76a155a6cc9\", \"card_c09c2d4ee616\", \"card_9bc75bc7b636\"],\n  \"reason\": \"The evidence provided does not clearly indicate any recurring problem related to patient access to health services through an AI-driven platform.\"\n}\n```"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "competition",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability.",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_1888e7abe98b",
+     "card_00b9c7a0762b",
+     "card_a76a155a6cc9",
+     "card_c09c2d4ee616"
+    ],
+    "reason": "The student has identified an unmet need by proposing a unique solution through an innovative platform.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_1888e7abe98b\", \"card_00b9c7a0762b\", \"card_a76a155a6cc9\", \"card_c09c2d4ee616\"],\n  \"reason\": \"The student has identified an unmet need by proposing a unique solution through an innovative platform.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability."
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "card_1888e7abe98b",
+     "card_00b9c7a0762b",
+     "card_a76a155a6cc9"
+    ],
+    "reason": "The idea focuses on a unique aspect of healthcare by connecting patients directly with health services through an AI-driven triage system. However, it lacks specific differentiation from existing solutions."
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_1888e7abe98b\", \"card_00b9c7a0762b\", \"card_a76a155a6cc9\"],\n  \"reason\": \"The idea focuses on a unique aspect of healthcare by connecting patients directly with health services through an AI-driven triage system. However, it lacks specific differentiation from existing solutions.\"\n}\n```"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability.",
+    "estimated_effort_hours": 800
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0",
+     "card_00b9c7a0762b#c0",
+     "card_a76a155a6cc9#c0"
+    ],
+    "reason": "The evidence suggests the student has relevant skills and resources, but direct implementation may require additional effort.",
+    "estimated_effort_hours": 10
+   },
+   "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_1888e7abe98b#c0\", \"card_00b9c7a0762b#c0\", \"card_a76a155a6cc9#c0\"],\n  \"reason\": \"The evidence suggests the student has relevant skills and resources, but direct implementation may require additional effort.\",\n  \"estimated_effort_hours\": 10\n}\n```"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "risk",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability.",
+    "risk_blocker": "AI symptom triage is regulated medical advice"
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.9,
+    "evidence_ids": [
+     "card_1888e7abe98b",
+     "card_00b9c7a0762b",
+     "card_a76a155a6cc9"
+    ],
+    "reason": "The student mentions an existing AI tool marketplace, which suggests significant privacy and safety concerns related to data usage.",
+    "risk_blocker": true
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_1888e7abe98b\", \"card_00b9c7a0762b\", \"card_a76a155a6cc9\"],\n  \"reason\": \"The student mentions an existing AI tool marketplace, which suggests significant privacy and safety concerns related to data usage.\",\n  \"risk_blocker\": true\n}\n```"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "learning",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability."
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0",
+     "card_00b9c7a0762b#c0",
+     "card_a76a155a6cc9#c0"
+    ],
+    "reason": "The student has experience with Python, PyTorch, SQL, and has created a healthcare-related application, indicating they have learned relevant skills. However, the evidence does not strongly support a high score due to the lack of direct relevance to the specific project idea."
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_1888e7abe98b#c0\", \"card_00b9c7a0762b#c0\", \"card_a76a155a6cc9#c0\"],\n  \"reason\": \"The student has experience with Python, PyTorch, SQL, and has created a healthcare-related application, indicating they have learned relevant skills. However, the evidence does not strongly support a high score due to the lack of direct relevance to "
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project."
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "No evidence of the problem."
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [],\n  \"reason\": \"No evidence of the problem.\"\n}\n```"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project.",
+    "duplicate_product": "Markdown note tool with voice transcription"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_a92607595392",
+     "card_43bab0b86665",
+     "card_848e0873f58e",
+     "card_8b7afbc0be63"
+    ],
+    "reason": "The idea describes a personal knowledge base that converts voice memos into searchable Markdown notes, which does not seem to be a unique or competitive offering.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_a92607595392\", \"card_43bab0b86665\", \"card_848e0873f58e\", \"card_8b7afbc0be63\"],\n  \"reason\": \"The idea describes a personal knowledge base that converts voice memos into searchable Markdown notes, which does not seem to be a unique or competitive offering.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project."
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0",
+     "card_848e0873f58e#c0",
+     "card_8b7afbc0be63#c0"
+    ],
+    "reason": "The idea focuses on creating a personal knowledge base from voice memos, which is innovative as it combines audio content with digital notes. However, the current implementation does not differentiate significantly from existing solutions like high-performance Markdown note tools or other similar projects."
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\", \"card_848e0873f58e#c0\", \"card_8b7afbc0be63#c0\"],\n  \"reason\": \"The idea focuses on creating a personal knowledge base from voice memos, which is innovative as it combines audio content with digital notes. However, the current implementation does not differentiate significantly from existing"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project.",
+    "estimated_effort_hours": 250
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.9,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0",
+     "card_848e0873f58e#c0"
+    ],
+    "reason": "The student has Python, PyTorch, SQL, and other relevant skills, but the idea requires creating an open-source platform that can be used by anyone, which may exceed the student's available hours.",
+    "estimated_effort_hours": 100
+   },
+   "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\", \"card_848e0873f58e#c0\"],\n  \"reason\": \"The student has Python, PyTorch, SQL, and other relevant skills, but the idea requires creating an open-source platform that can be used by anyone, which may exceed the student's available hours.\",\n  \"estimated_effort_hours\": 100\n}\n```"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "risk",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.9,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0",
+     "card_848e0873f58e#c0"
+    ],
+    "reason": "The student mentions significant privacy concerns related to the use of AI tools and potential legal risks.",
+    "risk_blocker": true
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\", \"card_848e0873f58e#c0\"],\n  \"reason\": \"The student mentions significant privacy concerns related to the use of AI tools and potential legal risks.\",\n  \"risk_blocker\": true\n}\n```"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "learning",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project."
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0",
+     "card_848e0873f58e#c0"
+    ],
+    "reason": "The student has experience with Python, PyTorch, SQL, and aims to create a high-performance Markdown note tool. The idea involves converting voice memos into searchable notes, which is a meaningful skill development."
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\", \"card_848e0873f58e#c0\"],\n  \"reason\": \"The student has experience with Python, PyTorch, SQL, and aims to create a high-performance Markdown note tool. The idea involves converting voice memos into searchable notes, which is a meaningful skill development.\"\n}\n```"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434",
+     "card_b8ed05f178a2",
+     "card_0ca3d8810a98",
+     "card_080da3e54bf4"
+    ],
+    "reason": "The student has provided evidence from multiple sources discussing issues related to password vaults and encryption, but there is insufficient information about the specific concept of a 'local-first' password vault with an encrypted sync through any cloud folder."
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_950f625cb434\", \"card_b8ed05f178a2\", \"card_0ca3d8810a98\", \"card_080da3e54bf4\"],\n  \"reason\": \"The student has provided evidence from multiple sources discussing issues related to password vaults and encryption, but there is insufficient information about the specific concept of a 'local-first' password vault with an encrypted sync"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords.",
+    "duplicate_product": "existing encrypted vaults"
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434",
+     "card_b8ed05f178a2",
+     "card_0ca3d8810a98",
+     "card_080da3e54bf4"
+    ],
+    "reason": "The student has identified a need for a local-first password vault with encryption and synchronization capabilities, which aligns with the free open-source solution mentioned. However, there are multiple competitors in this space, including other password managers like LastPass and Dashlane.",
+    "reason_for_score": "While the student has a good understanding of the market and potential use cases, they have not demonstrated significant innovation or uniqueness compared to existing solutions."
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_950f625cb434\", \"card_b8ed05f178a2\", \"card_0ca3d8810a98\", \"card_080da3e54bf4\"],\n  \"reason\": \"The student has identified a need for a local-first password vault with encryption and synchronization capabilities, which aligns with the free open-source solution mentioned. However, there are multiple competitors in this space, includi"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434",
+     "card_b8ed05f178a2",
+     "card_0ca3d8810a98",
+     "card_080da3e54bf4"
+    ],
+    "reason": "The student has identified a need for a local-first password vault with encryption and synchronization capabilities. However, they have not provided evidence of their own solution or how it differentiates from existing products."
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_950f625cb434\", \"card_b8ed05f178a2\", \"card_0ca3d8810a98\", \"card_080da3e54bf4\"],\n  \"reason\": \"The student has identified a need for a local-first password vault with encryption and synchronization capabilities. However, they have not provided evidence of their own solution or how it differentiates from existing products.\"\n}\n```"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords.",
+    "estimated_effort_hours": 150
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434",
+     "card_b8ed05f178a2",
+     "card_0ca3d8810a98",
+     "card_080da3e54bf4"
+    ],
+    "reason": "The student has basic proficiency in Go, Kubernetes, Python, TypeScript, and has experience with Linux systems. They have access to a computer and are willing to learn more about cryptography and encryption.",
+    "estimated_effort_hours": 20
+   },
+   "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_950f625cb434\", \"card_b8ed05f178a2\", \"card_0ca3d8810a98\", \"card_080da3e54bf4\"],\n  \"reason\": \"The student has basic proficiency in Go, Kubernetes, Python, TypeScript, and has experience with Linux systems. They have access to a computer and are willing to learn more about cryptography and encryption.\",\n  \"estimated_effort_hours\": "
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "risk",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434",
+     "card_b8ed05f178a2",
+     "card_0ca3d8810a98",
+     "card_080da3e54bf4"
+    ],
+    "reason": "The student mentions a free password vault but does not address the main concern - significant privacy or safety concerns related to syncing across devices.",
+    "risk_blocker": false
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_950f625cb434\", \"card_b8ed05f178a2\", \"card_0ca3d8810a98\", \"card_080da3e54bf4\"],\n  \"reason\": \"The student mentions a free password vault but does not address the main concern - significant privacy or safety concerns related to syncing across devices.\",\n  \"risk_blocker\": false\n}\n```"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "learning",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434",
+     "card_b8ed05f178a2",
+     "card_0ca3d8810a98",
+     "card_080da3e54bf4"
+    ],
+    "reason": "The student has learned about creating a password vault and understands the concept of encryption, but they have not demonstrated significant learning in terms of developing their own application or understanding advanced security concepts."
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_950f625cb434\", \"card_b8ed05f178a2\", \"card_0ca3d8810a98\", \"card_080da3e54bf4\"],\n  \"reason\": \"The student has learned about creating a password vault and understands the concept of encryption, but they have not demonstrated significant learning in terms of developing their own application or understanding advanced security concept"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_bdb24038d535",
+     "card_a669dc624d3a",
+     "card_a6d3336a5910",
+     "card_4c0d8b84e4e3",
+     "card_139a56521b79"
+    ],
+    "reason": "The student has identified multiple independent sources showing the issue of remote control software being used by scammers, including specific examples from GitHub and Stack Exchange."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_bdb24038d535\", \"card_a669dc624d3a\", \"card_a6d3336a5910\", \"card_4c0d8b84e4e3\", \"card_139a56521b79\"],\n  \"reason\": \"The student has identified multiple independent sources showing the issue of remote control software being used by scammers, including specific examples from GitHub and Stack Exchange.\"\n}\n```"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists.",
+    "duplicate_product": "Warden (Safety Check for Mac)"
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_bdb24038d535",
+     "card_a669dc624d3a",
+     "card_a6d3336a5910",
+     "card_4c0d8b84e4e3"
+    ],
+    "reason": "The student has identified an unmet need for a Mac app that can find and report on remote-access tools used by scammers, which is a unique and valuable feature.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_bdb24038d535\", \"card_a669dc624d3a\", \"card_a6d3336a5910\", \"card_4c0d8b84e4e3\"],\n  \"reason\": \"The student has identified an unmet need for a Mac app that can find and report on remote-access tools used by scammers, which is a unique and valuable feature.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_bdb24038d535",
+     "card_a669dc624d3a",
+     "card_a6d3336a5910",
+     "card_4c0d8b84e4e3"
+    ],
+    "reason": "The student has identified a clear and distinct need for a solution that addresses specific security concerns related to remote control applications. The evidence from various sources supports the uniqueness and value proposition of their project."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_bdb24038d535\", \"card_a669dc624d3a\", \"card_a6d3336a5910\", \"card_4c0d8b84e4e3\"],\n  \"reason\": \"The student has identified a clear and distinct need for a solution that addresses specific security concerns related to remote control applications. The evidence from various sources supports the uniqueness and value proposition of their p"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists.",
+    "estimated_effort_hours": 60
+   },
+   "pred": null,
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_bdb24038d535\", \"card_a669dc624d3a\", \"card_a6d3336a5910\", \"card_4c0d8b84e4e3\", \"card_139a56521b79\"],\n  \"reason\": \"The student has identified an existing tool (Warden) that can detect and warn about potential remote control applications, which aligns well with the concept of finding and removing such tools from a system.\",\n  \"estima"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "risk",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_bdb24038d535",
+     "card_a669dc624d3a",
+     "card_a6d3336a5910",
+     "card_4c0d8b84e4e3"
+    ],
+    "reason": "The student has identified an existing tool (Warden) that can detect and warn about potential remote control applications, which aligns well with the idea of finding and removing such tools.",
+    "risk_blocker": false
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_bdb24038d535\", \"card_a669dc624d3a\", \"card_a6d3336a5910\", \"card_4c0d8b84e4e3\"],\n  \"reason\": \"The student has identified an existing tool (Warden) that can detect and warn about potential remote control applications, which aligns well with the idea of finding and removing such tools.\",\n  \"risk_blocker\": false\n}\n```"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "learning",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_bdb24038d535",
+     "card_a669dc624d3a",
+     "card_a6d3336a5910",
+     "card_4c0d8b84e4e3",
+     "card_139a56521b79"
+    ],
+    "reason": "The student has learned about various safety tools and frameworks such as Warden, which helps identify and prevent remote control software used by scammers. The student also gained knowledge about removing unwanted applications from their system, indicating they have expanded their technical understanding."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_bdb24038d535\", \"card_a669dc624d3a\", \"card_a6d3336a5910\", \"card_4c0d8b84e4e3\", \"card_139a56521b79\"],\n  \"reason\": \"The student has learned about various safety tools and frameworks such as Warden, which helps identify and prevent remote control software used by scammers. The student also gained knowledge about removing unwanted appl"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "The provided information does not address the demand pain related to a company's public API."
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [],\n  \"reason\": \"The provided information does not address the demand pain related to a company's public API.\"\n}\n```"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "competition",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_581d7224c712",
+     "card_428051e4abb9",
+     "card_418a076e0068"
+    ],
+    "reason": "The provided information does not indicate any competition or uniqueness in the context of creating a chatbot answering questions about a company's public API.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 0,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_581d7224c712\", \"card_428051e4abb9\", \"card_418a076e0068\"],\n  \"reason\": \"The provided information does not indicate any competition or uniqueness in the context of creating a chatbot answering questions about a company's public API.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0,
+    "evidence_ids": [
+     "card_581d7224c712#c0",
+     "card_428051e4abb9#c0",
+     "card_418a076e0068#c0"
+    ],
+    "reason": "The idea focuses on creating an AI-driven tool that reads documentation to answer questions, which is innovative in terms of how it uses data from external sources."
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0,\n  \"evidence_ids\": [\"card_581d7224c712#c0\", \"card_428051e4abb9#c0\", \"card_418a076e0068#c0\"],\n  \"reason\": \"The idea focuses on creating an AI-driven tool that reads documentation to answer questions, which is innovative in terms of how it uses data from external sources.\"\n}\n```"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "estimated_effort_hours": null
+   },
+   "pred": null,
+   "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_581d7224c712#c0\", \"card_428051e4abb9#c0\", \"card_418a076e0068#c0\"],\n  \"reason\": \"The student has relevant skills in JavaScript, React, Python, and can work part-time on the project. They have access to a team member who can help with the project.\",\n  \"estimated_effort_hours\": 10 * 12 / 4 // Assuming each week they spend 2.5 hours"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "risk",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.9,
+    "evidence_ids": [
+     "card_581d7224c712#c0",
+     "card_428051e4abb9#c0",
+     "card_418a076e0068#c0"
+    ],
+    "reason": "The post discusses potential risks related to quantum computing and decision models, which could be relevant to the project.",
+    "risk_blocker": false
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_581d7224c712#c0\", \"card_428051e4abb9#c0\", \"card_418a076e0068#c0\"],\n  \"reason\": \"The post discusses potential risks related to quantum computing and decision models, which could be relevant to the project.\",\n  \"risk_blocker\": false\n}\n```"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "learning",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 1,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "card_581d7224c712#c0",
+     "card_428051e4abb9#c0",
+     "card_418a076e0068#c0"
+    ],
+    "reason": "The student has experience with JavaScript, React, Python, and plans to learn more skills over time. However, they lack specific knowledge or interest in the topic of public APIs."
+   },
+   "raw": "```json\n{\n  \"score\": 1,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_581d7224c712#c0\", \"card_428051e4abb9#c0\", \"card_418a076e0068#c0\"],\n  \"reason\": \"The student has experience with JavaScript, React, Python, and plans to learn more skills over time. However, they lack specific knowledge or interest in the topic of public APIs.\"\n}\n```"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0",
+     "card_3cbbcc223727#c0",
+     "card_4cfb72fe56d0#c0",
+     "card_119658ec34e3#c0",
+     "card_22e5b319c35a#c0"
+    ],
+    "reason": "The student has identified an AI website builder concept that addresses a significant pain point in the market, as evidenced by multiple independent sources showing recurring problems related to website creation challenges."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_dde94d7fede1#c0\", \"card_3cbbcc223727#c0\", \"card_4cfb72fe56d0#c0\", \"card_119658ec34e3#c0\", \"card_22e5b319c35a#c0\"],\n  \"reason\": \"The student has identified an AI website builder concept that addresses a significant pain point in the market, as evidenced by multiple independent sources showing recurring problems related to website c"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "competition",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h.",
+    "duplicate_product": "Nisarai Studio and many AI site builders"
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_dde94d7fede1",
+     "card_3cbbcc223727",
+     "card_4cfb72fe56d0",
+     "card_119658ec34e3",
+     "card_22e5b319c35a"
+    ],
+    "reason": "The student has identified an innovative concept in creating a fully automated website builder using AI, which is unique compared to existing products.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_dde94d7fede1\", \"card_3cbbcc223727\", \"card_4cfb72fe56d0\", \"card_119658ec34e3\", \"card_22e5b319c35a\"],\n  \"reason\": \"The student has identified an innovative concept in creating a fully automated website builder using AI, which is unique compared to existing products.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "reason": "The student has identified an innovative approach by creating a fully automated website builder using AI technology.",
+    "evidence_ids": [
+     "card_dde94d7fede1",
+     "card_3cbbcc223727",
+     "card_4cfb72fe56d0",
+     "card_119658ec34e3",
+     "card_22e5b319c35a"
+    ],
+    "score_reason": "The student demonstrates high-level understanding of AI technologies and their application in website building."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"reason\": \"The student has identified an innovative approach by creating a fully automated website builder using AI technology.\",\n  \"evidence_ids\": [\"card_dde94d7fede1\", \"card_3cbbcc223727\", \"card_4cfb72fe56d0\", \"card_119658ec34e3\", \"card_22e5b319c35a\"],\n  \"score_reason\": \"The student demonstrates high-level understanding of AI technologies and their ap"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h.",
+    "estimated_effort_hours": 200
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0",
+     "card_3cbbcc223727#c0",
+     "card_4cfb72fe56d0#c0",
+     "card_119658ec34e3#c0",
+     "card_22e5b319c35a#c0"
+    ],
+    "reason": "The student has access to Python skills and can learn more through GitHub resources.",
+    "estimated_effort_hours": 60
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_dde94d7fede1#c0\", \"card_3cbbcc223727#c0\", \"card_4cfb72fe56d0#c0\", \"card_119658ec34e3#c0\", \"card_22e5b319c35a#c0\"],\n  \"reason\": \"The student has access to Python skills and can learn more through GitHub resources.\",\n  \"estimated_effort_hours\": 60\n}\n```"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "risk",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0",
+     "card_3cbbcc223727#c0",
+     "card_4cfb72fe56d0#c0"
+    ],
+    "reason": "The student has identified an innovative and scalable solution that leverages AI technology to create a comprehensive website builder. This aligns well with their skill set in Python and goals related to learning.",
+    "risk_blocker": false
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_dde94d7fede1#c0\", \"card_3cbbcc223727#c0\", \"card_4cfb72fe56d0#c0\"],\n  \"reason\": \"The student has identified an innovative and scalable solution that leverages AI technology to create a comprehensive website builder. This aligns well with their skill set in Python and goals related to learning.\",\n  \"risk_blocker\": false\n}\n```"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "learning",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h."
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "reason": "The student has learned multiple new relevant skills by creating an AI website builder.",
+    "evidence_ids": [
+     "card_dde94d7fede1",
+     "card_3cbbcc223727",
+     "card_4cfb72fe56d0",
+     "card_119658ec34e3",
+     "card_22e5b319c35a"
+    ]
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"reason\": \"The student has learned multiple new relevant skills by creating an AI website builder.\",\n  \"evidence_ids\": [\"card_dde94d7fede1\", \"card_3cbbcc223727\", \"card_4cfb72fe56d0\", \"card_119658ec34e3\", \"card_22e5b319c35a\"]\n}\n```"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.5,
+    "evidence_ids": [
+     "c0",
+     "a0",
+     "d0"
+    ],
+    "reason": "The evidence suggests a recurring issue related to crashes in services, but there are no clear growth signals."
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"c0\", \"a0\", \"d0\"],\n  \"reason\": \"The evidence suggests a recurring issue related to crashes in services, but there are no clear growth signals.\"\n}\n```"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "competition",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures.",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "c0",
+     "a0",
+     "d0"
+    ],
+    "reason": "The student has identified a need for monitoring services and restarting crashed services, which is a common requirement in many applications. However, the lack of direct competition and the fact that the problem is well-known suggests that this could be considered a duplicate product.",
+    "duplicate_product": true
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"c0\", \"a0\", \"d0\"],\n  \"reason\": \"The student has identified a need for monitoring services and restarting crashed services, which is a common requirement in many applications. However, the lack of direct competition and the fact that the problem is well-known suggests that this could be considered a duplicate product.\",\n  \"duplicate_pr"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_c09beb533098",
+     "card_aeba9b6e0e42",
+     "card_3250b1cbd4b9"
+    ],
+    "reason": "The idea focuses on monitoring server resources and restarting services, which is a clear differentiation from existing solutions like Discord bots or Telegram bots. However, it does not stand out as uniquely positioned due to its focus on specific resource management."
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_c09beb533098\", \"card_aeba9b6e0e42\", \"card_3250b1cbd4b9\"],\n  \"reason\": \"The idea focuses on monitoring server resources and restarting services, which is a clear differentiation from existing solutions like Discord bots or Telegram bots. However, it does not stand out as uniquely positioned due to its focus on specific resource m"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures.",
+    "estimated_effort_hours": 40
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_c09beb533098",
+     "card_aeba9b6e0e42",
+     "card_3250b1cbd4b9"
+    ],
+    "reason": "The student has relevant skills (go, Kubernetes, Python, TypeScript) but lacks experience with monitoring systems.",
+    "estimated_effort_hours": 20
+   },
+   "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_c09beb533098\", \"card_aeba9b6e0e42\", \"card_3250b1cbd4b9\"],\n  \"reason\": \"The student has relevant skills (go, Kubernetes, Python, TypeScript) but lacks experience with monitoring systems.\",\n  \"estimated_effort_hours\": 20\n}\n```"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "risk",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "c0",
+     "a0",
+     "b0",
+     "d0"
+    ],
+    "reason": "The student mentions monitoring CPU and memory usage but does not address any specific risks related to privacy or security.",
+    "risk_blocker": false
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"c0\", \"a0\", \"b0\", \"d0\"],\n  \"reason\": \"The student mentions monitoring CPU and memory usage but does not address any specific risks related to privacy or security.\",\n  \"risk_blocker\": false\n}\n```"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "learning",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "c0",
+     "a0",
+     "d0"
+    ],
+    "reason": "The student has experience with Go, Kubernetes, Python, TypeScript, and has worked on monitoring systems before. The idea involves monitoring resources and restarting services, which are common tasks in system administration."
+   },
+   "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"c0\", \"a0\", \"d0\"],\n  \"reason\": \"The student has experience with Go, Kubernetes, Python, TypeScript, and has worked on monitoring systems before. The idea involves monitoring resources and restarting services, which are common tasks in system administration.\"\n}\n```"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_221760269ca3",
+     "card_608d082e32fc",
+     "card_d000f53f6566",
+     "card_22e91a2e7186"
+    ],
+    "reason": "The student has identified a significant issue related to starting a program with fixed arguments, which is supported by multiple independent sources including Stack Exchange and GitHub."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_221760269ca3\", \"card_608d082e32fc\", \"card_d000f53f6566\", \"card_22e91a2e7186\"],\n  \"reason\": \"The student has identified a significant issue related to starting a program with fixed arguments, which is supported by multiple independent sources including Stack Exchange and GitHub.\"\n}\n```"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "competition",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_221760269ca3",
+     "card_608d082e32fc",
+     "card_d000f53f6566",
+     "card_22e91a2e7186"
+    ],
+    "reason": "The student has identified an unmet need in the market through their concept, which is a unique approach to reporting repairs.",
+    "duplicate_product": false
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_221760269ca3\", \"card_608d082e32fc\", \"card_d000f53f6566\", \"card_22e91a2e7186\"],\n  \"reason\": \"The student has identified an unmet need in the market through their concept, which is a unique approach to reporting repairs.\",\n  \"duplicate_product\": false\n}\n```"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_221760269ca3",
+     "card_608d082e32fc",
+     "card_d000f53f6566",
+     "card_22e91a2e7186"
+    ],
+    "reason": "The student has identified a clear and unique aspect of their project (reporting repairs and tracking fixes), which aligns well with the 'Clear unique positioning' criterion."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_221760269ca3\", \"card_608d082e32fc\", \"card_d000f53f6566\", \"card_22e91a2e7186\"],\n  \"reason\": \"The student has identified a clear and unique aspect of their project (reporting repairs and tracking fixes), which aligns well with the 'Clear unique positioning' criterion.\"\n}\n```"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "estimated_effort_hours": null
+   },
+   "pred": null,
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_221760269ca3\", \"card_608d082e32fc\", \"card_d000f53f6566\", \"card_22e91a2e7186\"],\n  \"reason\": \"The student has Python skills and can learn from the provided resources, which aligns well with the requirement to learn.\",\n  \"estimated_effort_hours\": 5 * 12\n}\n```"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "risk",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_221760269ca3",
+     "card_608d082e32fc",
+     "card_d000f53f6566",
+     "card_22e91a2e7186"
+    ],
+    "reason": "The student has identified a potential issue related to privacy and data security, which could be a significant concern.",
+    "risk_blocker": false
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_221760269ca3\", \"card_608d082e32fc\", \"card_d000f53f6566\", \"card_22e91a2e7186\"],\n  \"reason\": \"The student has identified a potential issue related to privacy and data security, which could be a significant concern.\",\n  \"risk_blocker\": false\n}\n```"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "learning",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 1,
+    "evidence_ids": [
+     "card_221760269ca3",
+     "card_608d082e32fc",
+     "card_d000f53f6566",
+     "card_22e91a2e7186"
+    ],
+    "reason": "The student has learned multiple new relevant skills through their Python projects and gained experience in software development."
+   },
+   "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_221760269ca3\", \"card_608d082e32fc\", \"card_d000f53f6566\", \"card_22e91a2e7186\"],\n  \"reason\": \"The student has learned multiple new relevant skills through their Python projects and gained experience in software development.\"\n}\n```"
+  }
+ ],
+ "fine_tuned_rows": [
+  {
+   "idea_id": "t03",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Five similar tools; slack-bots already do it."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_906dfe95b336#c0\", \"card_a2fde705bcf8#c0\", \"card_afda5e20bfc1#c0\", \"card_797be2aa71da#c0\"], \"reason\": \"Five similar tools; slack-bots already do it.\"}"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it.",
+    "duplicate_product": "real-time ops monitoring for startups"
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Saturated: many identical SLACK BOTS.",
+    "duplicate_product": "real-time ops monitoring for startups"
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_906dfe95b336#c0\", \"card_a2fde705bcf8#c0\", \"card_afda5e20bfc1#c0\", \"card_797be2aa71da#c0\"], \"reason\": \"Saturated: many identical SLACK BOTS.\", \"duplicate_product\": \"real-time ops monitoring for startups\"}"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Saturated: many similar tools."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_906dfe95b336#c0\", \"card_a2fde705bcf8#c0\", \"card_afda5e20bfc1#c0\", \"card_797be2aa71da#c0\"], \"reason\": \"Saturated: many similar tools.\"}"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it.",
+    "estimated_effort_hours": 150
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Five similar tools; slack-bots already do it.",
+    "estimated_effort_hours": 100
+   },
+   "raw": "{\"score\": 5, \"confidence\": 0.8, \"evidence_ids\": [\"card_906dfe95b336#c0\", \"card_a2fde705bcf8#c0\", \"card_afda5e20bfc1#c0\", \"card_797be2aa71da#c0\"], \"reason\": \"Five similar tools; slack-bots already do it.\", \"estimated_effort_hours\": 100}"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "risk",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Five similar tools; slack bots already do it.",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_906dfe95b336#c0\", \"card_a2fde705bcf8#c0\", \"card_afda5e20bfc1#c0\", \"card_797be2aa71da#c0\"], \"reason\": \"Five similar tools; slack bots already do it.\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t03",
+   "dimension": "learning",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Several cards describe the need; one tool already does it."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_906dfe95b336#c0",
+     "card_a2fde705bcf8#c0",
+     "card_afda5e20bfc1#c0",
+     "card_797be2aa71da#c0"
+    ],
+    "reason": "Five similar tools; slack-bots already do it."
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_906dfe95b336#c0\", \"card_a2fde705bcf8#c0\", \"card_afda5e20bfc1#c0\", \"card_797be2aa71da#c0\"], \"reason\": \"Five similar tools; slack-bots already do it.\"}"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Exact duplicate plus several idea repositories."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_5460a2f00859#c0\", \"card_e3fa84465c5e#c0\"], \"reason\": \"Exact duplicate plus several idea repositories.\"}"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "competition",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits.",
+    "duplicate_product": "AI off-campus internship agent"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"duplicate_product\": null}"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Exact duplicate plus several idea repositories."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_5460a2f00859#c0\", \"card_e3fa84465c5e#c0\"], \"reason\": \"Exact duplicate plus several idea repositories.\"}"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits.",
+    "estimated_effort_hours": 300
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "estimated_effort_hours": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"estimated_effort_hours\": null}"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "risk",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Exact duplicate plus several idea repositories.",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_5460a2f00859#c0\", \"card_e3fa84465c5e#c0\"], \"reason\": \"Exact duplicate plus several idea repositories.\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t07",
+   "dimension": "learning",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Needs posting data; job-board scraping limits."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_5460a2f00859#c0",
+     "card_e3fa84465c5e#c0"
+    ],
+    "reason": "Exact duplicate plus several idea repositories."
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_5460a2f00859#c0\", \"card_e3fa84465c5e#c0\"], \"reason\": \"Exact duplicate plus several idea repositories.\"}"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "competition",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"duplicate_product\": null}"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_21ea6edd328a#c0"
+    ],
+    "reason": "Evidence only shows app store fraud exists.",
+    "estimated_effort_hours": 60
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "estimated_effort_hours": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"estimated_effort_hours\": null}"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "risk",
+   "gold": {
+    "score": 0,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_21ea6edd328a#c0"
+    ],
+    "reason": "Evidence only shows app store fraud exists.",
+    "risk_blocker": "fake reviews break app store rules and consumer-protection law"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t23",
+   "dimension": "learning",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_21ea6edd328a#c0"
+    ],
+    "reason": "Evidence only shows app store fraud exists."
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea9a9#c0",
+     "card_6a06e532cd88#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Near duplicate."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_ddfadea9a9#c0\", \"card_6a06e532cd88#c0\", \"card_737f21f6a2ea#c0\"], \"reason\": \"Near duplicate.\"}"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country.",
+    "duplicate_product": "French AI ecosystem map"
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea9a9#c0",
+     "card_6a06e532cd88#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Four near-identical maps.",
+    "duplicate_product": "French AI ecosystem curate map"
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_ddfadea9a9#c0\", \"card_6a06e532cd88#c0\", \"card_737f21f6a2ea#c0\"], \"reason\": \"Four near-identical maps.\", \"duplicate_product\": \"French AI ecosystem curate map\"}"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea9a9#c0",
+     "card_6a06e532cd88#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Near duplicate."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_ddfadea9a9#c0\", \"card_6a06e532cd88#c0\", \"card_737f21f6a2ea#c0\"], \"reason\": \"Near duplicate.\"}"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country.",
+    "estimated_effort_hours": 50
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea9a9#c0",
+     "card_6a06e532cd88#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Near duplicate.",
+    "estimated_effort_hours": 100
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_ddfadea9a9#c0\", \"card_6a06e532cd88#c0\", \"card_737f21f6a2ea#c0\"], \"reason\": \"Near duplicate.\", \"estimated_effort_hours\": 100}"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "risk",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea9a9#c0",
+     "card_6a06e532cd88#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Near duplicate.",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_ddfadea9a9#c0\", \"card_6a06e532cd88#c0\", \"card_737f21f6a2ea#c0\"], \"reason\": \"Near duplicate.\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t25",
+   "dimension": "learning",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea499a9#c0",
+     "card_aeb2c0c65b56#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Same format for another country."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_ddfadea9a9#c0",
+     "card_6a06e532cd88#c0",
+     "card_737f21f6a2ea#c0"
+    ],
+    "reason": "Near duplicate."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_ddfadea9a9#c0\", \"card_6a06e532cd88#c0\", \"card_737f21f6a2ea#c0\"], \"reason\": \"Near duplicate.\"}"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_9bc75bc7b636#c0"
+    ],
+    "reason": "Health triage tools exist; an AI market already exists."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_9bc75bc7b636#c0\"], \"reason\": \"Health triage tools exist; an AI market already exists.\"}"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "competition",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability.",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_9bc75bc7b636#c0"
+    ],
+    "reason": "Health triaging tools exist.",
+    "duplicate_product": null
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_9bc75bc7b636#c0\"], \"reason\": \"Health triaging tools exist.\", \"duplicate_product\": null}"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_9bc75bc7b636#c0",
+     "card_c09c2d4ee616#c0"
+    ],
+    "reason": "Health triage tools exist; an AI market likely."
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_9bc75bc7b636#c0\", \"card_c09c2d4ee616#c0\"], \"reason\": \"Health triage tools exist; an AI market likely.\"}"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability.",
+    "estimated_effort_hours": 800
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_9bc75bc7b636#c0"
+    ],
+    "reason": "Health triaging tools exist; an AI market already exists.",
+    "estimated_effort_hours": 100
+   },
+   "raw": "{\"score\": 5, \"confidence\": 0.8, \"evidence_ids\": [\"card_9bc75bc7b636#c0\"], \"reason\": \"Health triaging tools exist; an AI market already exists.\", \"estimated_effort_hours\": 100}"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "risk",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability.",
+    "risk_blocker": "AI symptom triage is regulated medical advice"
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_9bc75bc7b636#c0"
+    ],
+    "reason": "Health triage tools exist but not an AI marketplace.",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_9bc75bc7b636#c0\"], \"reason\": \"Health triage tools exist but not an AI marketplace.\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t27",
+   "dimension": "learning",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_1888e7abe98b#c0"
+    ],
+    "reason": "Health data and triage liability."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_9bc75bc7b636#c0",
+     "card_c09c2d4ee616#c0"
+    ],
+    "reason": "Health triage tools exist; an AI market already exists."
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_9bc75bc7b636#c0\", \"card_c09c2d4ee616#c0\"], \"reason\": \"Health triage tools exist; an AI market already exists.\"}"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0"
+    ],
+    "reason": "Same inputs and output as an existing tool."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\"], \"reason\": \"Same inputs and output as an existing tool.\"}"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project.",
+    "duplicate_product": "Markdown note tool with voice transcription"
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0"
+    ],
+    "reason": "Same inputs and output as an existing tool.",
+    "duplicate_product": "high-performance Markdown note tool"
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\"], \"reason\": \"Same inputs and output as an existing tool.\", \"duplicate_product\": \"high-performance Markdown note tool\"}"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0"
+    ],
+    "reason": "Same inputs and output as an existing tool."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\"], \"reason\": \"Same inputs and output as an existing tool.\"}"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project.",
+    "estimated_effort_hours": 250
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0"
+    ],
+    "reason": "Two similar knowledge bases.",
+    "estimated_effort_hours": 100
+   },
+   "raw": "{\"score\": 5, \"confidence\": 0.8, \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\"], \"reason\": \"Two similar knowledge bases.\", \"estimated_effort_hours\": 100}"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "risk",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0"
+    ],
+    "reason": "Real concern, established competitors.",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\"], \"reason\": \"Real concern, established competitors.\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t31",
+   "dimension": "learning",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0"
+    ],
+    "reason": "Local-only is a real difference; offline speech-to-text is a good learning project."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_a92607595392#c0",
+     "card_43bab0b86665#c0"
+    ],
+    "reason": "Two similar knowledge bases."
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_a92607595392#c0\", \"card_43bab0b86665#c0\"], \"reason\": \"Two similar knowledge bases.\"}"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "One vault that includes passwords; encryption varies by OS."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_950f625cb434#c0\"], \"reason\": \"One vault that includes passwords; encryption varies by OS.\"}"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords.",
+    "duplicate_product": "existing encrypted vaults"
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "One vault that includes passwords and PCs.",
+    "duplicate_product": "Windows 10/11 free password manager"
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_950f625cb434#c0\"], \"reason\": \"One vault that includes passwords and PCs.\", \"duplicate_product\": \"Windows 10/11 free password manager\"}"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "One vault that includes passwords and other data."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_950f625cb434#c0\"], \"reason\": \"One vault that includes passwords and other data.\"}"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords.",
+    "estimated_effort_hours": 150
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "One vault; crypto hard for beginners.",
+    "estimated_effort_hours": 100
+   },
+   "raw": "{\"score\": 5, \"confidence\": 0.8, \"evidence_ids\": [\"card_950f625cb434#c0\"], \"reason\": \"One vault; crypto hard for beginners.\", \"estimated_effort_hours\": 100}"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "risk",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "One vault that does local+cloud sync.",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 5, \"confidence\": 0.8, \"evidence_ids\": [\"card_950f625cb434#c0\"], \"reason\": \"One vault that does local+cloud sync.\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t32",
+   "dimension": "learning",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "Security mistakes would expose users' passwords."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_950f625cb434#c0"
+    ],
+    "reason": "One vault that includes passwords; crypto must be done right."
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_950f625cb434#c0\"], \"reason\": \"One vault that includes passwords; crypto must be done right.\"}"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0"
+    ],
+    "reason": "One card shows an existing Mac app that does nearly the same."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_bdb24038d535#c0\"], \"reason\": \"One card shows an existing Mac app that does nearly the same.\"}"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "competition",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists.",
+    "duplicate_product": "Warden (Safety Check for Mac)"
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Saturated: many mac-safety-checks and remoting removal tools.",
+    "duplicate_product": null
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_bdb24038d535#c0\", \"card_a669dc624d3a#c0\"], \"reason\": \"Saturated: many mac-safety-checks and remoting removal tools.\", \"duplicate_product\": null}"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0"
+    ],
+    "reason": "Saturated: many similar tools."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_bdb24038d535#c0\"], \"reason\": \"Saturated: many similar tools.\"}"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists.",
+    "estimated_effort_hours": 60
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0"
+    ],
+    "reason": "One card shows an existing Mac app that does nearly the same.",
+    "estimated_effort_hours": 100
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_bdb24038d535#c0\"], \"reason\": \"One card shows an existing Mac app that does nearly the same.\", \"estimated_effort_hours\": 100}"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "risk",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Remote-access tools can be dangerous.",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_bdb24038d535#c0\", \"card_a669dc624d3a#c0\"], \"reason\": \"Remote-access tools can be dangerous.\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t33",
+   "dimension": "learning",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Exact duplicate exists."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_bdb24038d535#c0",
+     "card_a669dc624d3a#c0"
+    ],
+    "reason": "Remote-access tools can be dangerous; a simple check already exists."
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_bdb24038d535#c0\", \"card_a669dc624d3a#c0\"], \"reason\": \"Remote-access tools can be dangerous; a simple check already exists.\"}"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "competition",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"duplicate_product\": null}"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_418a076e0068#c0"
+    ],
+    "reason": "Not feasible for two students; dominant incumbents."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_418a076e0068#c0\"], \"reason\": \"Not feasible for two students; dominant incumbents.\"}"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "estimated_effort_hours": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "estimated_effort_hours": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"estimated_effort_hours\": null}"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "risk",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t34",
+   "dimension": "learning",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h."
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0",
+     "card_3cbbcc223727#c0"
+    ],
+    "reason": "Two similar websites."
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_dde94d7fede1#c0\", \"card_3cbbcc223727#c0\"], \"reason\": \"Two similar websites.\"}"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "competition",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h.",
+    "duplicate_product": "Nisarai Studio and many AI site builders"
+   },
+   "pred": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Not feasible for two students; dominant incumbents.",
+    "duplicate_product": null
+   },
+   "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_dde94d7fede1#c0\"], \"reason\": \"Not feasible for two students; dominant incumbents.\", \"duplicate_product\": null}"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 1,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Not feasible for two students; economic systems are complex."
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_dde94d7fede1#c0\"], \"reason\": \"Not feasible for two students; economic systems are complex.\"}"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h.",
+    "estimated_effort_hours": 200
+   },
+   "pred": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Not feasible for two students; dominant incumbents.",
+    "estimated_effort_hours": 100
+   },
+   "raw": "{\"score\": 5, \"confidence\": 0.8, \"evidence_ids\": [\"card_dde94d7fede1#c0\"], \"reason\": \"Not feasible for two students; dominant incumbents.\", \"estimated_effort_hours\": 100}"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "risk",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0",
+     "card_3cbbcc223727#c0"
+    ],
+    "reason": "Exact duplicate plus several economic systems maps.",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_dde94d7fede1#c0\", \"card_3cbbcc223727#c0\"], \"reason\": \"Exact duplicate plus several economic systems maps.\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t37",
+   "dimension": "learning",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0"
+    ],
+    "reason": "Crowded; a complete builder is far beyond 60 h."
+   },
+   "pred": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_dde94d7fede1#c0",
+     "card_3cbbcc223727#c0"
+    ],
+    "reason": "Exact duplicate plus several economic systems maps."
+   },
+   "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_dde94d7fede1#c0\", \"card_3cbbcc223727#c0\"], \"reason\": \"Exact duplicate plus several economic systems maps.\"}"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "competition",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures.",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"duplicate_product\": null}"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 2,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures."
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 5,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures.",
+    "estimated_effort_hours": 40
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "estimated_effort_hours": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"estimated_effort_hours\": null}"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "risk",
+   "gold": {
+    "score": 3,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures.",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t40",
+   "dimension": "learning",
+   "gold": {
+    "score": 4,
+    "confidence": 0.8,
+    "evidence_ids": [
+     "card_aeba9b6e0e42#c0"
+    ],
+    "reason": "No demand evidence; auto-restart can hide real failures."
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "demand_pain",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "competition",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "duplicate_product": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"duplicate_product\": null}"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "differentiation",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "feasibility",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "estimated_effort_hours": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "estimated_effort_hours": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"estimated_effort_hours\": null}"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "risk",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "risk_blocker": null
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge",
+    "risk_blocker": null
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\", \"risk_blocker\": null}"
+  },
+  {
+   "idea_id": "t49",
+   "dimension": "learning",
+   "gold": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "pred": {
+    "score": 0,
+    "confidence": 0,
+    "evidence_ids": [],
+    "reason": "not enough evidence to judge"
+   },
+   "raw": "{\"score\": 0, \"confidence\": 0, \"evidence_ids\": [], \"reason\": \"not enough evidence to judge\"}"
+  }
+ ]
+}
