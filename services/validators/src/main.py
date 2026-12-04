@@ -1,10 +1,24 @@
-"""M9 Validation scorers stub: POST /score-idea returns fixture dimension scores when STUB_MODE=true.
+"""M9 Validation scorers: POST /score-idea (contract C4).
 
-One scorer per request (`demand`, `competition`, `feasibility`, `risk`), each owning its
-dimensions per CONTRACTS.md C4.
+Four scorers, each owning its dimensions: demand -> demand_pain,
+competition -> competition + differentiation, feasibility -> feasibility +
+learning, risk -> risk.  Every score combines computed features (numbers from
+the evidence / profile) with a model judgement, and cites evidence ids.  A
+score with no evidence abstains (score 0, confidence 0).  The model server is
+tried first; on failure we fall back to the hosted model through M5, with
+`model` containing "fallback".
+
+Runs in STUB_MODE=true returning fixtures so the system boots without a model.
 """
 from __future__ import annotations
 
+import sys
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from typing import Any
+
+import httpx
 from fastapi import FastAPI
 
 from contracts import (
@@ -12,59 +26,168 @@ from contracts import (
     DimensionScore,
     ScoreIdeaRequest,
     ScoreIdeaResponse,
+    TraceRecord,
 )
-from src.config import load_settings
-
-app = FastAPI(title="validators-stub")
-SETTINGS = load_settings()
+from src.config import Settings, load_settings
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+class NoModelJudgement(Exception):
+    """No model produced a real score; the dimension must abstain."""
 
 
-@app.get("/ready")
-def ready() -> dict[str, object]:
-    return {"status": "ready", "stub_mode": SETTINGS.stub_mode}
+SCORER_DIMS: dict[str, list[Dimension]] = {
+    "demand": [Dimension.demand_pain],
+    "competition": [Dimension.competition, Dimension.differentiation],
+    "feasibility": [Dimension.feasibility, Dimension.learning],
+    "risk": [Dimension.risk],
+}
 
 
-@app.post("/score-idea", response_model=ScoreIdeaResponse)
-def score_idea(req: ScoreIdeaRequest) -> ScoreIdeaResponse:
-    if SETTINGS.stub_mode:
-        scores: list[DimensionScore] = []
-        for dim in _dims_for_scorer(req.scorer):
-            scores.append(
-                DimensionScore(
-                    dimension=dim,
-                    score=3.0,
-                    confidence=0.7,
-                    evidence_ids=[req.evidence[0].evidence_id] if req.evidence else [],
-                    features={},
-                    reason=f"stub score for {dim.value}",
-                    rubric_version=f"{dim.value}@v1",
-                    model="scorer-lora@v1",
-                )
-            )
-        return ScoreIdeaResponse(
-            scores=scores,
-            estimated_effort_hours=100.0 if req.scorer == "feasibility" else None,
-            risk_blocker=None,
-            duplicate_product=None if req.scorer != "competition" else "Existing product",
-            tokens_in=812,
-            tokens_out=140,
-            cost_usd=0.0004,
-            model="scorer-lora@v1",
-        )
-    # Real implementation: call the four scorer models in parallel per CONTRACTS.md C4.
-    raise NotImplementedError("Scorers not implemented yet")
-
-
-def _dims_for_scorer(scorer: str) -> list[Dimension]:
-    mapping = {
-        "demand": [Dimension.demand_pain],
-        "competition": [Dimension.competition, Dimension.differentiation],
-        "feasibility": [Dimension.feasibility, Dimension.learning],
-        "risk": [Dimension.risk],
+def computed_features(scorer: str, req: ScoreIdeaRequest) -> dict[str, float]:
+    ev = req.evidence
+    feats = {
+        "n_sources": float(len({e.card_id for e in ev})),
+        "n_platforms": float(len({e.source for e in ev})),
     }
-    return mapping[scorer]
+    if scorer == "feasibility":
+        feats["available_hours"] = req.profile.available_hours
+    return feats
+
+
+class Tracer:
+    def __init__(self, run_id: str, client: httpx.AsyncClient, url: str) -> None:
+        self.run_id, self.c, self.url, self.step = run_id, client, url.rstrip("/"), 0
+
+    async def record(self, agent: str, kind: str, **kw: Any) -> None:
+        self.step += 1
+        rec = TraceRecord(
+            run_id=self.run_id, step_id=self.step, agent=agent,
+            kind=kind,  # type: ignore[arg-type]
+            ts=datetime.now(UTC).isoformat(), **kw,
+        )
+        sys.stdout.write(rec.model_dump_json() + "\n")
+        if self.url:
+            try:
+                await self.c.post(f"{self.url}/trace", json=rec.model_dump(mode="json"))
+            except httpx.HTTPError:
+                pass
+
+
+def create_app(
+    settings: Settings | None = None,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> FastAPI:
+    s = settings or load_settings()
+    client = httpx.AsyncClient(timeout=s.request_timeout, transport=transport)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        await client.aclose()
+
+    app = FastAPI(title="validators", lifespan=lifespan)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/ready")
+    def ready() -> dict[str, object]:
+        return {"status": "ready", "stub_mode": s.stub_mode}
+
+    async def judge(
+        req: ScoreIdeaRequest, dim: Dimension, feats: dict[str, float]
+    ) -> tuple[float, float, str, str]:
+        """Return (score, confidence, reason, model). Tries M10 then hosted fallback."""
+        payload = {
+            "dimension": dim.value, "idea_text": req.idea_text,
+            "evidence_ids": [e.evidence_id for e in req.evidence], "features": feats,
+        }
+        endpoints = []
+        if s.model_url:
+            endpoints.append((f"{s.model_url}/score", "scorer-lora@v2"))
+        if s.tools_url:
+            endpoints.append((f"{s.tools_url}/anthropic", f"hosted-fallback({s.hosted_model})"))
+        errors = []
+        for url, model in endpoints:
+            try:
+                res = await client.post(url, json=payload)
+                res.raise_for_status()
+                data = res.json()
+                return (
+                    float(data["score"]), float(data["confidence"]),
+                    str(data.get("reason", f"model score for {dim.value}")), model,
+                )
+            except (httpx.HTTPError, ValueError, KeyError) as e:
+                errors.append(f"{model}: {type(e).__name__}")
+        raise NoModelJudgement("; ".join(errors) or "no model configured")
+
+    @app.post("/score-idea", response_model=ScoreIdeaResponse)
+    async def score_idea(req: ScoreIdeaRequest) -> ScoreIdeaResponse:
+        dims = SCORER_DIMS[req.scorer]
+        if s.stub_mode:
+            stub_scores = [
+                DimensionScore(
+                    dimension=d, score=3.0, confidence=0.7,
+                    evidence_ids=[req.evidence[0].evidence_id] if req.evidence else [],
+                    features={}, reason=f"stub score for {d.value}",
+                    rubric_version=f"{d.value}@v1", model="scorer-lora@v1",
+                )
+                for d in dims
+            ]
+            return ScoreIdeaResponse(
+                scores=stub_scores,
+                estimated_effort_hours=100.0 if req.scorer == "feasibility" else None,
+                risk_blocker=None,
+                duplicate_product="Existing product" if req.scorer == "competition" else None,
+                tokens_in=812, tokens_out=140, cost_usd=0.0004, model="scorer-lora@v1",
+            )
+
+        t = Tracer(req.run_id, client, s.agentops_url)
+        feats = computed_features(req.scorer, req)
+        evidence_ids = [e.evidence_id for e in req.evidence]
+        scores: list[DimensionScore] = []
+        model_used = "scorer-lora@v2"
+        for d in dims:
+            if not evidence_ids:
+                scores.append(DimensionScore(
+                    dimension=d, score=0.0, confidence=0.0,
+                    reason="abstained: no evidence ids", rubric_version=f"{d.value}@v2",
+                ))
+                continue
+            try:
+                score, conf, reason, model = await judge(req, d, feats)
+            except NoModelJudgement as e:
+                # Without a real model judgement this dimension abstains. Never
+                # fabricate a 3.0 that would pass every gate.
+                scores.append(DimensionScore(
+                    dimension=d, score=0.0, confidence=0.0,
+                    reason=f"abstained: no model judgement ({str(e)[:150]})",
+                    rubric_version=f"{d.value}@v2",
+                ))
+                await t.record(f"{req.scorer}_scorer", "decision", tool="score",
+                               output=f"{d.value}=abstained", error=str(e)[:200])
+                continue
+            model_used = model
+            scores.append(DimensionScore(
+                dimension=d, score=score, confidence=conf, evidence_ids=evidence_ids,
+                features=feats, reason=reason, rubric_version=f"{d.value}@v2", model=model,
+            ))
+            await t.record(f"{req.scorer}_scorer", "llm_call", tool="score",
+                           output=f"{d.value}={score}", model=model)
+
+        # Extra fields come only from the model's judgement, never from cheap
+        # heuristics. With no judgement the dimension abstained, so leave None.
+        extra: dict[str, Any] = {}
+        if req.scorer == "feasibility":
+            extra["estimated_effort_hours"] = None
+        if req.scorer == "risk":
+            extra["risk_blocker"] = None
+        if req.scorer == "competition":
+            extra["duplicate_product"] = None
+        return ScoreIdeaResponse(scores=scores, model=model_used, **extra)
+
+    return app
+
+
+app = create_app()
