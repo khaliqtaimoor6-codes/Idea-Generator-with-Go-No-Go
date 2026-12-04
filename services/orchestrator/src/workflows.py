@@ -206,8 +206,14 @@ class ValidateWorkflow:
         return VState.VERDICT
 
     async def decide(self) -> VState:
-        scores = [s for r in self.responses.values() for s in r.scores]
         feas, risk, comp = (self.responses[k] for k in ("feasibility", "risk", "competition"))
+        if feas.estimated_effort_hours is None:
+            # Without an effort estimate the feasibility gate cannot be checked; sending 0 hours would
+            # make it pass. Treat feasibility as unscored, so M11 answers INSUFFICIENT_EVIDENCE.
+            self.responses["feasibility"] = _abstain("feasibility", "no effort estimate")
+            await self.ctx.tracer.record("orchestrator", "decision", input="feasibility",
+                                         output="abstained: scorer gave no effort estimate")
+        scores = [s for r in self.responses.values() for s in r.scores]
         req = VerdictRequest(
             idea_id=self.inp.idea_id, version=self.inp.version, run_id=self.ctx.run_id,
             profile=self.inp.profile, scores=scores,
