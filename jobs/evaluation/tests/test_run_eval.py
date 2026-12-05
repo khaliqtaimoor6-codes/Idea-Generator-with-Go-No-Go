@@ -35,3 +35,36 @@ def test_compare_with_baseline():
     assert compare(good, base, 0.05) == []
     assert len(compare(bad, base, 0.05)) == 3
     assert compare(bad, None, 0.05) == []
+
+
+def test_resume_reruns_only_unfinished_items(tmp_path, monkeypatch):  # noqa: ANN001
+    import json
+
+    import httpx
+
+    from jobs.evaluation import run_eval as m
+
+    prof = {"skills": []}
+    (tmp_path / "ideas.jsonl").write_text("\n".join(json.dumps(
+        {"id": i, "idea_text": "x", "profile": prof, "human_verdict": "NO-GO"}) for i in ("a", "b")))
+    card = {"verdict": "NO-GO", "scores": []}
+    (tmp_path / "old.json").write_text(json.dumps({"items": [
+        {"id": "a", "state": "done", "verdict": card, "behaviour": {"budget_kept": True}},
+        {"id": "b", "state": "running", "verdict": None, "behaviour": {}}]}))
+    posted = []
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        if req.method == "POST":
+            posted.append(json.loads(req.content)["idea_id"])
+            return httpx.Response(202, json={"run_id": "r1"})
+        if req.url.path.endswith("/trace"):
+            return httpx.Response(200, json=[])
+        return httpx.Response(200, json={"state": "done", "result": card})
+
+    real = httpx.Client
+    monkeypatch.setattr(m.httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(handle), **kw))
+    m.main(["--orchestrator", "http://o", "--agentops", "http://a", "--labelled", str(tmp_path / "ideas.jsonl"),
+            "--out-dir", str(tmp_path), "--baseline", str(tmp_path / "none.json"), "--resume", str(tmp_path / "old.json")])
+    out = json.loads(next(tmp_path.glob("eval-*.json")).read_text())
+    assert posted == ["eval_b"]
+    assert [r["state"] for r in out["items"]] == ["done", "done"] and out["agreement"]["accuracy"] == 1.0

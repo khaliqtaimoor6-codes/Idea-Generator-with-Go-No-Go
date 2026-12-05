@@ -109,7 +109,16 @@ def _tfidf_clusters(cards: list[dict[str, Any]], distance: float = 0.72
     texts = [f"{c.get('name', '')} {c.get('summary', '')}" for c in cards]
     vec = TfidfVectorizer(stop_words="english", tokenizer=_tokens, lowercase=False,
                           token_pattern=None)
-    X = vec.fit_transform(texts)
+    try:
+        X = vec.fit_transform(texts)
+    except ValueError:  # every card was stop-words only: no vocabulary, nothing to cluster
+        return {}
+    # A card whose text is all stop-words has a zero vector; cosine distance is undefined for it,
+    # so it cannot join a niche (and has no term to name one by). Cluster the others.
+    keep = [i for i in range(X.shape[0]) if X[i].nnz]
+    cards, X = [cards[i] for i in keep], X[keep]
+    if X.shape[0] == 0:
+        return {}
     if X.shape[0] == 1:
         labels = [0]
     else:

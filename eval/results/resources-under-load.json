@@ -1,0 +1,159 @@
+{
+ "samples": 80,
+ "minutes": 21,
+ "rows": [
+  {
+   "deployment": "model-server",
+   "container": "llama",
+   "peak_cpu": "7742m",
+   "peak_mem": "1121Mi",
+   "requests": "2 / 2304Mi (was 1 / 1792Mi)",
+   "limits": "8 / 3584Mi",
+   "note": "kubectl top under-reports the memory-mapped model; at a 2560Mi limit its pages were evicted and generation fell to 0.3 tokens/s, so the limit was raised"
+  },
+  {
+   "deployment": "kb",
+   "container": "kb",
+   "peak_cpu": "82m",
+   "peak_mem": "582Mi",
+   "requests": "100m / 640Mi (was 512Mi)",
+   "limits": "1 / 1536Mi"
+  },
+  {
+   "deployment": "niche",
+   "container": "niche",
+   "peak_cpu": "5m",
+   "peak_mem": "108Mi",
+   "requests": "50m / 192Mi",
+   "limits": "500m / 512Mi"
+  },
+  {
+   "deployment": "ideation",
+   "container": "ideation",
+   "peak_cpu": "9m",
+   "peak_mem": "98Mi",
+   "requests": "50m / 128Mi",
+   "limits": "300m / 256Mi"
+  },
+  {
+   "deployment": "profile",
+   "container": "profile",
+   "peak_cpu": "18m",
+   "peak_mem": "73Mi",
+   "requests": "50m / 128Mi",
+   "limits": "600m / 256Mi"
+  },
+  {
+   "deployment": "agentops",
+   "container": "agentops",
+   "peak_cpu": "18m",
+   "peak_mem": "53Mi",
+   "requests": "50m / 128Mi",
+   "limits": "300m / 256Mi"
+  },
+  {
+   "deployment": "validators",
+   "container": "validators",
+   "peak_cpu": "8m",
+   "peak_mem": "53Mi",
+   "requests": "50m / 96Mi",
+   "limits": "300m / 256Mi"
+  },
+  {
+   "deployment": "orchestrator",
+   "container": "orchestrator",
+   "peak_cpu": "25m",
+   "peak_mem": "50Mi",
+   "requests": "100m / 128Mi",
+   "limits": "500m / 256Mi"
+  },
+  {
+   "deployment": "gateway",
+   "container": "gateway",
+   "peak_cpu": "9m",
+   "peak_mem": "49Mi",
+   "requests": "50m / 96Mi",
+   "limits": "400m / 192Mi"
+  },
+  {
+   "deployment": "model-server",
+   "container": "model-server",
+   "peak_cpu": "8m",
+   "peak_mem": "49Mi",
+   "requests": "50m / 96Mi",
+   "limits": "300m / 256Mi"
+  },
+  {
+   "deployment": "m6i",
+   "container": "m6i",
+   "peak_cpu": "5m",
+   "peak_mem": "48Mi",
+   "requests": "50m / 128Mi",
+   "limits": "500m / 512Mi"
+  },
+  {
+   "deployment": "tools",
+   "container": "tools",
+   "peak_cpu": "5m",
+   "peak_mem": "45Mi",
+   "requests": "50m / 96Mi",
+   "limits": "300m / 256Mi"
+  },
+  {
+   "deployment": "critic",
+   "container": "critic",
+   "peak_cpu": "6m",
+   "peak_mem": "43Mi",
+   "requests": "50m / 96Mi",
+   "limits": "300m / 256Mi"
+  },
+  {
+   "deployment": "postgres",
+   "container": "postgres",
+   "peak_cpu": "17m",
+   "peak_mem": "42Mi",
+   "requests": "100m / 256Mi",
+   "limits": "500m / 512Mi"
+  },
+  {
+   "deployment": "scouts",
+   "container": "scouts",
+   "peak_cpu": "5m",
+   "peak_mem": "42Mi",
+   "requests": "50m / 96Mi",
+   "limits": "300m / 256Mi"
+  },
+  {
+   "deployment": "verdict",
+   "container": "verdict",
+   "peak_cpu": "8m",
+   "peak_mem": "40Mi",
+   "requests": "50m / 96Mi",
+   "limits": "300m / 192Mi"
+  },
+  {
+   "deployment": "qdrant",
+   "container": "qdrant",
+   "peak_cpu": "6m",
+   "peak_mem": "39Mi",
+   "requests": "100m / 256Mi",
+   "limits": "500m / 768Mi"
+  },
+  {
+   "deployment": "ui",
+   "container": "ui",
+   "peak_cpu": "4m",
+   "peak_mem": "14Mi",
+   "requests": "20m / 32Mi",
+   "limits": "200m / 64Mi"
+  },
+  {
+   "deployment": "redis",
+   "container": "redis",
+   "peak_cpu": "11m",
+   "peak_mem": "6Mi",
+   "requests": "50m / 64Mi",
+   "limits": "200m / 128Mi"
+  }
+ ]
+}

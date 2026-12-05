@@ -215,7 +215,8 @@ def create_app(settings: Settings | None = None,
         await own_run(run_id, uid)
 
         async def relay() -> AsyncIterator[bytes]:
-            async with client.stream("GET", f"{m3.base}/runs/{run_id}/events") as r:
+            async with client.stream("GET", f"{m3.base}/runs/{run_id}/events",
+                                     timeout=httpx.Timeout(None, connect=10)) as r:
                 async for chunk in r.aiter_bytes():
                     yield chunk
 

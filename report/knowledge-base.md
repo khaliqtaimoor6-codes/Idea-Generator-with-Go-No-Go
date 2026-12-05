@@ -29,6 +29,11 @@ freshness for M13's drift report. `last_ingestion` is derived from the snapshot
 file's modification time — it changes only when ingestion writes the KB, so M2's
 verdict cache is invalidated on real data changes, not on every request.
 
-**Built:** the ingestion service, hybrid-search code, retrieval quality gate
-and drift stats endpoint are implemented and tested against a 12-card snapshot
-produced by M6i's own writer. The 1,500-card target has not been ingested.
+**Deep search.** With `deep=true` (the orchestrator sets it for every run), `/search`
+first picks the 5 most specific words of the idea (rare in the KB, early in the text),
+asks M4 Scouts to search GitHub, Hacker News (Algolia) and StackExchange for them, sends
+the results through M6i, reloads the snapshot and embeds only the new chunks. This is what
+makes the evidence match the idea instead of whatever the nightly scrape happened to find.
+
+**Built:** the real KB holds 2,472 cards (StackExchange 999, GitHub 984, Hacker News 489;
+28 near-duplicates removed), all embedded in Qdrant, and grows with each deep search.

@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from contracts import TraceRecord
 from src.config import Settings, load_settings
-from src.prompt import SYSTEM, build_prompt, load_anchors, parse_answer
+from src.prompt import MAX_EVIDENCE, SYSTEM, build_prompt, load_anchors, parse_answer
 
 
 class EvidenceIn(BaseModel):
@@ -181,6 +181,11 @@ def create_app(
             # No real model loaded: refuse to score. M9 will abstain, never a fake 3.0.
             raise HTTPException(503, "no scorer model loaded")
         t = Tracer("model-score", client, "")
+        # Training showed the model the top 5 chunks; serving shows the same, and only those may be cited.
+        # With 10, the 1.5B model abstained far more often and calls were twice as slow.
+        if len(req.evidence) > MAX_EVIDENCE:
+            kept = req.evidence[:MAX_EVIDENCE]
+            req = req.model_copy(update={"evidence": kept, "evidence_ids": [e.evidence_id for e in kept]})
 
         for attempt in range(s.max_retries + 1):
             try:

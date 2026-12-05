@@ -5,6 +5,7 @@ RRF fusion, rerank) over the indexed card snapshot via the Qdrant REST API.
 """
 from __future__ import annotations
 
+import asyncio
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -29,6 +30,7 @@ class StatsResponse(BaseModel):
     freshness_days: int = Field(ge=0)
     niche_coverage: dict[str, int] = {}
     last_ingestion: str
+    vector_indexed: int = 0  # chunks embedded into Qdrant
 
 
 FIXTURE_ITEMS: list[EvidenceItem] = [
@@ -67,6 +69,29 @@ FIXTURE_ITEMS: list[EvidenceItem] = [
 ]
 
 
+STOP = set("""a an and the for of to in on with that this which who whom from by as at or is are be can will
+it its
+their they them so into using use used make makes help helps let lets via app apps tool tools platform system
+website web site service based simple small new students student university people user users your you our we
+build builds automatically automatic matches match find finds where what when goes same like
+also more most any all each every other some way ways tracks track lets allows without general purpose
+working single one shows checks lists please first only end high long next large real""".split())
+
+
+def search_terms(text: str, df: dict[str, int], n_docs: int, n: int = 5) -> str:
+    """The words to search the web with for this idea: specific (rare among the cards we already have) and
+    early in the text, where ideas name their product ("offline ocr lecture", "shared household expense").
+    The scouts treat them as any-of, so each site ranks results by how many of them match."""
+    words: list[str] = []
+    for w in text.replace("-", " ").replace("/", " ").split():
+        w = w.strip(".,;:!?()\"'").lower()
+        if len(w) > 2 and w.isalpha() and w not in STOP and w not in words:
+            words.append(w)
+    score = {w: 5 * df.get(w, 0) / max(1, n_docs) + i / len(words) for i, w in enumerate(words)}
+    keep = set(sorted(words, key=score.__getitem__)[:n])
+    return " ".join(w for w in words if w in keep)
+
+
 def create_app(
     settings: Settings | None = None,
     backend: Backend | None = None,
@@ -86,12 +111,49 @@ def create_app(
             embedding_model=s.embedding_model,
         )
 
+    async def keep_index(hb: HybridBackend) -> None:
+        """Embed the snapshot into Qdrant at start and again whenever M6i writes a new one."""
+        while True:
+            try:
+                if hb.refresh() or not hb.indexed:
+                    n = await hb.index()
+                    print(f"kb: indexed {n} chunks into Qdrant", flush=True)
+            except Exception as e:  # noqa: BLE001  (keep serving keyword search; retry next round)
+                print(f"kb: indexing failed, retrying: {type(e).__name__}: {e}", flush=True)
+            await asyncio.sleep(s.index_interval)
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        task = None
+        if not s.stub_mode and isinstance(be, HybridBackend) and s.index_interval > 0:
+            task = asyncio.create_task(keep_index(be))
         yield
+        if task:
+            task.cancel()
         await client.aclose()
 
     app = FastAPI(title="kb", lifespan=lifespan)
+    deep_lock = asyncio.Lock()
+
+    async def deep_scout(hb: HybridBackend, query: str) -> int:
+        """Scout the web for this idea (M4 via M5), ingest it (M6i) and embed the new chunks.
+        Returns the number of source searches made, which M3 counts against the page budget."""
+        terms = search_terms(query, hb.doc_freq(), len(hb.cards))
+        if not terms:
+            return 0
+        async with deep_lock:
+            res = await client.post(f"{s.scouts_url}/scout", timeout=120,
+                                    json={"query": terms, "per_page": s.deep_per_source})
+            res.raise_for_status()
+            results = res.json()["results"]
+            items = [i for r in results for i in r["items"]]
+            if items:
+                ing = await client.post(f"{s.m6i_url}/ingest", json={"items": items}, timeout=120)
+                ing.raise_for_status()
+                hb.refresh()
+                await hb.index()
+            print(f"kb: deep search {terms!r}: {len(items)} items from {len(results)} sources", flush=True)
+            return len(results)
 
     async def trace(tool: str, req: SearchRequest, res: SearchResponse) -> None:
         rec = TraceRecord(
@@ -124,7 +186,14 @@ def create_app(
                 items = items[: max(1, len(items) // 2)]
             res = SearchResponse(items=items, cost_usd=0.0, pages_fetched=0)
         else:
+            pages = 0
+            if req.deep and s.scouts_url and s.m6i_url and isinstance(be, HybridBackend):
+                try:
+                    pages = await deep_scout(be, req.query)
+                except (httpx.HTTPError, KeyError, ValueError) as e:  # still answer from what is indexed
+                    print(f"kb: deep search failed: {type(e).__name__}: {e}", flush=True)
             res = await be.search(req)
+            res = res.model_copy(update={"pages_fetched": res.pages_fetched + pages})
         await trace("hybrid_search", req, res)
         return res
 

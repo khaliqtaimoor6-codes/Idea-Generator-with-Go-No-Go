@@ -1,4 +1,4 @@
-# M7 Niche and Trend (stub). Owner: Bajwa. Move to k8s/apps with the real one.
+# M7 Niche & Trend Analyst: clusters the cards in the shared snapshot.
 apiVersion: v1
 kind: Service
 metadata: { name: niche }
@@ -16,16 +16,22 @@ spec:
   template:
     metadata: { labels: { app: niche } }
     spec:
-      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
       containers:
         - name: niche
           image: idea-validator/niche:dev
           ports: [{ containerPort: 8000 }]
           env:
-            - { name: STUB_MODE, value: "true" }
+            - { name: STUB_MODE, value: "false" }
+            - { name: KB_SNAPSHOT, value: "/data/snapshot.jsonl" }
+            - { name: AGENTOPS_URL, value: "http://agentops:8000" }
+          volumeMounts: [{ name: kb-data, mountPath: /data, readOnly: true }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
           livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
           securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
           resources:
-            requests: { cpu: 50m, memory: 96Mi }
-            limits: { cpu: 300m, memory: 192Mi }
+            requests: { cpu: 50m, memory: 192Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+      volumes:
+        - name: kb-data
+          persistentVolumeClaim: { claimName: kb-data }

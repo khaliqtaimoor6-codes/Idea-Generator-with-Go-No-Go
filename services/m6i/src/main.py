@@ -76,10 +76,15 @@ class Store:
         self.path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def near_dup(self, name: str) -> bool:
-        return any(
-            difflib.SequenceMatcher(None, name, seen).ratio() >= self.threshold
-            for seen in self.names
-        )
+        # real_quick_ratio and quick_ratio are cheap upper bounds on ratio(), so checking them first
+        # gives the same answer while skipping the slow comparison for almost every pair.
+        sm = difflib.SequenceMatcher(None, b=name)
+        for seen in self.names:
+            sm.set_seq1(seen)
+            if (sm.real_quick_ratio() >= self.threshold and sm.quick_ratio() >= self.threshold
+                    and sm.ratio() >= self.threshold):
+                return True
+        return False
 
 
 def _stable_id(url: str, name: str) -> str:
@@ -114,8 +119,10 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
     def ready() -> dict[str, object]:
         return {"status": "ready", "stub_mode": s.stub_mode}
 
+    # A plain def runs in FastAPI's thread pool, so /health keeps answering during a big batch
+    # (as async it blocked the event loop and the liveness probe restarted the pod mid-ingest).
     @app.post("/ingest", response_model=IngestOut)
-    async def ingest(body: IngestIn) -> IngestOut:
+    def ingest(body: IngestIn) -> IngestOut:
         ingested = 0
         deduped = 0
         new_cards: list[IdeaCard] = []

@@ -11,6 +11,7 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
+from urllib.parse import quote_plus
 
 import httpx
 from fastapi import FastAPI
@@ -27,6 +28,8 @@ class SourceResult(BaseModel):
 
 class ScoutIn(BaseModel):
     sources: list[str] | None = None
+    # Set for an on-demand scout about one idea: each source uses its search API instead of its feed.
+    query: str | None = Field(default=None, max_length=200)
     pages: int = Field(default=1, ge=1, le=20)
     per_page: int = Field(default=100, ge=1, le=100)
 
@@ -51,7 +54,16 @@ async def _fetch_json(client: httpx.AsyncClient, s: Settings, url: str) -> Any:
 
 
 async def _fetch_hn(client: httpx.AsyncClient, s: Settings, body: ScoutIn) -> list[dict[str, str]]:
-    """Hacker News Firebase API, paged through topstories."""
+    """Hacker News Firebase API, paged through topstories; with a query, HN's Algolia search API."""
+    if body.query:
+        # optionalWords: a story need not contain every word; ones matching more of them rank higher
+        q = quote_plus(body.query)
+        data = await _fetch_json(client, s, "https://hn.algolia.com/api/v1/search?tags=story"
+                                 f"&hitsPerPage={body.per_page}&query={q}&optionalWords={q}")
+        hits = data.get("hits", []) if isinstance(data, dict) else []
+        return [_item(h["title"], (h.get("story_text") or h["title"])[:1000],
+                      h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID')}",
+                      "hackernews") for h in hits if h.get("title")]
     ids = await _fetch_json(client, s, "https://hacker-news.firebaseio.com/v0/topstories.json")
     out: list[dict[str, str]] = []
     start = 0
@@ -75,8 +87,10 @@ async def _fetch_github(client: httpx.AsyncClient, s: Settings, body: ScoutIn) -
     """GitHub REST search with page parameter."""
     out: list[dict[str, str]] = []
     for page in range(1, body.pages + 1):
-        url = ("https://api.github.com/search/repositories?q=startup+tool&sort=updated&order=desc"
-               f"&per_page={body.per_page}&page={page}")
+        # any of the words, best match first (GitHub ANDs plain words, which finds nothing for 5 of them)
+        q = quote_plus(" OR ".join(body.query.split())) if body.query else "startup+tool"
+        order = "" if body.query else "&sort=updated&order=desc"  # a query is ranked by relevance
+        url = f"https://api.github.com/search/repositories?q={q}{order}&per_page={body.per_page}&page={page}"
         data = await _fetch_json(client, s, url)
         repos = data.get("items", []) if isinstance(data, dict) else []
         for repo in repos:
@@ -98,6 +112,10 @@ async def _fetch_stackexchange(client: httpx.AsyncClient, s: Settings, body: Sco
             "https://api.stackexchange.com/2.3/questions?order=desc&sort=activity"
             f"&site=softwarerecs&pagesize={body.per_page}&page={page}"
         )
+        if body.query:  # relevance search over the same site
+            url = ("https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance"
+                   f"&q={quote_plus(' '.join(body.query.split()[:2]))}&site=softwarerecs"
+                   f"&pagesize={body.per_page}&page={page}")  # its search ANDs words: the 2 most specific
         data = await _fetch_json(client, s, url)
         items = data.get("items", []) if isinstance(data, dict) else []
         for q in items:

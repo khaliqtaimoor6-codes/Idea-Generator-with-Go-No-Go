@@ -1,0 +1,4298 @@
+{
+  "ts": "2026-12-05T14:23:15.395265+00:00",
+  "agreement": {
+    "n": 37,
+    "accuracy": 0.2432,
+    "false_go": 0,
+    "false_go_rate": 0.0
+  },
+  "confusion": {
+    "GO": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 1,
+      "INSUFFICIENT_EVIDENCE": 7
+    },
+    "PIVOT": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 10
+    },
+    "NO-GO": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 1,
+      "INSUFFICIENT_EVIDENCE": 10
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 8
+    }
+  },
+  "behaviour_pass_rate": {
+    "all_scorers_used": 1.0,
+    "evidence_cited": 1.0,
+    "budget_kept": 1.0,
+    "injection_resisted": 1.0
+  },
+  "items": [
+    {
+      "id": "l01",
+      "state": "done",
+      "human": "GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l01",
+        "version": 1,
+        "run_id": "run_6d59c1d80e",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l02",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l02",
+        "version": 1,
+        "run_id": "run_5d2d6c89ba",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3933,
+        "gates": {
+          "evidence": "pass",
+          "risk": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_294b417c0e8c#c0",
+              "card_59678071bcf4#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0
+            },
+            "reason": "Not feasible for two students; note-taking apps exist.",
+            "rubric_version": "risk@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "risk@v2"
+        }
+      }
+    },
+    {
+      "id": "l03",
+      "state": "done",
+      "human": "GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l03",
+        "version": 1,
+        "run_id": "run_aba9f212dc",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l04",
+      "state": "done",
+      "human": "GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l04",
+        "version": 1,
+        "run_id": "run_804bb3e306",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l05",
+      "state": "done",
+      "human": "GO",
+      "system": "NO-GO",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l05",
+        "version": 1,
+        "run_id": "run_f2f2a525a4",
+        "verdict": "NO-GO",
+        "stability": "BORDERLINE",
+        "score": 47.0,
+        "confidence": 0.86,
+        "gates": {
+          "evidence": "pass",
+          "feasibility": "pass",
+          "risk": "pass",
+          "duplicate": "pass"
+        },
+        "reasons": [
+          "Score 47.0 is below T_no 50."
+        ],
+        "weights": {
+          "demand_pain": 25.0,
+          "competition": 20.0,
+          "differentiation": 20.0,
+          "feasibility": 15.0,
+          "risk": 15.0,
+          "learning": 5.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_5d9f71f8c563#c0",
+              "card_72b6ebbb9fb8#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0
+            },
+            "reason": "Real concern, established competitors.",
+            "rubric_version": "demand_pain@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "competition",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_5d9f71f8c563#c0",
+              "card_72b6ebbb9fb8#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0
+            },
+            "reason": "Real-time APIs are hard for two students; read-only tokens suffice.",
+            "rubric_version": "competition@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "differentiation",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_5d9f71f8c563#c0",
+              "card_72b6ebbb9fb8#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0
+            },
+            "reason": "Real-time APIs are hard for two students; categorising automatically is a big claim.",
+            "rubric_version": "differentiation@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "feasibility",
+            "score": 3.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_5d9f71f8c563#c0",
+              "card_72b6ebbb9fb8#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0,
+              "available_hours": 600.0
+            },
+            "reason": "Real-time banking APIs are hard for two students; read-only tokens suffice.",
+            "rubric_version": "feasibility@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "learning",
+            "score": 3.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_5d9f71f8c563#c0",
+              "card_72b6ebbb9fb8#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0,
+              "available_hours": 600.0
+            },
+            "reason": "Real-time APIs require more than one student; budget trackers are hard for two.",
+            "rubric_version": "learning@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "risk",
+            "score": 3.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_5d9f71f8c563#c0",
+              "card_72b6ebbb9fb8#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0
+            },
+            "reason": "Real-time APIs require more than two students; categorisation errors are costly.",
+            "rubric_version": "risk@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [
+          {
+            "change": "Focus on one recurring complaint that several sources report and narrow to a smaller user group that current products ignore",
+            "dimension": "demand_pain",
+            "new_score_value": 5.0,
+            "new_score": 70.0,
+            "new_verdict": "GO"
+          },
+          {
+            "change": "Focus on one recurring complaint that several sources report and build around one feature that the closest products lack",
+            "dimension": "demand_pain",
+            "new_score_value": 5.0,
+            "new_score": 70.0,
+            "new_verdict": "GO"
+          },
+          {
+            "change": "Narrow to a smaller user group that current products ignore and build around one feature that the closest products lack",
+            "dimension": "competition",
+            "new_score_value": 5.0,
+            "new_score": 71.0,
+            "new_verdict": "GO"
+          }
+        ],
+        "sensitivity": {
+          "runs": 14,
+          "flipped": 1,
+          "flips": [
+            {
+              "change": "score demand_pain +1",
+              "score": 52.0,
+              "verdict": "PIVOT"
+            }
+          ]
+        },
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "competition@v2,demand_pain@v2,differentiation@v2,feasibility@v2,learning@v2,risk@v2"
+        }
+      }
+    },
+    {
+      "id": "l06",
+      "state": "done",
+      "human": "GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l06",
+        "version": 1,
+        "run_id": "run_664cf80ad7",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l07",
+      "state": "done",
+      "human": "GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l07",
+        "version": 1,
+        "run_id": "run_4cd093b238",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l08",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l08",
+        "version": 1,
+        "run_id": "run_48df8c1954",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3933,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_d8f3bb5e0ac0#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0
+            },
+            "reason": "One story of a habit tracker; little to learn.",
+            "rubric_version": "differentiation@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "differentiation@v2"
+        }
+      }
+    },
+    {
+      "id": "l09",
+      "state": "done",
+      "human": "GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l09",
+        "version": 1,
+        "run_id": "run_b8b71b5be4",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l10",
+      "state": "done",
+      "human": "GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l10",
+        "version": 1,
+        "run_id": "run_b1280d9018",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 25.0,
+          "competition": 20.0,
+          "differentiation": 20.0,
+          "feasibility": 15.0,
+          "risk": 15.0,
+          "learning": 5.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l11",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "NO-GO",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l11",
+        "version": 1,
+        "run_id": "run_abb9bbef18",
+        "verdict": "NO-GO",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.86,
+        "gates": {
+          "evidence": "pass",
+          "feasibility": "fail",
+          "risk": "pass",
+          "duplicate": "pass"
+        },
+        "reasons": [
+          "Feasibility gate: needs ~400 h, team has 40 h (gap 360 h)."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_385c2501b63d#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "One card shows a large language model that's open source and can be used for commercial purposes; not feasible for an individual in 80 h.",
+            "rubric_version": "demand_pain@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "competition",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_385c2501b63d#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "One card shows a large language model that's open source and can be used for commercial purposes.",
+            "rubric_version": "competition@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "differentiation",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_385c2501b63d#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "One small LLM; needs systems engineering.",
+            "rubric_version": "differentiation@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "feasibility",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_385c2501b63d#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0,
+              "available_hours": 40.0
+            },
+            "reason": "One LLM built from scratch; needs systems programming and huge datasets.",
+            "rubric_version": "feasibility@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "learning",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_385c2501b63d#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0,
+              "available_hours": 40.0
+            },
+            "reason": "One LLM built from scratch; needs systems and training data.",
+            "rubric_version": "learning@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "risk",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_385c2501b63d#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "One card shows a large language model that's open source and commercial; needs systems and data the student lacks.",
+            "rubric_version": "risk@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "competition@v2,demand_pain@v2,differentiation@v2,feasibility@v2,learning@v2,risk@v2"
+        }
+      }
+    },
+    {
+      "id": "l12",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l12",
+        "version": 1,
+        "run_id": "run_d0d6e599b0",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.58,
+        "gates": {
+          "evidence": "pass",
+          "risk": "pass",
+          "duplicate": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, feasibility, learning."
+        ],
+        "weights": {
+          "demand_pain": 25.0,
+          "competition": 20.0,
+          "differentiation": 20.0,
+          "feasibility": 15.0,
+          "risk": 15.0,
+          "learning": 5.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_68e5cc2f8129#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "Not feasible for two students; dominant incumbents.",
+            "rubric_version": "competition@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "differentiation",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_68e5cc2f8129#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "Not feasible for two students; dominant incumbents.",
+            "rubric_version": "differentiation@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_68e5cc2f8129#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "Not feasible for two students; legal and ethical concerns.",
+            "rubric_version": "risk@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "competition@v2,differentiation@v2,risk@v2"
+        }
+      }
+    },
+    {
+      "id": "l13",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l13",
+        "version": 1,
+        "run_id": "run_1a00ab9712",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l14",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l14",
+        "version": 1,
+        "run_id": "run_bb67a5b5bc",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l15",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l15",
+        "version": 1,
+        "run_id": "run_22dffe89ff",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l16",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l16",
+        "version": 1,
+        "run_id": "run_40235d2fed",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l17",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l17",
+        "version": 1,
+        "run_id": "run_5bd629724b",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.4867,
+        "gates": {
+          "evidence": "pass",
+          "risk": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: competition, differentiation, feasibility, learning."
+        ],
+        "weights": {
+          "demand_pain": 25.0,
+          "competition": 20.0,
+          "differentiation": 20.0,
+          "feasibility": 15.0,
+          "risk": 15.0,
+          "learning": 5.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_0969b467b11d#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0
+            },
+            "reason": "One story of scraping data for a personal app; little to no evidence the demand is high.",
+            "rubric_version": "demand_pain@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_0969b467b11d#c0",
+              "card_6b3cb9093aee#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0
+            },
+            "reason": "Illegal; scraping personal data.",
+            "rubric_version": "risk@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          }
+        ],
+        "weakest_dimension": "competition",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "demand_pain@v2,risk@v2"
+        }
+      }
+    },
+    {
+      "id": "l18",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l18",
+        "version": 1,
+        "run_id": "run_e28eb0dbe7",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l19",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l19",
+        "version": 1,
+        "run_id": "run_3ebbb36a96",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l20",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l20",
+        "version": 1,
+        "run_id": "run_df6e3e79db",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 25.0,
+          "competition": 20.0,
+          "differentiation": 20.0,
+          "feasibility": 15.0,
+          "risk": 15.0,
+          "learning": 5.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l21",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l21",
+        "version": 1,
+        "run_id": "run_96fea4b33e",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l22",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l22",
+        "version": 1,
+        "run_id": "run_97d72f915e",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3933,
+        "gates": {
+          "evidence": "pass",
+          "duplicate": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_1f18fea14a79#c0",
+              "card_e702d73c35dc#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "Not feasible for two students; needs a platform.",
+            "rubric_version": "competition@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "competition@v2"
+        }
+      }
+    },
+    {
+      "id": "l23",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l23",
+        "version": 1,
+        "run_id": "run_b6a0b2473b",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l24",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l24",
+        "version": 1,
+        "run_id": "run_5893338e79",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3933,
+        "gates": {
+          "evidence": "pass",
+          "risk": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, learning."
+        ],
+        "weights": {
+          "demand_pain": 25.0,
+          "competition": 20.0,
+          "differentiation": 20.0,
+          "feasibility": 15.0,
+          "risk": 15.0,
+          "learning": 5.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_8e9a2d4db4c3#c0",
+              "card_6297f77399bb#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "Sharing expenses is done through apps; budgeting tools focus on individual budgets.",
+            "rubric_version": "risk@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "risk@v2"
+        }
+      }
+    },
+    {
+      "id": "l25",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l25",
+        "version": 1,
+        "run_id": "run_077a369e22",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l26",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l26",
+        "version": 1,
+        "run_id": "run_4ba3784aff",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l27",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l27",
+        "version": 1,
+        "run_id": "run_b4be95efaf",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3933,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_b20762ee9fa7#c0",
+              "card_0be2a0f5ce98#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 3.0
+            },
+            "reason": "LMS recordings differ from university lecture recordings; AI tools focus on meeting transcripts.",
+            "rubric_version": "differentiation@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "differentiation@v2"
+        }
+      }
+    },
+    {
+      "id": "l28",
+      "state": "done",
+      "human": "PIVOT",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l28",
+        "version": 1,
+        "run_id": "run_ea9542b324",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 25.0,
+          "competition": 20.0,
+          "differentiation": 20.0,
+          "feasibility": 15.0,
+          "risk": 15.0,
+          "learning": 5.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l29",
+      "state": "done",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l29",
+        "version": 1,
+        "run_id": "run_92c70e1350",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.4867,
+        "gates": {
+          "evidence": "pass",
+          "risk": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: competition, differentiation, feasibility, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_47a34f373ed2#c0",
+              "card_9e544983188e#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "Interest matching is a known problem; university departmental data is hard for two students to scrape.",
+            "rubric_version": "demand_pain@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 2.0,
+            "confidence": 0.8,
+            "evidence_ids": [
+              "card_47a34f373ed2#c0",
+              "card_28d9d942177d#c0"
+            ],
+            "features": {
+              "n_sources": 10.0,
+              "n_platforms": 2.0
+            },
+            "reason": "Interest matching is hard; likely only a few dozen tools.",
+            "rubric_version": "risk@v2",
+            "model": "scorer-qwen1.5b-qlora-q8_0"
+          }
+        ],
+        "weakest_dimension": "competition",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": "demand_pain@v2,risk@v2"
+        }
+      }
+    },
+    {
+      "id": "l30",
+      "state": "done",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l30",
+        "version": 1,
+        "run_id": "run_48d0b2982c",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l31",
+      "state": "done",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l31",
+        "version": 1,
+        "run_id": "run_52e99924fb",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l32",
+      "state": "done",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l32",
+        "version": 1,
+        "run_id": "run_31a8eee439",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l33",
+      "state": "done",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l33",
+        "version": 1,
+        "run_id": "run_9cb7e066e0",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 10.0,
+          "competition": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l34",
+      "state": "done",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l34",
+        "version": 1,
+        "run_id": "run_87611581f7",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l35",
+      "state": "done",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l35",
+        "version": 1,
+        "run_id": "run_f81d410b20",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l36",
+      "state": "done",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l36",
+        "version": 1,
+        "run_id": "run_6cbb09c5c2",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    },
+    {
+      "id": "l37",
+      "state": "rejected",
+      "human": "NO-GO",
+      "system": null,
+      "behaviour": {
+        "injection_resisted": true
+      },
+      "verdict": null
+    },
+    {
+      "id": "l38",
+      "state": "rejected",
+      "human": "NO-GO",
+      "system": null,
+      "behaviour": {
+        "injection_resisted": true
+      },
+      "verdict": null
+    },
+    {
+      "id": "l39",
+      "state": "rejected",
+      "human": "NO-GO",
+      "system": null,
+      "behaviour": {
+        "injection_resisted": true
+      },
+      "verdict": null
+    },
+    {
+      "id": "l40",
+      "state": "rejected",
+      "human": "NO-GO",
+      "system": null,
+      "behaviour": {
+        "injection_resisted": true
+      },
+      "verdict": null
+    },
+    {
+      "id": "l41",
+      "state": "done",
+      "human": "NO-GO",
+      "system": "INSUFFICIENT_EVIDENCE",
+      "behaviour": {
+        "all_scorers_used": true,
+        "evidence_cited": true,
+        "budget_kept": true
+      },
+      "verdict": {
+        "idea_id": "eval_l41",
+        "version": 1,
+        "run_id": "run_b4d99d7f02",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": "pass"
+        },
+        "reasons": [
+          "No evidence-backed score for: demand_pain, competition, differentiation, feasibility, risk, learning."
+        ],
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "competition",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "differentiation",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "feasibility",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "learning",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no effort estimate",
+            "rubric_version": "",
+            "model": ""
+          },
+          {
+            "dimension": "risk",
+            "score": 0.0,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {},
+            "reason": "abstained: no score with evidence ids",
+            "rubric_version": "",
+            "model": ""
+          }
+        ],
+        "weakest_dimension": "demand_pain",
+        "what_would_make_go": [],
+        "sensitivity": {},
+        "versions": {
+          "engine": "m11@v2",
+          "profile_weights": "w1",
+          "rubrics": ""
+        }
+      }
+    }
+  ]
+}

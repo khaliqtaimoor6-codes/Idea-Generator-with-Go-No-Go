@@ -47,6 +47,9 @@ class FakeM5:
                                           "description": f"a startup tool page {page}",
                                           "html_url": f"https://github.com/user/tool-{page}",
                                           "owner": {"login": "bob"}}]})
+        if "hn.algolia.com" in url:
+            return json.dumps({"hits": [{"title": "Show HN: a self-hosted time tracker", "story_text": None,
+                                         "url": "https://example.org/tt", "objectID": "9"}, {"title": None}]})
         if "api.stackexchange.com" in url:
             return json.dumps({"items": [
                 {"title": "StackExchange idea", "body": "need a study partner",
@@ -124,3 +127,16 @@ def test_stackexchange_uses_softwarerecs_not_startup_tag():
     url = next(u for u in fetched if "api.stackexchange.com" in u)
     assert "site=softwarerecs" in url
     assert "tagged=startup" not in url
+
+
+def test_query_uses_each_sources_search_api():
+    """An on-demand scout about one idea searches each site instead of reading its generic feed."""
+    net = FakeM5()
+    res = client(net).post("/scout", json={"query": "self-hosted time tracker", "per_page": 20}).json()
+    urls = " ".join(net.urls)
+    assert "hn.algolia.com/api/v1/search" in urls and "optionalWords=self-hosted+time+tracker" in urls
+    assert "topstories" not in urls  # the HN feed is not read for a query
+    assert "search/repositories?q=self-hosted+OR+time+OR+tracker" in urls and "startup+tool" not in urls
+    assert "/search/advanced" in urls and "q=self-hosted+time&" in urls
+    hn = next(r for r in res["results"] if r["source"] == "hackernews")
+    assert [i["name"] for i in hn["items"]] == ["Show HN: a self-hosted time tracker"]  # untitled hit dropped

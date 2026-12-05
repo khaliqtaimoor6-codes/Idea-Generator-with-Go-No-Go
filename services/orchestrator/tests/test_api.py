@@ -135,3 +135,25 @@ def test_approvals_are_saved_to_m2():
         c.post(f"/runs/{run_id}/approve", json={"approved": False})
         wait(c, run_id, ("done",))
     assert store.saved == [("deep_search", 0.02, False)]
+
+
+
+
+def test_event_stream_sends_keepalive_while_waiting(monkeypatch):  # noqa: ANN001
+    """A slow step (CPU scorer) must not leave the SSE connection silent long enough to time out."""
+    from src import runtime
+
+    calls = {"n": 0}
+
+    async def fake_wait(self, after, timeout=15.0):  # noqa: ANN001, ANN202
+        calls["n"] += 1
+        if calls["n"] > 1:  # first wait: nothing new (a timeout); second: the run finishes
+            self.events.append({"type": "finished", "budget": {}})
+
+    with client(kb=FakeKB(n=1)) as c:
+        run_id = c.post("/validate", json={**BODY, "idea_text": "Study buddy app"}).json()["run_id"]
+        assert wait(c, run_id)["state"] == "waiting_user"
+        monkeypatch.setattr(runtime.RunContext, "wait_event", fake_wait)
+        lines = c.get(f"/runs/{run_id}/events").text.splitlines()
+    assert ": keepalive" in lines
+    assert lines.index(": keepalive") < max(i for i, x in enumerate(lines) if '"finished"' in x)

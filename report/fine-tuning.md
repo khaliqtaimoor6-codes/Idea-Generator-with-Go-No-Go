@@ -23,6 +23,7 @@ confidence 0–1), retries once on invalid JSON, then falls back to the hosted
 model through M5 `/anthropic`. The `model` field contains `fallback` when the
 fine-tuned model was not usable, so M13 can count fallbacks on the dashboard.
 
-**Built.** The data-preparation pipeline, split-by-idea anti-leakage rules,
-hosted-model fallback in M10, and recorded QLoRA settings are implemented.
-No model has been trained and no comparison table exists yet.
+**Built.** The model is trained and released as `scorer-q8_0.gguf` (GitHub release
+`m10-scorer-v1`, never in git). In the cluster M10 serves it through a llama.cpp sidecar
+and shows it the top 5 evidence items, as in training. The base vs fine-tuned comparison,
+including the case where fine-tuning did not help, is in section 5 of `report/report.pdf`.
