@@ -19,14 +19,15 @@ gives each one a **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE** verdict. Every v
 | M1 Web UI (`services/ui`) | Taimoor | Preact + Vite: login, profile, validate, live agent progress with approval/question prompts, verdict card with challenge and what-if, discover, history + compare; API address set at runtime |
 | M14 Platform (`k8s/`, `Jenkinsfile`, `scripts/`, `docker-compose.yml`) | Taimoor | Kustomize manifests for the data stores and six services, default-deny NetworkPolicy (only M5 reaches the internet), Ingress, HPA, Jenkins pipeline (build, push, deploy, smoke, nightly eval), rollback, CI manifest validation |
 | M8 Idea Generator agents (`services/ideation`, `prompts/`) | Taimoor | Gap Analyst (M7 gaps + M6 evidence), Ideator and Skeptic on Claude via structured outputs; invented evidence ids removed; versioned prompts in the registry; STUB_MODE without a model |
-| M4 Scout agents (`services/scouts`) | Bajwa | HN, Reddit, GitHub Trending, RSS, arXiv, Semantic Scholar; rate-limited, backoff, dedup, STUB_MODE for dev; tests with mocked HTTP |
+| M4 Scout agents (`services/scouts`) | Bajwa | HN, GitHub and StackExchange softwarerecs; rate-limited, backoff, dedup, STUB_MODE for dev; tests with mocked HTTP |
 | M5 Tools (`services/tools`) | Bajwa | 7 tools (firecrawl, arxiv, semantic_scholar, github, serper, webfetch, browse); OpenAPI specs, timeouts, retries, STUB_MODE; mocked tests |
 | M6i Ingestion (`services/m6i`) | Bajwa | Raw → normalized cards, EvidenceRefs, sentence-transformers embeddings; STUB_MODE with local model |
 | M6 Knowledge Base (`services/kb`) | Bajwa | Qdrant + keyword (Tantivy via SQLite FTS), hybrid search with RRF fuse + cross-encoder rerank; STUB_MODE with local embedder |
-| M7 Niche Clustering (`services/niche`) | Bajwa | Stemming + TF-IDF keyword matching, 16-card fixture test, STUB_MODE |
-| M9 Validators (`services/validators`) | Bajwa | 6 scorers call M10 per dimension; pass profile + evidence quotes; keep model's cited IDs; extra fields from model JSON; 503 → abstain |
-| M10 Model Server (`services/model-server`) | Bajwa | llama.cpp (Qwen2.5-1.5B QLoRA q8_0 GGUF), citation checking → abstention, retry + hosted fallback, STUB_MODE |
-| M12 UX Tracker (`services/ux-tracker`) | Bajwa | Event log, session metrics, cohort analysis; STUB_MODE |
+| M7 Niche Clustering (`services/niche`) | Bajwa | sklearn TF-IDF + agglomerative clustering, 16-card fixture test, STUB_MODE |
+| M9 Validators (`services/validators`) | Bajwa | 4 scorers over 6 dimensions; call M10 per dimension, pass profile + evidence quotes, keep model's cited IDs, extra fields from model JSON; 503 → abstain |
+| M10 Model Server (`services/model-server`) | Bajwa (service), Taimoor (llama.cpp backend, #37) | llama.cpp (Qwen2.5-1.5B QLoRA q8_0 GGUF), citation checking → abstention, retry + hosted fallback, STUB_MODE |
+| M10t Fine-tuning (`jobs/finetune`) | Taimoor | Qwen2.5-1.5B QLoRA scorer: 60 ideas, 360 hand-checked labels, Colab training; MAE 1.87 -> 0.98, real evidence ids 22% -> 87%; q8_0 GGUF in release `m10-scorer-v1` |
+| M12 Critic (`services/critic`) | Bajwa | Guardrails that check each verdict against the evidence and rubric; STUB_MODE |
 | Retrieval Eval (`eval/retrieval`) | Bajwa | 24 hand-written queries, M6's real HybridBackend in CI, recall@5 gate (baseline 0.95, measured 1.00) |
 
 ## Run locally

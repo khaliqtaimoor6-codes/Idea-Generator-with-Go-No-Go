@@ -1,0 +1,26 @@
+22:<<<<<<< HEAD
+23-| M4 Scout agents (`services/scouts`) | Bajwa | HN, Reddit, GitHub Trending, RSS, arXiv, Semantic Scholar; rate-limited, backoff, dedup, STUB_MODE for dev; tests with mocked HTTP |
+24-| M5 Tools (`services/tools`) | Bajwa | 7 tools (firecrawl, arxiv, semantic_scholar, github, serper, webfetch, browse); OpenAPI specs, timeouts, retries, STUB_MODE; mocked tests |
+25-| M6i Ingestion (`services/m6i`) | Bajwa | Raw → normalized cards, EvidenceRefs, sentence-transformers embeddings; STUB_MODE with local model |
+26-| M6 Knowledge Base (`services/kb`) | Bajwa | Qdrant + keyword (Tantivy via SQLite FTS), hybrid search with RRF fuse + cross-encoder rerank; STUB_MODE with local embedder |
+27-| M7 Niche Clustering (`services/niche`) | Bajwa | Stemming + TF-IDF keyword matching, 16-card fixture test, STUB_MODE |
+28-| M9 Validators (`services/validators`) | Bajwa | 6 scorers call M10 per dimension; pass profile + evidence quotes; keep model's cited IDs; extra fields from model JSON; 503 → abstain |
+29-| M10 Model Server (`services/model-server`) | Bajwa | llama.cpp (Qwen2.5-1.5B QLoRA q8_0 GGUF), citation checking → abstention, retry + hosted fallback, STUB_MODE |
+30-| M12 UX Tracker (`services/ux-tracker`) | Bajwa | Event log, session metrics, cohort analysis; STUB_MODE |
+31-| Retrieval Eval (`eval/retrieval`) | Bajwa | 24 hand-written queries, M6's real HybridBackend in CI, recall@5 gate (baseline 0.95, measured 1.00) |
+32-=======
+33-| M10t Fine-tuning (`jobs/finetune`) | Taimoor | Qwen2.5-1.5B QLoRA scorer: 60 ideas, 360 hand-checked labels, Colab training; MAE 1.87 -> 0.98, real evidence ids 22% -> 87%; q8_0 GGUF in release `m10-scorer-v1` |
+34->>>>>>> origin/main
+35-
+36-## Run locally
+37-
+38-```bash
+39-python -m venv .venv
+40-.venv/Scripts/activate            # Windows (Linux/macOS: source .venv/bin/activate)
+41-pip install -r requirements-dev.txt
+42-ruff check .
+43-cd services/verdict && mypy --ignore-missing-imports src && pytest -q
+44-cd ../profile && mypy --ignore-missing-imports src && pytest -q
+45-cd ../orchestrator && mypy --ignore-missing-imports src && pytest -q
+46-cd ../agentops && mypy --ignore-missing-imports src && pytest -q
+47-cd ../gateway && mypy --ignore-missing-imports src && pytest -q
