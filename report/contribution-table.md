@@ -54,7 +54,7 @@ PR counts from `gh pr list --state all` (authors and reviewers as GitHub records
 |---|---|---|
 | Modules owned | M1, M2, M3, M8, M11, M13, M14, M10t (labels, training, serving); report and docs | M4, M5, M6i, M6, M7, M9, M10, M12, M10t (data prep); rubrics; retrieval eval; labelled set |
 | Pull requests authored / reviewed | 14 authored and merged / 24 reviewed | 26 authored (22 merged, 4 closed) / 12 reviewed |
-| Approximate hours | ____ | ____ |
+| Approximate hours | ____ | ~60 |
 
 Signed:
 
