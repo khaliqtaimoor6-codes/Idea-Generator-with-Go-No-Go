@@ -128,7 +128,7 @@ def main() -> int:
                           f" (so the same weighted score) but are labelled {', '.join(sorted({i.split(':')[1].replace('_', ' ') for i in v}))}."
                           for k, v in tu.get("unseparable", {}).items() if len(set(k.split(","))) == 1), "EXAMPLE": example or f"<p>{no_example}</p>",
         "KB_CARDS": f"{kb['cards']:,}", "KB_SOURCES": ", ".join(f"{k} {v:,}" for k, v in kb["sources"].items()),
-        "KB_INDEXED": f"{kb['vector_indexed']:,}", "KB_DEDUPED": str(ops.get("ingest_deduped", "?")),
+        "KB_INDEXED": f"{kb['vector_indexed']:,}",
         "FT_TABLE": table(["metric (72 held-out pairs)", "base Qwen2.5-1.5B", "fine-tuned (QLoRA)"], ftrows, "small"),
         "FT_MISS_IDEA": html.escape(next(json.loads(x) for x in (ROOT / "jobs/finetune/ideas.jsonl").read_text(encoding="utf-8").splitlines() if x.strip() and json.loads(x)["id"] == miss["idea_id"])["idea_text"]),
         "FT_MISS_DIM": miss["dimension"], "FT_MISS_GOLD": f"{miss['gold']['score']:g}",
