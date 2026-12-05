@@ -106,7 +106,7 @@ did not change <code>config/verdict.json</code> on this basis. Taimoor's indepen
 <p><b>Sources.</b> M4 scouts collect public posts through M5 (the only pod with internet access): StackExchange software-recommendation questions, GitHub repositories and Hacker News "Show HN" posts. A nightly CronJob runs them and passes
 the items to M6i. M6i drops duplicates (same URL, or a name at least 85% similar), gives each card a stable <code>card_id</code>, splits text into chunks
 cited as <code>card_id#cN</code>, and writes a snapshot to a volume shared with M6 and M7.</p>
-<p><b>Cards.</b> 3,744 cards on the cluster (stackexchange 1,213, github 1,526, hackernews 1,005), with 3,744 chunks embedded (all-MiniLM-L6-v2, CPU) into Qdrant; ? items were dropped as duplicates.
+<p><b>Cards.</b> 3,744 cards on the cluster (stackexchange 1,213, github 1,526, hackernews 1,005), with 3,744 chunks embedded (all-MiniLM-L6-v2, CPU) into Qdrant; duplicates (same URL, or names at least 85% similar) are dropped before indexing.
 M7 groups them into niches with TF-IDF and agglomerative clustering.</p>
 <p><b>Retrieval.</b> M6 combines keyword overlap and Qdrant vector search with reciprocal-rank fusion, then reranks. CI has a quality gate: 24 hand-written queries against a 12-card fixture, with
 recall@5 = 1.00 (baseline 0.95). On the live 2,472-card index we only checked results by hand (screenshot <code>50-retrieval-result.png</code>). A query about self-hosted time and expense tracking returns
