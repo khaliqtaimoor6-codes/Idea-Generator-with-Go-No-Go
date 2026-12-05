@@ -7,7 +7,9 @@ embeddings; a failed Qdrant call is surfaced, never silently ignored.
 """
 from __future__ import annotations
 
+import asyncio
 import json
+import uuid
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -60,6 +62,9 @@ class HybridBackend:
         self.snapshot = snapshot
         self.cards: list[dict[str, Any]] = []
         self.chunks: list[dict[str, Any]] = []
+        self._mtime = 0.0
+        self.indexed = 0  # chunks of the loaded snapshot that are in Qdrant; 0 = vector search off
+        self._embedded: set[str] = set()  # chunk ids already in Qdrant (they survive a snapshot reload)
         if embedder is not None:
             self._embedder = embedder
         else:
@@ -70,6 +75,8 @@ class HybridBackend:
 
     def _load_snapshot(self) -> None:
         assert self.snapshot is not None
+        self._mtime = self.snapshot.stat().st_mtime
+        self.cards, self.chunks = [], []
         for line in self.snapshot.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
@@ -78,6 +85,56 @@ class HybridBackend:
                 self.cards.append(row["data"])
             elif row.get("_kind") == "chunk":
                 self.chunks.append(row["data"])
+        self.indexed = sum(1 for c in self.chunks if c["id"] in self._embedded)
+
+    def doc_freq(self) -> dict[str, int]:
+        """How many cards contain each word (for picking specific search terms). Cached per snapshot."""
+        if getattr(self, "_df_mtime", None) != self._mtime:
+            df: dict[str, int] = {}
+            for c in self.cards:
+                for w in _tokens(f"{c.get('name', '')} {c.get('summary', '')}"):
+                    df[w] = df.get(w, 0) + 1
+            self._df, self._df_mtime = df, self._mtime
+        return self._df
+
+    def refresh(self) -> bool:
+        """Reload when M6i has written a newer snapshot. Returns True if it reloaded."""
+        if self.snapshot and self.snapshot.is_file() and self.snapshot.stat().st_mtime != self._mtime:
+            self._load_snapshot()
+            return True
+        return False
+
+    async def index(self, batch: int = 256) -> int:
+        """Embed the chunks not yet in Qdrant and upsert them (idempotent: point id = uuid5 of the chunk id).
+
+        Only new chunks are embedded: a deep search that adds 50 cards costs seconds, not a re-embed."""
+        snapshot = list(self.chunks)
+        chunks = [c for c in snapshot if c["id"] not in self._embedded]
+        if not self.qdrant_url or not chunks:
+            return 0
+        base = f"{self.qdrant_url}/collections/{self.collection}"
+        texts = [c.get("text", "") for c in chunks]
+        loop = asyncio.get_running_loop()
+        vectors = await loop.run_in_executor(
+            None, lambda: [v.tolist() for v in self._embedder.encode(texts)])
+        if (await self.c.get(base)).status_code == 404:
+            res = await self.c.put(base, json={"vectors": {"size": len(vectors[0]), "distance": "Cosine"}})
+            res.raise_for_status()
+        for i in range(0, len(chunks), batch):
+            points = []
+            for ch, vec in zip(chunks[i:i + batch], vectors[i:i + batch], strict=True):
+                card = self._card(ch.get("card_id", ""))
+                pid = str(uuid.uuid5(uuid.NAMESPACE_URL, ch["id"]))
+                points.append({"id": pid, "vector": vec, "payload": {
+                    "evidence_id": ch["id"], "card_id": ch["card_id"], "quote": ch.get("text", "")[:400],
+                    "source": card.get("source", "unknown"), "url": card.get("url", ""),
+                    "retrieved_at": card.get("fetched_at", "")}})
+            res = await self.c.put(f"{base}/points?wait=true", json={"points": points})
+            res.raise_for_status()
+        self._embedded.update(c["id"] for c in chunks)
+        if snapshot == self.chunks:  # the snapshot did not change while embedding
+            self.indexed = sum(1 for c in self.chunks if c["id"] in self._embedded)
+        return len(chunks)
 
     def _card(self, card_id: str) -> dict[str, Any]:
         for card in self.cards:
@@ -113,12 +170,12 @@ class HybridBackend:
         return [i for _, i in scored[: req.k]]
 
     async def _vector(self, req: SearchRequest) -> list[EvidenceItem]:
-        if not self.qdrant_url or not self.chunks:
-            return []
+        if not self.qdrant_url or not self.chunks or not self.indexed:
+            return []  # index not built yet: keyword results only (stats shows vector_indexed)
         vector = self._embedder.encode([req.query])[0].tolist()
         res = await self.c.post(
             f"{self.qdrant_url}/collections/{self.collection}/points/search",
-            json={"query": vector, "limit": req.k, "with_payload": True},
+            json={"vector": vector, "limit": req.k, "with_payload": True},  # /points/search takes "vector"
         )
         res.raise_for_status()  # Qdrant errors must not be swallowed
         out = []
@@ -133,6 +190,7 @@ class HybridBackend:
         return out
 
     async def search(self, req: SearchRequest) -> SearchResponse:
+        self.refresh()
         kw = self._keyword(req)
         vec = await self._vector(req)
         items = fuse(kw, vec, req.k)
@@ -162,4 +220,5 @@ class HybridBackend:
         return {
             "cards": len(self.cards), "sources": sources, "freshness_days": max(0, freshness),
             "niche_coverage": niches, "last_ingestion": self._last_ingestion(),
+            "vector_indexed": self.indexed,
         }

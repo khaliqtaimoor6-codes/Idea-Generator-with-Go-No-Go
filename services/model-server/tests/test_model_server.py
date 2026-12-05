@@ -167,3 +167,13 @@ def test_llama_abstention_passes_through():
 def test_bad_output_without_fallback_is_503_not_crash():
     c, _ = llama_app('```json\n{"score": 2, "evidence_ids": [card_a]}\n```')  # invalid JSON, like the base model
     assert c.post("/score", json=LREQ).status_code == 503
+
+
+def test_only_the_top_5_evidence_items_reach_the_model():
+    """Training showed the top 5 chunks. M9 sends 10; the model must see (and may cite) only the first 5."""
+    ev = [{"evidence_id": f"card_{i}#c0", "source": "github", "quote": f"quote {i}"} for i in range(10)]
+    c, fake = llama_app('{"score": 3, "confidence": 0.7, "evidence_ids": ["card_7#c0", "card_1#c0"], "reason": "x"}')
+    res = c.post("/score", json={**LREQ, "evidence": ev, "evidence_ids": [e["evidence_id"] for e in ev]}).json()
+    user = fake.bodies[0]["messages"][1]["content"]
+    assert "[card_4#c0]" in user and "[card_5#c0]" not in user
+    assert res["evidence_ids"] == ["card_1#c0"]  # card_7 was never shown, so it cannot be cited

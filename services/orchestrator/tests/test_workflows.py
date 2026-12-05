@@ -140,6 +140,19 @@ def test_deep_search_within_budget_needs_no_approval():
     assert deps.kb.calls == [False, True] and c.pending is None
 
 
+def test_deep_search_always_runs_even_with_enough_sources():
+    """DEEP_SEARCH=always: plenty of general cards is not the same as evidence about this idea."""
+    from dataclasses import replace
+    deps = make_deps(kb=FakeKB(n=4))
+    c, _ = ctx(Limits(max_cost_usd=1.0))
+    run(ValidateWorkflow(c, deps, replace(S, deep_search_always=True), vin()).run())
+    assert deps.kb.calls == [False, True] and c.pending is None
+    deps2 = make_deps(kb=FakeKB(n=4))
+    c2, _ = ctx(Limits(max_cost_usd=1.0))
+    run(ValidateWorkflow(c2, deps2, S, vin()).run())
+    assert deps2.kb.calls == [False]  # the default only deep-searches thin evidence
+
+
 def test_declined_required_step_cancels_run():
     c, _ = ctx(Limits(max_cost_usd=0.0))
 
@@ -368,3 +381,5 @@ def test_missing_effort_estimate_is_not_treated_as_zero_hours():
     feas = next(s for s in req.scores if s.dimension.value == "feasibility")
     assert feas.confidence == 0 and not feas.evidence_ids
     assert any(r.output == "abstained: scorer gave no effort estimate" for r in sink.records)
+    learning = next(s for s in req.scores if s.dimension.value == "learning")
+    assert learning.confidence > 0 and learning.evidence_ids  # the missing hours do not erase learning

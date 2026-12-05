@@ -18,6 +18,7 @@ SYSTEM = (
 )
 EXTRA = {"feasibility": "estimated_effort_hours", "risk": "risk_blocker", "competition": "duplicate_product"}
 QUOTE_CHARS = 400  # the training quotes were cut to this length
+MAX_EVIDENCE = 5  # training showed the model the top 5 chunks per idea
 
 
 def load_anchors(folder: Path) -> dict[str, str]:

@@ -51,12 +51,21 @@ export function RunView({ runId, onFinished, openStream }: Props) {
       setEvents((xs) => [...xs, ev]);
       if (["waiting_user", "finished", "verdict"].includes(ev.type)) void refresh();
     };
+    // If the stream drops, poll until the run is done so the page never sticks on "running".
+    let poll: ReturnType<typeof setInterval> | undefined;
     es.onerror = () => {
       es.close();
       void refresh();
+      poll ??= setInterval(() => {
+        if (finished.current) clearInterval(poll);
+        else void refresh();
+      }, 5000);
     };
     void refresh();
-    return () => es.close();
+    return () => {
+      es.close();
+      if (poll) clearInterval(poll);
+    };
   }, [runId]);
 
   const pending = status?.pending;

@@ -7,6 +7,7 @@ gaps from recurring complaint chunks that cite evidence ids.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -32,10 +33,20 @@ class Gap(BaseModel):
 def create_app(settings: Settings | None = None, snapshot: Path | None = None) -> FastAPI:
     s = settings or load_settings()
     snap = snapshot or (Path(s.snapshot_path) if s.snapshot_path else Path(""))
-    cards, chunks = load_cards(snap)
-    niches_data, gaps_data = (
-        cluster(cards, chunks, s.rising_slope, s.saturated_slope, s.min_niche_size) if cards else ([], [])
-    )
+    state: dict[str, Any] = {"mtime": None, "niches": [], "gaps": []}
+
+    def current() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Re-cluster when M6i has written a newer snapshot (the file is shared with M6i)."""
+        mtime = snap.stat().st_mtime if snap.is_file() else 0.0
+        if mtime != state["mtime"]:
+            cards, chunks = load_cards(snap)
+            state["niches"], state["gaps"] = (
+                cluster(cards, chunks, s.rising_slope, s.saturated_slope, s.min_niche_size)
+                if cards else ([], []))
+            state["mtime"] = mtime
+        return state["niches"], state["gaps"]
+
+    current()
 
     app = FastAPI(title="niche")
 
@@ -54,7 +65,7 @@ def create_app(settings: Settings | None = None, snapshot: Path | None = None) -
                 name="edtech", trend="rising", size=140, trend_slope=0.31,
                 monthly=[{"month": "2026-10", "launches": 12, "mentions": 40}],
             )]
-        result = niches_data
+        result = current()[0]
         if wish:
             # A wish is a phrase ("tools for students"), not a niche name;
             # match on any significant word so it can find devtools/edtech.
@@ -74,14 +85,14 @@ def create_app(settings: Settings | None = None, snapshot: Path | None = None) -
                 niche="edtech", gap="No tool matches study partners by timetable",
                 evidence_ids=["card_8f21#c2", "card_77a1#c0"],
             )]
-        result = gaps_data
+        result = current()[1]
         if niche:
             result = [g for g in result if g["niche"] == niche]
         return [Gap(**g) for g in result]
 
     @app.get("/trend/{name}")
     def trend(name: str) -> dict[str, object]:
-        for n in niches_data:
+        for n in current()[0]:
             if n["name"] == name:
                 return {"niche": name, "trend": n["trend"],
                         "size": n["size"], "trend_slope": n["trend_slope"]}

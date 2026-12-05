@@ -1,0 +1,38 @@
+# M5 Tool Layer: the only pod with internet egress (NetworkPolicy allow-internet-tools-only).
+# The hosted-model key is optional: without the llm-credentials Secret, /anthropic answers 503 and callers abstain.
+apiVersion: v1
+kind: Service
+metadata: { name: tools }
+spec:
+  selector: { app: tools }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: tools }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: tools } }
+  template:
+    metadata: { labels: { app: tools } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
+      containers:
+        - name: tools
+          image: idea-validator/tools:dev
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: STUB_MODE, value: "false" }
+            - { name: RATE_LIMIT_PER_DOMAIN, value: "1.0" }
+            # hn.algolia.com: Hacker News search, for deep search about one idea
+            - name: ALLOWED_DOMAINS
+              value: "hacker-news.firebaseio.com,hn.algolia.com,api.github.com,raw.githubusercontent.com,api.anthropic.com,api.stackexchange.com"
+            - name: ANTHROPIC_API_KEY
+              valueFrom: { secretKeyRef: { name: llm-credentials, key: api-key, optional: true } }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 256Mi }

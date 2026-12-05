@@ -157,6 +157,10 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None,
                     if ctx.events[sent - 1]["type"] == "finished":
                         return
                 await ctx.wait_event(sent)
+                if sent == len(ctx.events):
+                    # SSE comment: keeps proxies and the gateway relay from timing out
+                    # while a slow CPU scorer has nothing new to report.
+                    yield ": keepalive\n\n"
 
         return StreamingResponse(stream(), media_type="text/event-stream")
 

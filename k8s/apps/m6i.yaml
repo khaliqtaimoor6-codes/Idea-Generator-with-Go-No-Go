@@ -1,0 +1,43 @@
+# M6i ingestion: dedupes and chunks scout items into the shared snapshot on the kb-data volume.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: kb-data }
+spec:
+  accessModes: [ReadWriteOnce]  # single-node k3d: every pod that mounts it runs on the same node
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: m6i }
+spec:
+  selector: { app: m6i }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: m6i }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }  # one writer for the snapshot file
+  selector: { matchLabels: { app: m6i } }
+  template:
+    metadata: { labels: { app: m6i } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
+      containers:
+        - name: m6i
+          image: idea-validator/m6i:dev
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: STUB_MODE, value: "false" }
+            - { name: SNAPSHOT_PATH, value: "/data/snapshot.jsonl" }
+          volumeMounts: [{ name: kb-data, mountPath: /data }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+      volumes:
+        - name: kb-data
+          persistentVolumeClaim: { claimName: kb-data }

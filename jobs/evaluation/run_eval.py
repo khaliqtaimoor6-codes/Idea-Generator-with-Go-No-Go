@@ -99,25 +99,37 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-dir", default="eval/results")
     ap.add_argument("--max-cost", type=float, default=0.05)
     ap.add_argument("--tolerance", type=float, default=0.05)
+    ap.add_argument("--max-wait", type=float, default=300,
+                    help="seconds to wait for one run; on a CPU scorer give it more, or runs overlap")
+    ap.add_argument("--resume", help="earlier eval file: keep its finished items, re-run only the rest")
     a = ap.parse_args(argv)
     if not Path(a.labelled).exists():  # before the labelled set exists the nightly stage must not fail
         print(f"SKIPPED: labelled set {a.labelled} not found")
         return 0
     items =[json.loads(x) for x in Path(a.labelled).read_text(encoding="utf-8").splitlines() if x.strip()]
+    done: dict[str, dict[str, Any]] = {}
+    if a.resume:
+        done = {r["id"]: r for r in json.loads(Path(a.resume).read_text())["items"]
+                if r["state"] in ("done", "rejected")}
     pairs: list[tuple[str, str]] = []
     checks: dict[str, list[bool]] = {}
     rows = []
     with httpx.Client(timeout=30) as c:
         for item in items:
-            state, verdict, trace = run_one(c, a.orchestrator.rstrip("/"), a.agentops.rstrip("/"),
-                                            item, 0.5, 300)
-            b = behaviour(item, state, verdict, trace, a.max_cost)
+            if item["id"] in done:
+                old = done[item["id"]]
+                state, verdict, b = old["state"], old["verdict"], old["behaviour"]
+            else:
+                state, verdict, trace = run_one(c, a.orchestrator.rstrip("/"), a.agentops.rstrip("/"),
+                                                item, 0.5, a.max_wait)
+                b = behaviour(item, state, verdict, trace, a.max_cost)
             for k, v in b.items():
                 checks.setdefault(k, []).append(v)
             if not item.get("injection"):
                 pairs.append((item["human_verdict"], (verdict or {}).get("verdict", state.upper())))
             rows.append({"id": item["id"], "state": state, "human": item.get("human_verdict"),
-                         "system": (verdict or {}).get("verdict"), "behaviour": b})
+                         "system": (verdict or {}).get("verdict"), "behaviour": b,
+                         "verdict": verdict})  # full card, so tune_thresholds.py can re-score offline
     result = {"ts": datetime.now(UTC).isoformat(), "agreement": agreement(pairs),
               "confusion": confusion(pairs),
               "behaviour_pass_rate": {k: round(sum(v) / len(v), 4) for k, v in checks.items()},

@@ -12,7 +12,8 @@ data:
   NICHE_URL: http://niche:8000
   IDEATION_URL: http://ideation:8000
   AGENTOPS_URL: http://agentops:8000
-  CALL_TIMEOUT_S: "20"
+  CALL_TIMEOUT_S: "300"  # scorers wait on the fine-tuned model running on CPU
+  DEEP_SEARCH: "always"  # every Validate scouts the web for that idea, not only the nightly cards
   CALL_RETRIES: "2"
   DEEP_SEARCH_COST_USD: "0.02"
   BUDGET_MAX_COST_USD: "0.05"

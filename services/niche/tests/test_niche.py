@@ -157,3 +157,16 @@ def test_16_untagged_cards_cluster_into_five_topics():
     assert gaps, "gap rule must find complaint phrases"
     from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
     assert not any(n in ENGLISH_STOP_WORDS for n in names), names
+
+
+def test_stop_word_only_cards_do_not_crash_clustering():
+    """Real scout data has titles like "What is this?" that are all stop-words (a zero TF-IDF
+    vector); cosine clustering raised on them and M7 crash-looped on the first real snapshot."""
+    from src.clusters import _tfidf_clusters
+    cards = [{"name": "What is this?", "summary": ""},
+             {"name": "Budget tracker for students", "summary": "track student spending"},
+             {"name": "Student budget app", "summary": "students track spending"}]
+    groups = _tfidf_clusters(cards)
+    assert all(c["name"] != "What is this?" for g in groups.values() for c in g)
+    assert sum(len(g) for g in groups.values()) == 2
+    assert _tfidf_clusters([{"name": "what is it", "summary": ""}]) == {}

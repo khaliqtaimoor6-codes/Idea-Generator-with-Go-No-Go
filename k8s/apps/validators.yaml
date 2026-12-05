@@ -1,4 +1,4 @@
-# M9 Scorers (stub). Owner: Bajwa. Move to k8s/apps with the real one.
+# M9 scorers: 4 scorers over 6 dimensions, each dimension judged by M10 (fine-tuned model).
 apiVersion: v1
 kind: Service
 metadata: { name: validators }
@@ -16,16 +16,20 @@ spec:
   template:
     metadata: { labels: { app: validators } }
     spec:
-      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
       containers:
         - name: validators
           image: idea-validator/validators:dev
           ports: [{ containerPort: 8000 }]
           env:
-            - { name: STUB_MODE, value: "true" }
+            - { name: STUB_MODE, value: "false" }
+            - { name: MODEL_URL, value: "http://model-server:8000" }
+            - { name: TOOLS_URL, value: "http://tools:8000" }
+            - { name: AGENTOPS_URL, value: "http://agentops:8000" }
+            - { name: REQUEST_TIMEOUT, value: "240" }
           readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
           livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
           securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
           resources:
             requests: { cpu: 50m, memory: 96Mi }
-            limits: { cpu: 300m, memory: 192Mi }
+            limits: { cpu: 300m, memory: 256Mi }

@@ -153,7 +153,9 @@ class ValidateWorkflow:
                 items = list(res.items)
                 if self.d.cache and items:
                     await self.d.cache.put_retrieval(self.text, items)
-            if len({i.card_id for i in items}) < self.s.min_sources:
+            # Deep search scouts the web for this one idea. With DEEP_SEARCH=always it runs on every Validate:
+            # the nightly cards are general, so a specific idea rarely has evidence about it otherwise.
+            if self.s.deep_search_always or len({i.card_id for i in items}) < self.s.min_sources:
                 ok = await self.ctx.ensure_budget("deep_search", cost=self.s.deep_search_cost_usd,
                                                   pages=self.s.deep_search_pages, required=False)
                 if ok:
@@ -164,8 +166,9 @@ class ValidateWorkflow:
                     finally:
                         self.ctx.budget.release(self.s.deep_search_cost_usd, self.s.deep_search_pages)
                     self.ctx.budget.charge(cost=more.cost_usd, pages=more.pages_fetched)
-                    seen = {i.evidence_id for i in items}
-                    items += [i for i in more.items if i.evidence_id not in seen]
+                    # Deep results come first: they are about this idea, and the scorer reads the top 5.
+                    seen = {i.evidence_id for i in more.items}
+                    items = list(more.items) + [i for i in items if i.evidence_id not in seen]
             return items
 
         self.evidence = await self.ctx.step("evidence", {"text": self.text}, fetch)
@@ -210,7 +213,11 @@ class ValidateWorkflow:
         if feas.estimated_effort_hours is None:
             # Without an effort estimate the feasibility gate cannot be checked; sending 0 hours would
             # make it pass. Treat feasibility as unscored, so M11 answers INSUFFICIENT_EVIDENCE.
-            self.responses["feasibility"] = _abstain("feasibility", "no effort estimate")
+            # Only the feasibility dimension depends on the hours; learning keeps its own score.
+            kept = [s if s.dimension != Dimension.feasibility else DimensionScore(
+                        dimension=s.dimension, score=0.0, confidence=0.0,
+                        reason="abstained: no effort estimate") for s in feas.scores]
+            self.responses["feasibility"] = feas.model_copy(update={"scores": kept})
             await self.ctx.tracer.record("orchestrator", "decision", input="feasibility",
                                          output="abstained: scorer gave no effort estimate")
         scores = [s for r in self.responses.values() for s in r.scores]

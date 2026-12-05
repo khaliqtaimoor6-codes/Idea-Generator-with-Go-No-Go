@@ -2,16 +2,16 @@
 
 | Date | Member | Tool | What we asked for | What we changed | Why |
 |---|---|---|---|---|---|
-| 2026-11-28 | Taimoor | Claude Code | Plan and work split | _Taimoor to fill_ | Keep the two halves independent |
-| 2026-11-28 | Taimoor | Claude Code | Scaffold, contracts, M11 verdict engine (written by AI) | _Taimoor to fill_ | Rules tested before real scores exist |
-| 2026-11-28 | Taimoor | Claude Code | M2, M3, M13, M1 gateway and UI (written by AI) | _Taimoor to fill_ | Control plane |
-| 2026-11-28 | Taimoor | Claude Code | M14 manifests, scripts, Jenkinsfile, CI (written by AI) | _Taimoor to fill_ | Platform |
-| 2026-11-28 | Taimoor | Claude Code | M8 agents and prompts (written by AI) | _Taimoor to fill_ | Discover |
-| 2026-11-28 to 29 | Taimoor | Claude Code | Draft PR reviews (stubs, labelled set), posted from Taimoor's account | _Taimoor to fill_ | Cross-review |
-| 2026-11-30 | Taimoor | Claude Code | Container start check; audit of merged modules; fixes; k3d deployment (PRs 14 and 15) | _Taimoor to fill_ | AI-written code had passed its own tests but had real bugs |
-| 2026-11-30 | Taimoor | Claude Code | Drafts of decision records 0003 and 0004 | _Taimoor to fill_ | Course requirement |
+| 2026-11-28 | Taimoor | Claude Code | Plan and work split | Kept the M1–M14 split with shared contracts as the boundary; later took M10t over to finish training (PR #37) | Keep the two halves independent |
+| 2026-11-28 | Taimoor | Claude Code | Scaffold, contracts, M11 verdict engine (written by AI) | Audit fixes in PR #15; PR #32 rewrote the what-if suggestions and stopped unscored cards looking scored | Rules tested before real scores exist |
+| 2026-11-28 | Taimoor | Claude Code | M2, M3, M13, M1 gateway and UI (written by AI) | Fixed two start-up crashes found only by starting every image (PR #14); a missing effort estimate no longer passes the feasibility gate (PR #35) | Control plane |
+| 2026-11-28 | Taimoor | Claude Code | M14 manifests, scripts, Jenkinsfile, CI (written by AI) | Deployed on k3d and fixed the manifests until pods were Ready (PR #15); added the required docker start check (PR #14) | Platform |
+| 2026-11-28 | Taimoor | Claude Code | M8 agents and prompts (written by AI) | Kept the prompts; never run against the hosted model (no API key), so Discover is reported as unverified | Discover |
+| 2026-11-28 to 29 | Taimoor | Claude Code | Draft PR reviews (stubs, labelled set), posted from Taimoor's account | Re-ran each PR locally before posting; cut comments the code did not support | Cross-review |
+| 2026-11-30 | Taimoor | Claude Code | Container start check; audit of merged modules; fixes; k3d deployment (PRs 14 and 15) | Did not accept "tests pass" as done; every fix was checked on a running container | AI-written code had passed its own tests but had real bugs |
+| 2026-11-30 | Taimoor | Claude Code | Drafts of decision records 0003 and 0004 | Checked each claim against the code and cut the ones it did not support | Course requirement |
 | 2026-12-04 | Taimoor | Claude Code | M10t: 60 training idea texts, draft labels for all 360 (idea, dimension) pairs, labelling sheet, dataset builder and Colab QLoRA notebook (written by AI) | Reviewed all 60 ideas and their 360 draft scores in the sheet and confirmed each idea; no score was changed | No API key for hosted label drafting; the course asks for AI-drafted labels with 60+ checked by a person |
-| 2026-12-01 | Taimoor | Claude Code | Jenkins as code, release rollback, this log's first draft | _Taimoor to fill_ | Delivery pipeline |
+| 2026-12-01 | Taimoor | Claude Code | Jenkins as code, release rollback, this log's first draft | Rollback rolls back the whole release, not one service (PR #17); log cells filled from PR history | Delivery pipeline |
 | 2026-12-01 | Bajwa | Claude Code | Draft the six rubric YAML files with anchors for every score 0–5 and examples | Wrote rubrics/demand_pain, competition, differentiation, feasibility, risk, learning; checked each against CONTRACTS.md and the registry format before accepting | Rubric structure is mechanical but long; needed consistent dimension/version fields so M13's registry check passes |
 | 2026-12-01 | Bajwa | Claude Code | Draft decision records for four scorers vs six and hybrid search with rerank | Wrote docs/decisions/0001 and 0002 in the repo template; verified the scorer grouping against CONTRACTS.md C4 and M3's SCORERS map | Course requires ≥3 records; these two are Bajwa's assigned decisions |
 | 2026-12-01 | Bajwa | Claude Code | Scaffold stub services M5/M4/M6i/M6/M7 with CI and requirements entries | Generated FastAPI stubs, Dockerfiles and unit tests; then ran ruff, mypy and pytest locally and fixed every error (unused imports, dict typing, test-ordering state leaks) | Stubs unblock Taimoor's end-to-end k3d deploy; local checks catch issues before CI |

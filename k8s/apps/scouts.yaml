@@ -1,0 +1,72 @@
+# M4 scouts (on demand at /scout) and the scheduled ingestion: scouts -> M5 -> internet, then M6i.
+apiVersion: v1
+kind: Service
+metadata: { name: scouts }
+spec:
+  selector: { app: scouts }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: scouts }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: scouts } }
+  template:
+    metadata: { labels: { app: scouts } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
+      containers:
+        - name: scouts
+          image: idea-validator/scouts:dev
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: STUB_MODE, value: "false" }
+            - { name: TOOLS_URL, value: "http://tools:8000" }
+            - { name: REQUEST_TIMEOUT, value: "60" }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+---
+# Daily ingestion. Run it now with: kubectl -n idea-validator create job ingest-now --from=cronjob/ingest
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: ingest }
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata: { labels: { app: ingest } }
+        spec:
+          restartPolicy: Never
+          securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+          containers:
+            - name: ingest
+              image: idea-validator/m6i:dev
+              command: [python, -c]
+              args:
+                - |
+                  import json, os, urllib.request
+                  def post(url, body, timeout):
+                      req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+                      return json.load(urllib.request.urlopen(req, timeout=timeout))
+                  items = []
+                  for src, pages in (("stackexchange", 10), ("github", 10), ("hackernews", 5)):
+                      got = post("http://scouts:8000/scout", {"sources": [src], "pages": pages, "per_page": 100}, 3600)["results"][0]
+                      print(src, len(got["items"]), "items, error:", got["error"], flush=True)
+                      items += got["items"]
+                  out = post("http://m6i:8000/ingest", {"items": items}, 900)
+                  print("ingested", out["ingested"], "new cards, deduped", out["deduped"], flush=True)
+              securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+              resources:
+                requests: { cpu: 20m, memory: 64Mi }
+                limits: { cpu: 200m, memory: 256Mi }

@@ -9,11 +9,7 @@ NS=idea-validator
 OUT="$(mktemp)"
 trap 'rm -f "$OUT"' EXIT
 
-. "$(dirname "$0")/images.sh"
-{
-  kubectl kustomize --load-restrictor LoadRestrictionsNone k8s
-  if has_stubs; then echo "---"; kubectl kustomize k8s/stubs; fi
-} | sed -e "s#image: idea-validator/\([a-z0-9-]*\):dev#image: $REGISTRY/\1:$TAG#" > "$OUT"
+kubectl kustomize --load-restrictor LoadRestrictionsNone k8s   | sed -e "s#image: idea-validator/\([a-z0-9-]*\):dev#image: $REGISTRY/\1:$TAG#" > "$OUT"
 if grep -q "image: idea-validator/" "$OUT"; then
   echo "unreplaced image placeholder" >&2; exit 1
 fi

@@ -1,0 +1,48 @@
+# M10 Scoring Model: FastAPI wrapper + llama.cpp sidecar running the QLoRA fine-tuned Qwen2.5-1.5B (q8_0).
+apiVersion: v1
+kind: Service
+metadata: { name: model-server }
+spec:
+  selector: { app: model-server }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: model-server }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }  # one 2.5 GiB model in memory at a time
+  selector: { matchLabels: { app: model-server } }
+  template:
+    metadata: { labels: { app: model-server } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
+      containers:
+        - name: model-server
+          image: idea-validator/model-server:dev
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: STUB_MODE, value: "false" }
+            - { name: LLAMA_URL, value: "http://127.0.0.1:8080" }
+            - { name: TOOLS_URL, value: "http://tools:8000" }
+            - { name: REQUEST_TIMEOUT, value: "240" }
+            - { name: MODEL_NAME, value: "scorer-qwen1.5b-qlora-q8_0" }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+        # llama.cpp serves the fine-tuned GGUF (release m10-scorer-v1). scripts/load_model.sh puts it on the node.
+        - name: llama
+          image: ghcr.io/ggml-org/llama.cpp:server@sha256:6b0fd6310fcc703a1a28159848a4c34f4342b739c0bbe3d6ad681ed9b561faca  # pinned
+          args: [-m, /models/scorer-q8_0.gguf, --host, 0.0.0.0, --port, "8080", -c, "8192", -np, "2", -t, "8"]
+          volumeMounts: [{ name: models, mountPath: /models, readOnly: true }]
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 5 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: "2", memory: 2304Mi }  # 1.6 GB model mmap + KV cache; at a 2560Mi limit the model pages were evicted (0.3 tok/s)
+            limits: { cpu: "8", memory: 3584Mi }
+      volumes:
+        - name: models
+          hostPath: { path: /models, type: Directory }

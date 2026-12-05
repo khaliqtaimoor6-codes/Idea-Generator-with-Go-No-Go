@@ -1,5 +1,0 @@
-# Bajwa's services in STUB_MODE. scripts/deploy.sh applies this only when their code is in the checkout.
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-namespace: idea-validator
-resources: [kb.yaml, niche.yaml, validators.yaml, critic.yaml]

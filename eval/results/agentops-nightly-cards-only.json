@@ -1,0 +1,66 @@
+{
+ "runs": 41,
+ "cost_usd_total": 0.0,
+ "fallbacks": 0,
+ "errors": 37,
+ "errors_by_step": {
+  "orchestrator.save_verdict": 37
+ },
+ "retried_calls": 0,
+ "cache_hit_rate": 0.0019,
+ "blocked_injections": 4,
+ "latency_ms_by_agent": {
+  "competition_scorer": {
+   "mean": 17179.53153153153,
+   "p95": 58472.0,
+   "n": 111
+  },
+  "feasibility_scorer": {
+   "mean": 17946.864864864863,
+   "p95": 61219.0,
+   "n": 111
+  },
+  "demand_scorer": {
+   "mean": 9429.68918918919,
+   "p95": 31940.0,
+   "n": 74
+  },
+  "risk_scorer": {
+   "mean": 19900.91891891892,
+   "p95": 53035.0,
+   "n": 74
+  },
+  "critic": {
+   "mean": 11.078947368421053,
+   "p95": 22.0,
+   "n": 38
+  },
+  "orchestrator": {
+   "mean": 359.2837837837838,
+   "p95": 957.0,
+   "n": 74
+  },
+  "verdict_engine": {
+   "mean": 9.756756756756756,
+   "p95": 16.0,
+   "n": 37
+  },
+  "skeptic": {
+   "mean": 367.0,
+   "p95": 367.0,
+   "n": 1
+  }
+ },
+ "kb": {
+  "cards": 2472,
+  "sources": {
+   "stackexchange": 999,
+   "github": 984,
+   "hackernews": 489
+  },
+  "freshness_days": 0,
+  "niche_coverage": {},
+  "last_ingestion": "2026-12-05T11:43:22.758584+00:00",
+  "vector_indexed": 2472
+ }
+}

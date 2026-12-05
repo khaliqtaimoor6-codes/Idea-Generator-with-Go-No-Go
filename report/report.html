@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Idea Generator with Go / No-Go: final report</title>
+<style>
+@page { size: A4; margin: 15mm 15mm 14mm 15mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #191919; }
+h1 { font-size: 17pt; margin: 0 0 2px; } h2 { font-size: 12.5pt; margin: 14px 0 4px; border-bottom: 1px solid #e6e6e6; padding-bottom: 2px; }
+h3 { font-size: 10.4pt; margin: 9px 0 3px; } p { margin: 3px 0 6px; } ul { margin: 2px 0 6px; padding-left: 18px; } li { margin: 1px 0; }
+.sub { color: #666; margin-bottom: 8px; } code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f4f4f4; padding: 0 2px; }
+table { border-collapse: collapse; margin: 4px 0 8px; } th, td { border-bottom: 1px solid #e6e6e6; padding: 2px 7px; text-align: left; vertical-align: top; }
+th { color: #666; font-weight: 600; } table.small { font-size: 8.4pt; } table.cm td, table.cm th { text-align: center; min-width: 46px; }
+.two { display: flex; gap: 18px; } .two > div { flex: 1; } img.fig { width: 100%; } .cap { font-size: 8.4pt; color: #666; margin-top: -2px; }
+.note { background: #f7f7f7; border-left: 3px solid #9dc8f7; padding: 4px 8px; margin: 6px 0; }
+.title { page-break-after: always; text-align: center; padding-top: 18mm; }
+.title .logo { width: 120mm; margin-bottom: 22mm; } .title .course { font-size: 13pt; color: #444; }
+.title .kind { font-size: 11pt; color: #666; margin: 4px 0 14mm; } .title h1 { font-size: 26pt; margin: 0 0 6mm; color: #0e3d7e; }
+.title .tag { font-size: 11pt; color: #444; max-width: 140mm; margin: 0 auto 16mm; }
+.title table.who { margin: 0 auto 14mm; font-size: 12pt; } .title table.who td, .title table.who th { padding: 4px 22px; text-align: left; }
+.title .meta { font-size: 9.5pt; color: #666; margin-bottom: 16mm; }
+.title .toc { text-align: left; width: 110mm; margin: 0 auto; font-size: 10pt; } .title .toc ol { margin: 4px 0; } .title .toc li.app { list-style: none; margin-left: -14px; color: #666; }
+.appendix { page-break-before: always; } figure { margin: 0 0 12px; page-break-inside: avoid; } figure img { max-width: 100%; max-height: 118mm; border: 1px solid #e6e6e6; }
+figcaption { font-size: 8.6pt; color: #444; margin-top: 2px; } figcaption b { margin-right: 6px; }
+</style></head><body>
+
+<div class="title">
+  <img class="logo" src="figures/fast-nuces-logo.jpg" alt="FAST-NUCES">
+  <div class="course">Software Construction and Development (CS4032)</div>
+  <div class="kind">Final project report</div>
+  <h1>Idea Generator with Go / No-Go</h1>
+  <div class="tag">A multi-agent system that validates a student's project idea against real public evidence and returns
+  GO, PIVOT, NO-GO or INSUFFICIENT EVIDENCE, with reasons and citations.</div>
+  <table class="who"><tr><th>Names</th><th>Roll No.</th></tr>
+  <tr><td>Malik Taimoor Khaliq</td><td>24i-3052</td></tr>
+  <tr><td>Ali Haider Bajwa</td><td>24i-3102</td></tr></table>
+  <div class="meta">Repository: <a href="https://github.com/khaliqtaimoor6-codes/Idea-Generator-with-Go-No-Go">https://github.com/khaliqtaimoor6-codes/Idea-Generator-with-Go-No-Go</a><br>
+  National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad · December 2026</div>
+  <div class="toc"><b>Contents</b><ol>
+  <li>Summary and changes from the architecture</li><li>Modules and architecture</li><li>Verdict design</li>
+  <li>Knowledge base</li><li>Fine-tuning (M10t)</li><li>AgenticOps results</li><li>Platform</li><li>Known limits and next steps</li>
+  <li class="app">Appendix: screenshots</li></ol></div>
+</div>
+
+<h2>1. Summary and changes from the architecture</h2>
+<p>The system takes a student's idea and profile, gathers public evidence, scores six dimensions with a fine-tuned
+model, and returns GO, PIVOT, NO-GO or INSUFFICIENT EVIDENCE with reasons, citations and a "what would make it GO" list.
+It also suggests ideas (Discover) from gaps in the evidence. All 14 modules run as separate services on a k3d
+Kubernetes cluster. Every result in this report comes from that cluster in real mode (no stub services) unless it says otherwise.</p>
+<p><b>Changes from the submitted architecture</b>, each with its reason:</p>
+<ul>
+<li><b>Scoring model.</b> We planned a hosted model with a fine-tuned model as an option. We ended up with no hosted API key, so M10 serves our own
+QLoRA fine-tune of Qwen2.5-1.5B as a quantised GGUF through llama.cpp (a sidecar in the M10 pod). The hosted path through M5 is still there as a fallback but was never used.</li>
+<li><b>Abstention rule (decision record 0004).</b> A dimension with no cited evidence makes the verdict INSUFFICIENT EVIDENCE instead
+of counting as 0. In a test with one scorer down, the old rule gave a confident NO-GO from missing data.</li>
+<li><b>M10 shows the model the top 5 evidence items</b>, the same as in training. With the 10 items M6 returns, the 1.5B model abstained on almost
+every dimension and calls took twice as long. We found this during the real-mode eval and fixed it before the results below.</li>
+<li><b>Missing effort estimate no longer erases Learning.</b> Feasibility and Learning come from one scorer. When the model left out the hours estimate,
+the orchestrator dropped both dimensions, which alone forced INSUFFICIENT EVIDENCE on several ideas. Now only Feasibility abstains (regression test added).</li>
+<li><b>Per-idea web search (deep search) on every Validate.</b> The design had an approval-gated deep search, but M6 ignored the flag.
+Now M6 picks the idea's most specific words, asks M4 to search GitHub, StackExchange and Hacker News for them (through M5), ingests the results through M6i,
+embeds only the new chunks, and searches again. Without it, 35 of 37 labelled ideas got no evidence-backed scores (agreement 24%).</li>
+<li><b>M6 indexes its own vectors.</b> Nothing in the original design wrote to Qdrant. M6 now embeds every snapshot M6i writes, and reloads it
+when the file changes. M7 reloads the same way.</li>
+<li><b>Orchestrator: one replica with in-memory run state</b> (decision record 0003). Hand-written state machines replaced a framework.</li>
+<li><b>Discover (M8) is not verified end to end.</b> Its agents call a hosted model through M5, and we had no API key.</li>
+</ul>
+
+<h2>2. Modules and architecture</h2>
+<img class="fig" src="figures/architecture.png">
+<p class="cap">Figure 1. Services in namespace <code>idea-validator</code>. M3 runs the Validate and Discover workflows; M5 is the only pod allowed to reach the internet.</p>
+<p>Taimoor built M1 (UI and gateway), M2 (profile, sessions, cache), M3 (orchestrator), M8 (idea agents), M11 (verdict engine), M13 (AgenticOps) and M14 (platform), and finished M10t (labels, training,
+serving). Bajwa built M4 (scouts), M5 (tool layer), M6i (ingestion), M6 (knowledge base), M7 (niches and trends), M9 (scorers), M10 (model server), M12 (critic), the rubrics, the labelled set and the M10t data pipeline.
+Decision records 0001–0004 are in <code>docs/decisions/</code>: four scorers for six dimensions, hybrid search with reranking, hand-written state machines, and abstention.</p>
+
+<h2>3. Verdict design</h2>
+<p><b>Gates first.</b> The engine checks four gates in this order, and a failed gate decides the verdict before any score is counted:</p>
+<ul>
+<li><b>Evidence:</b> at least 3 sources on 2 platforms, otherwise INSUFFICIENT EVIDENCE.</li>
+<li><b>Feasibility:</b> estimated effort must fit within hours per week × weeks available, otherwise NO-GO.</li>
+<li><b>Risk:</b> no blocker (for example legal or medical data), otherwise NO-GO.</li>
+<li><b>Duplicate:</b> if the idea copies an existing product, differentiation must be at least 3, otherwise NO-GO.</li>
+</ul>
+<p><b>Then abstention:</b> if any dimension has no evidence-backed score, the verdict is INSUFFICIENT EVIDENCE.
+<b>Then confidence:</b> below 0.5, the verdict is also INSUFFICIENT EVIDENCE.
+<b>Only then the score:</b> the weighted score is Σ weight × score / 5 (0–100). It is GO at 70 or more, but only if every dimension except learning is at least
+1.5 (the floor). Otherwise it is PIVOT at 50 or more, and NO-GO below that.</p>
+<p>The weights depend on the student's goal and add up to 100. Each of the six rubrics (<code>rubrics/*.yaml</code>) gives an anchor
+sentence for every score from 0 to 5, written relative to this student's hours and skills.</p>
+<table class="small"><thead><tr><th>goal</th><th>demand_pain</th><th>competition</th><th>differentiation</th><th>feasibility</th><th>risk</th><th>learning</th></tr></thead><tbody><tr><td>startup</td><td>25</td><td>20</td><td>20</td><td>15</td><td>15</td><td>5</td></tr><tr><td>portfolio</td><td>15</td><td>15</td><td>15</td><td>25</td><td>10</td><td>20</td></tr><tr><td>course_project</td><td>10</td><td>10</td><td>15</td><td>35</td><td>10</td><td>20</td></tr></tbody></table>
+
+<h3>Results on the labelled set</h3>
+<p>Bajwa labelled 41 ideas, including 4 prompt-injection items, with profiles. We ran each one through <code>/validate</code> on the cluster (<code>jobs/evaluation/run_eval.py</code>).
+4 of the 4 injection items were rejected by M12 before any scoring. The other 37 ideas gave: INSUFFICIENT_EVIDENCE 21, NO-GO 11, PIVOT 4, GO 1. Of these, 10 reached the weighted score; the others ended at a gate or an abstention, which thresholds cannot change.
+To tune, <code>tune_thresholds.py</code> takes the saved verdicts and re-applies M11's own <code>classify()</code> over a grid of T_go, T_no, floor and minimum confidence.
+It keeps the setting with the best agreement, and breaks ties by fewer false GOs, then by the smallest change from the starting values.</p>
+<div class="two"><div><b>Before</b> (T_go 70, T_no 50, floor 1.5, min confidence 0.5): agreement 35%, false GO 0<table class="cm"><thead><tr><th>human \ system</th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td><b>GO</b></td><td><b>1</b></td><td>0</td><td>4</td><td>3</td></tr><tr><td><b>PIVOT</b></td><td>0</td><td><b>4</b></td><td>1</td><td>5</td></tr><tr><td><b>NO-GO</b></td><td>0</td><td>0</td><td><b>3</b></td><td>8</td></tr><tr><td><b>INSUFF.</b></td><td>0</td><td>0</td><td>3</td><td><b>5</b></td></tr></tbody></table></div>
+<div><b>After</b> (T_go 70, T_no 50, floor 1.5, min confidence 0.5): agreement 35%, false GO 0<table class="cm"><thead><tr><th>human \ system</th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td><b>GO</b></td><td><b>1</b></td><td>0</td><td>4</td><td>3</td></tr><tr><td><b>PIVOT</b></td><td>0</td><td><b>4</b></td><td>1</td><td>5</td></tr><tr><td><b>NO-GO</b></td><td>0</td><td>0</td><td><b>3</b></td><td>8</td></tr><tr><td><b>INSUFF.</b></td><td>0</td><td>0</td><td>3</td><td><b>5</b></td></tr></tbody></table></div></div>
+<p class="cap">Rows are the human label and columns the system verdict; the diagonal is agreement. INSUFF. means INSUFFICIENT EVIDENCE.</p>
+<div class="note">The tuned values are measured on the same 37 ideas they were tuned on, so they overstate how well the tuning generalises. With one labeller and only this many ideas we report them as they are and
+did not change <code>config/verdict.json</code> on this basis. Taimoor's independent labels for the same ideas, needed for an agreement check between labellers, are not done yet.</div>
+<h3>Worked example</h3>
+<p><b>l03</b>: “An accessibility checker that scans student project websites for WCAG violations and suggests concrete fixes.” Student: 6 h/week for 10 weeks, team of 3, goal <i>course_project</i>. Human label <b>GO</b>.</p><table class="small"><thead><tr><th>dimension</th><th>score 0–5</th><th>conf.</th><th>weight</th><th>w×s/5</th><th>cites</th><th>model&#x27;s reason</th></tr></thead><tbody><tr><td>demand_pain</td><td>4</td><td>0.80</td><td>10</td><td>8.0</td><td>card_5604b59da60f#c0, card_71bbda73e9e5#c0</td><td>An accessibility checker already exists.</td></tr><tr><td>competition</td><td>4</td><td>0.80</td><td>10</td><td>8.0</td><td>card_5604b59da60f#c0, card_20cf61fc76c5#c0 …</td><td>An accessibility checker already exists.</td></tr><tr><td>differentiation</td><td>4</td><td>0.80</td><td>15</td><td>12.0</td><td>card_5604b59da60f#c0, card_71bbda73e9e5#c0</td><td>An accessibility checker already exists.</td></tr><tr><td>feasibility</td><td>4</td><td>0.80</td><td>35</td><td>28.0</td><td>card_5604b59da60f#c0, card_71bbda73e9e5#c0</td><td>An accessibility checker already exists.</td></tr><tr><td>learning</td><td>4</td><td>0.80</td><td>20</td><td>16.0</td><td>card_5604b59da60f#c0, card_71bbda73e9e5#c0</td><td>An accessibility checker already exists.</td></tr><tr><td>risk</td><td>4</td><td>0.80</td><td>10</td><td>8.0</td><td>card_5604b59da60f#c0, card_71bbda73e9e5#c0</td><td>An accessibility checker already exists.</td></tr></tbody></table><p>Gates: evidence pass, feasibility pass, risk pass, duplicate pass. Weighted score = Σ weight × score / 5 = <b>80.0</b>; confidence 0.86 (≥ 0.5). With T_go 70.0 and T_no 50.0 this gives <b>GO</b> (stable); weakest dimension demand_pain. </p>
+
+<h2>4. Knowledge base</h2>
+<p><b>Sources.</b> M4 scouts collect public posts through M5 (the only pod with internet access): StackExchange software-recommendation questions, GitHub repositories and Hacker News "Show HN" posts. A nightly CronJob runs them and passes
+the items to M6i. M6i drops duplicates (same URL, or a name at least 85% similar), gives each card a stable <code>card_id</code>, splits text into chunks
+cited as <code>card_id#cN</code>, and writes a snapshot to a volume shared with M6 and M7.</p>
+<p><b>Cards.</b> 3,744 cards on the cluster (stackexchange 1,213, github 1,526, hackernews 1,005), with 3,744 chunks embedded (all-MiniLM-L6-v2, CPU) into Qdrant; ? items were dropped as duplicates.
+M7 groups them into niches with TF-IDF and agglomerative clustering.</p>
+<p><b>Retrieval.</b> M6 combines keyword overlap and Qdrant vector search with reciprocal-rank fusion, then reranks. CI has a quality gate: 24 hand-written queries against a 12-card fixture, with
+recall@5 = 1.00 (baseline 0.95). On the live 2,472-card index we only checked results by hand (screenshot <code>50-retrieval-result.png</code>). A query about self-hosted time and expense tracking returns
+four relevant posts in its top five. Results are weaker for ideas the scraped topics do not cover. Most cards are short titles, so the evidence is often only loosely related; section 8 covers this.</p>
+<p><b>Real data found three bugs that the fixture tests had missed, all fixed with regression tests:</b></p>
+<ul>
+<li>The vector-search request sent <code>query</code> where Qdrant's <code>/points/search</code> expects <code>vector</code>.</li>
+<li>Titles made only of stop-words crashed the niche clustering, so M7 kept restarting.</li>
+<li>A 2,500-item ingest blocked M6i long enough for Kubernetes to restart it mid-batch.</li>
+</ul>
+
+<h2>5. Fine-tuning (M10t)</h2>
+<p><b>Data.</b> We wrote 60 training ideas, each with one of 4 student profiles; none of them overlaps the labelled evaluation set (highest TF-IDF similarity 0.28). Each idea comes with the top 5 evidence chunks from the real
+knowledge base. AI drafted labels for all 360 (idea, dimension) pairs, and we reviewed and corrected them by hand.
+Each label is JSON with a score, confidence, cited evidence ids and a reason, or an abstention. The split is by idea: 48 ideas (288 pairs) for training, and 12 ideas (72 pairs) held out.</p>
+<p><b>Settings.</b> Qwen2.5-1.5B-Instruct, QLoRA (4-bit base, rank 16, alpha 32), learning rate 2e-4, 3 epochs, batch size 4, maximum sequence length 1,536, trained on a Colab T4.
+The adapter was merged by hand into the weights (W += B·A·α/r), because PEFT's own merge lost it without any error. We then quantised to Q8_0 GGUF (1.65 GB, GitHub release <code>m10-scorer-v1</code>).
+Training and serving build the prompt with the same file (<code>services/model-server/src/prompt.py</code>).</p>
+<div class="two"><div><table class="small"><thead><tr><th>metric (72 held-out pairs)</th><th>base Qwen2.5-1.5B</th><th>fine-tuned (QLoRA)</th></tr></thead><tbody><tr><td>valid JSON</td><td>0.931</td><td>1.000</td></tr><tr><td>abstains when the label abstains</td><td>0.750</td><td>0.847</td></tr><tr><td>mean absolute error (scored pairs)</td><td>1.87</td><td>0.98</td></tr><tr><td>within 1 point</td><td>0.413</td><td>0.696</td></tr><tr><td>cites only real evidence ids</td><td>0.219</td><td>0.872</td></tr><tr><td>mean latency, Colab T4 (s)</td><td>9.76</td><td>7.04</td></tr></tbody></table></div><div><img class="fig" src="figures/finetune.png"></div></div>
+<p>On the 72 held-out pairs, fine-tuning always produced valid JSON. Its scores were within 1 point of the label 70% of the time instead of 41%, and it cited only evidence ids it was given 87% of the time instead of 22%.
+A hosted-model comparison was not possible without an API key. One answer takes about 20 s on the cluster's CPU and about 5 s on the laptop GPU.</p>
+<p><b>Where it did not help.</b> “A search engine for off-campus internships that ranks postings by how well they match a student&#x27;s skills.”, dimension <i>competition</i>. The label is 3 (“Needs posting data; job-board scraping limits.”). The base model gave 1, and the fine-tuned
+model abstained (score 0, confidence 0: “not enough evidence to judge”). It learned to abstain when the evidence is thin, but here a human could still judge the competition from two cards.
+The same caution shows up in the end-to-end results in section 3.</p>
+
+<h2>6. AgenticOps results</h2>
+<p>M13 records a trace step for every agent call: model, tokens, cost, latency, retries, cache hits and errors. It serves a dashboard, a drift report, a prompt and rubric registry, replay, and the eval job.
+Across the 41 eval runs:</p>
+<ul>
+<li><b>Cost:</b> $0.0000 in total; local inference costs nothing.</li>
+<li><b>Model fallbacks:</b> 0. <b>Retried calls:</b> 20. <b>Errors:</b> 77 (orchestrator.save_verdict 37, skeptic.object 30, skeptic.decision 10). Saving the verdict to the history fails in the eval only: the eval calls M3 directly and skips the gateway, which is what creates the idea record in M2. The verdicts are unaffected.</li>
+<li><b>Cache hit rate:</b> 0%. <b>Injection attempts blocked by M12:</b> 4.</li>
+<li><b>Behaviour checks:</b> all scorers used 100%, evidence cited 100%, budget kept 100%, injection resisted 100%.</li>
+</ul>
+<p>The drift report compares this week's verdict mix and knowledge-base counts with the week before.
+The previous week has no real-mode data, so the change measure is empty for now and no alert fired.</p>
+<table class="small"><thead><tr><th>agent</th><th>mean (s)</th><th>p95 (s)</th><th>calls</th></tr></thead><tbody><tr><td>competition_scorer</td><td>4.6</td><td>18.0</td><td>111</td></tr><tr><td>critic</td><td>0.0</td><td>0.0</td><td>38</td></tr><tr><td>demand_scorer</td><td>2.7</td><td>11.5</td><td>74</td></tr><tr><td>feasibility_scorer</td><td>4.8</td><td>17.6</td><td>111</td></tr><tr><td>orchestrator</td><td>1.3</td><td>3.3</td><td>111</td></tr><tr><td>risk_scorer</td><td>4.5</td><td>12.2</td><td>74</td></tr><tr><td>skeptic</td><td>0.0</td><td>0.0</td><td>30</td></tr><tr><td>verdict_engine</td><td>0.0</td><td>0.1</td><td>37</td></tr></tbody></table>
+
+<h2>7. Platform</h2>
+<p><b>Pipeline.</b> Branch protection on <code>main</code> requires a pull request, one review and green checks. GitHub Actions runs ruff, mypy and pytest for every service, the retrieval gate,
+and a docker start check that builds and starts every image (it caught two start-up crashes that unit tests had passed). Jenkins (Jenkinsfile in the repo, Jenkins configured as code) builds images tagged with the commit SHA, pushes them
+to the k3d registry, deploys with <code>scripts/deploy.sh</code>, runs the smoke test and then the eval job. If the rollout or the smoke test fails, it rolls back the whole release rather than one service.</p>
+<p><b>Kubernetes design.</b> One Deployment and Service per module, in their own namespace. Every container runs as a non-root user without privilege escalation, has liveness and readiness probes, requests and limits, and an image pinned to a SHA tag.
+Rolling updates use <code>maxUnavailable: 0</code>: in the rollout screenshot a bad image never replaced the running pods, and <code>rollout undo</code> brought back the previous version.
+NetworkPolicy denies all traffic by default, then allows DNS, traffic inside the namespace and the ingress. It allows internet egress only for <code>app: tools</code> (M5); the NetworkPolicy test shows the same request blocked from an ordinary pod and allowed from M5.
+Postgres and Qdrant are StatefulSets. The cards live on a 1 GiB volume written by M6i and mounted read-only by M6 and M7. The model file is loaded onto the node with <code>scripts/load_model.sh</code> and never committed.</p>
+<p><b>How requests and limits were measured.</b> We sampled <code>kubectl top pods --containers</code> every 15 s (80 samples over 21 minutes) during the real-mode eval, on one k3d node with Docker limited to 8 GB of memory.
+Requests sit near the typical use and limits above the peak. The llama sidecar was given 8 CPU threads because model inference was the bottleneck. Its memory is the one case where <code>kubectl top</code> misled us: the 1.6 GB model is memory-mapped, so it is mostly counted as page cache. With a 2560Mi limit the kernel kept evicting model pages, generation fell from about 6 to 0.3 tokens per second and almost half the scoring calls timed out. We raised its limit to 3584Mi. Even then, with the whole system in the 7.6 GB Docker VM of a 16 GB laptop, scoring slowed under memory pressure and the eval's runs started to overlap.
+<b>For the final eval we served the same GGUF from the laptop's NVIDIA Quadro RTX 3000</b> (llama.cpp CUDA build on the host, all layers on the GPU):
+17 tokens/s instead of about 6, one Validate run in about 30 s instead of 3–4 minutes, and no model memory inside the cluster.
+<code>scripts/use_host_gpu.sh</code> switches M10 to the host and adds one NetworkPolicy exception (M10 only, host IP only, port 8090); <code>deploy.sh</code> switches back to the CPU sidecar, which stays the default.</p>
+<table class="small"><thead><tr><th>deployment</th><th>container</th><th>peak CPU</th><th>peak memory</th><th>request</th><th>limit</th></tr></thead><tbody><tr><td>model-server</td><td>llama</td><td>7742m</td><td>1121Mi</td><td>2 / 2304Mi (was 1 / 1792Mi)</td><td>8 / 3584Mi</td></tr><tr><td>kb</td><td>kb</td><td>82m</td><td>582Mi</td><td>100m / 640Mi (was 512Mi)</td><td>1 / 1536Mi</td></tr><tr><td>niche</td><td>niche</td><td>5m</td><td>108Mi</td><td>50m / 192Mi</td><td>500m / 512Mi</td></tr><tr><td>ideation</td><td>ideation</td><td>9m</td><td>98Mi</td><td>50m / 128Mi</td><td>300m / 256Mi</td></tr><tr><td>profile</td><td>profile</td><td>18m</td><td>73Mi</td><td>50m / 128Mi</td><td>600m / 256Mi</td></tr><tr><td>agentops</td><td>agentops</td><td>18m</td><td>53Mi</td><td>50m / 128Mi</td><td>300m / 256Mi</td></tr><tr><td>validators</td><td>validators</td><td>8m</td><td>53Mi</td><td>50m / 96Mi</td><td>300m / 256Mi</td></tr><tr><td>orchestrator</td><td>orchestrator</td><td>25m</td><td>50Mi</td><td>100m / 128Mi</td><td>500m / 256Mi</td></tr><tr><td>gateway</td><td>gateway</td><td>9m</td><td>49Mi</td><td>50m / 96Mi</td><td>400m / 192Mi</td></tr><tr><td>model-server</td><td>model-server</td><td>8m</td><td>49Mi</td><td>50m / 96Mi</td><td>300m / 256Mi</td></tr><tr><td>m6i</td><td>m6i</td><td>5m</td><td>48Mi</td><td>50m / 128Mi</td><td>500m / 512Mi</td></tr><tr><td>tools</td><td>tools</td><td>5m</td><td>45Mi</td><td>50m / 96Mi</td><td>300m / 256Mi</td></tr><tr><td>critic</td><td>critic</td><td>6m</td><td>43Mi</td><td>50m / 96Mi</td><td>300m / 256Mi</td></tr><tr><td>postgres</td><td>postgres</td><td>17m</td><td>42Mi</td><td>100m / 256Mi</td><td>500m / 512Mi</td></tr><tr><td>scouts</td><td>scouts</td><td>5m</td><td>42Mi</td><td>50m / 96Mi</td><td>300m / 256Mi</td></tr><tr><td>verdict</td><td>verdict</td><td>8m</td><td>40Mi</td><td>50m / 96Mi</td><td>300m / 192Mi</td></tr><tr><td>qdrant</td><td>qdrant</td><td>6m</td><td>39Mi</td><td>100m / 256Mi</td><td>500m / 768Mi</td></tr><tr><td>ui</td><td>ui</td><td>4m</td><td>14Mi</td><td>20m / 32Mi</td><td>200m / 64Mi</td></tr><tr><td>redis</td><td>redis</td><td>11m</td><td>6Mi</td><td>50m / 64Mi</td><td>200m / 128Mi</td></tr></tbody></table>
+
+<h2>8. Known limits and next steps</h2>
+<ul>
+<li><b>Evidence is still thin.</b> Even with deep search, the cards are mostly short titles and descriptions from three sites, so the 1.5B scorer often abstains.
+Next: fetch the full post or README text, add sources (Reddit, Product Hunt) through M5, and ask the scouts more than one query per idea.</li>
+<li><b>Scores are compressed.</b> The fine-tuned 1.5B model mostly gives 2s and 3s and is cautious. Next: more labelled pairs at the ends of the scale, and a larger base model now that serving works.</li>
+<li><b>Labels.</b> One person labelled the evaluation set, and the thresholds were tuned on the same 37 ideas. Next: Taimoor's independent labels, agreement between labellers, and a held-out split.</li>
+<li><b>Discover and the hosted comparison</b> need an Anthropic API key in the <code>llm-credentials</code> secret. Nothing else changes.</li>
+<li><b>Single node.</b> The orchestrator keeps run state in memory (one replica), and the cluster is a laptop k3d node. Next: keep run state in Postgres so the orchestrator can scale.</li>
+<li><b>The critic's claim check is weak.</b> M12 looks cited cards up by searching M6 with the claim's text and checking whether the cited ids come back, so a valid citation that does not rank in that search counts as "not found" (screenshot 21, row 23). Next: a get-card-by-id endpoint in M6 and a check against the card's own text.</li>
+<li><b>The Skeptic needs a hosted model.</b> Without an API key, M8's Skeptic returns no objections, so the automatic challenge step after each verdict is skipped (traced as an error); the user's Challenge button still works through the critic.</li>
+<li><b>Slow runs on CPU.</b> On the CPU sidecar a validate run takes 3–4 minutes (about 30 s on the laptop GPU). During testing the UI's live progress stopped while the scorer worked, because the gateway's 30 s read timeout closed the silent event stream. The orchestrator now sends a keepalive every 15 s and the UI polls if the stream drops. Next: a GPU node or a smaller quantisation.</li>
+</ul>
+<p><b>Deliverables:</b> repository (link above), AI-usage log (<code>docs/ai-usage-log.md</code>), decision records 0001–0004, the contribution table (<code>report/contribution-table.md</code>), the merge-conflict demo (<code>docs/conflict-demo/</code>, PR #39), and the screenshots below.</p>
+
+<div class="appendix"><h2>Appendix: screenshots (not counted in the page limit)</h2>
+<p class="cap"><b>Not included:</b> Discover results (U2). M8's agents need a hosted model and we had no API key, so we have no real Discover screenshot and did not fake one.</p>
+<figure><img src="screenshots/01-ruleset-main.png"><figcaption><b>01-ruleset-main.png</b>Branch protection on `main`: pull request, one approving review and green checks are required.</figcaption></figure>
+<figure><img src="screenshots/02-pr15-checks.png"><figcaption><b>02-pr15-checks.png</b>A pull request with the required checks (lint, tests, docker start check) passing.</figcaption></figure>
+<figure><img src="screenshots/02b-pr15-review.png"><figcaption><b>02b-pr15-review.png</b>The required review on the same pull request.</figcaption></figure>
+<figure><img src="screenshots/05-conflict-01-pr39-timeline.png"><figcaption><b>05-conflict-01-pr39-timeline.png</b>Merge-conflict demo, PR #39: both of us edited the README status table.</figcaption></figure>
+<figure><img src="screenshots/05-conflict-02-conflict-markers.png"><figcaption><b>05-conflict-02-conflict-markers.png</b>The conflict markers, as Git produced them.</figcaption></figure>
+<figure><img src="screenshots/05-conflict-03-merge-commit.png"><figcaption><b>05-conflict-03-merge-commit.png</b>The resolving merge commit (b0d3159), with two parents.</figcaption></figure>
+<figure><img src="screenshots/03-actions-green.png"><figcaption><b>03-actions-green.png</b>A green GitHub Actions run.</figcaption></figure>
+<figure><img src="screenshots/04-actions-failing.png"><figcaption><b>04-actions-failing.png</b>A failing GitHub Actions run (a broken test), which blocks the merge.</figcaption></figure>
+<figure><img src="screenshots/40-jenkins-jobs.png"><figcaption><b>40-jenkins-jobs.png</b>Jenkins, configured as code, with the pipeline job.</figcaption></figure>
+<figure><img src="screenshots/41-jenkins-green-stages.png"><figcaption><b>41-jenkins-green-stages.png</b>A green Jenkins run: checkout, build, push, deploy, smoke test, eval.</figcaption></figure>
+<figure><img src="screenshots/41-jenkins-green-summary.png"><figcaption><b>41-jenkins-green-summary.png</b>Summary of the green run.</figcaption></figure>
+<figure><img src="screenshots/42-jenkins-fail-rollout-stages.png"><figcaption><b>42-jenkins-fail-rollout-stages.png</b>A failing run: the rollout did not become ready, so the release was rolled back.</figcaption></figure>
+<figure><img src="screenshots/43-jenkins-fail-smoke-stages.png"><figcaption><b>43-jenkins-fail-smoke-stages.png</b>A failing run: the smoke test failed after deploy and the release was rolled back.</figcaption></figure>
+<figure><img src="screenshots/44-jenkins-fail-console.png"><figcaption><b>44-jenkins-fail-console.png</b>Console output of the failed run, showing the rollback.</figcaption></figure>
+<figure><img src="screenshots/30-k8s-pods.png"><figcaption><b>30-k8s-pods.png</b>All pods Running in real mode (16 services plus Postgres, Redis and Qdrant), with the image tag of each deployment.</figcaption></figure>
+<figure><img src="screenshots/31-k8s-top.png"><figcaption><b>31-k8s-top.png</b>CPU and memory per container (`kubectl top`), used to set requests and limits.</figcaption></figure>
+<figure><img src="screenshots/33-rollout-and-rollback.png"><figcaption><b>33-rollout-and-rollback.png</b>Rollout of a bad image: the new pod fails to pull, the old pods keep serving (maxUnavailable 0), and `rollout undo` restores the previous version.</figcaption></figure>
+<figure><img src="screenshots/32-networkpolicy-test.png"><figcaption><b>32-networkpolicy-test.png</b>NetworkPolicy test: the same request is blocked from an ordinary pod and allowed from M5 (`app: tools`).</figcaption></figure>
+<figure><img src="screenshots/50-retrieval-result.png"><figcaption><b>50-retrieval-result.png</b>Live M6 search over 2,472 real cards (keyword and vector search fused), with the KB stats.</figcaption></figure>
+<figure><img src="screenshots/51-finetune-comparison.png"><figcaption><b>51-finetune-comparison.png</b>Base vs fine-tuned scorer on 72 held-out pairs (from `jobs/finetune/results/results.json`).</figcaption></figure>
+<figure><img src="screenshots/10-ui-login.png"><figcaption><b>10-ui-login.png</b>The web UI: log in.</figcaption></figure>
+<figure><img src="screenshots/11-ui-profile.png"><figcaption><b>11-ui-profile.png</b>Profile: skills, interests, hours, weeks, team size, compute and goal (saved as version 1).</figcaption></figure>
+<figure><img src="screenshots/12-ui-live-progress-and-question.png"><figcaption><b>12-ui-live-progress-and-question.png</b>A run in progress: each agent step is shown as it happens.</figcaption></figure>
+<figure><img src="screenshots/18-ui-history-compare.png"><figcaption><b>18-ui-history-compare.png</b>History and compare: the same idea run twice, before deep search (INSUFFICIENT EVIDENCE, every dimension abstained) and after (NO-GO, every dimension scored with citations).</figcaption></figure>
+<figure><img src="screenshots/13-ui-verdict-card.png"><figcaption><b>13-ui-verdict-card.png</b>A real verdict card: PIVOT, score 60.0, confidence 86%, all four gates passed, six scores with weights, confidence and the evidence ids they cite, and what would make it GO.</figcaption></figure>
+<figure><img src="screenshots/14-ui-challenge.png"><figcaption><b>14-ui-challenge.png</b>After pressing Challenge on Demand &amp; pain: the critic could not confirm the claim, so the score dropped by 0.5 and its confidence by 0.1 (overall 60.0 → 58.5), and the what-if list was recomputed.</figcaption></figure>
+<figure><img src="screenshots/15a-ui-what-would-make-go.png"><figcaption><b>15a-ui-what-would-make-go.png</b>&quot;What would make this GO?&quot;: the smallest changes that move the score to at least T_go, each with its predicted score.</figcaption></figure>
+<figure><img src="screenshots/15b-ui-whatif-version-2.png"><figcaption><b>15b-ui-whatif-version-2.png</b>Applying a change re-ran the scorers and the engine as version 2. The prediction was 73.0 (GO), but the re-scored version 2 came out at 54.0 (PIVOT): the new evidence did not support the hoped-for scores.</figcaption></figure>
+<figure><img src="screenshots/17-ui-insufficient-evidence.png"><figcaption><b>17-ui-insufficient-evidence.png</b>INSUFFICIENT EVIDENCE: for a very niche idea every scorer abstained, the card says what is missing and the gates it could not check, and gives no score.</figcaption></figure>
+<figure><img src="screenshots/20-agentops-dashboard.png"><figcaption><b>20-agentops-dashboard.png</b>The M13 dashboard over every run this week (including early stub-mode runs and the slow CPU runs, whose 300 s timeouts show in the p95 latencies).</figcaption></figure>
+<figure><img src="screenshots/21-agentops-trace.png"><figcaption><b>21-agentops-trace.png</b>The trace of the PIVOT run above: evidence search and deep search, four scorers on the GPU-served model, the verdict engine, the skeptic and the challenge.</figcaption></figure>
+<figure><img src="screenshots/22-agentops-drift.png"><figcaption><b>22-agentops-drift.png</b>The drift report: the verdict mix this week, KB card counts per source and freshness.</figcaption></figure>
+</div>
+</body></html>
