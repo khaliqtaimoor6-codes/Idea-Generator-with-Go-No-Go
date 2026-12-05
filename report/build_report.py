@@ -119,11 +119,14 @@ def main() -> int:
         "CM_BEFORE": confusion_table(b["confusion"]), "CM_AFTER": confusion_table(af["confusion"]),
         "ACC_BEFORE": f"{b['agreement']['accuracy']:.0%}", "ACC_AFTER": f"{af['agreement']['accuracy']:.0%}",
         "FGO_BEFORE": str(b["false_go"]), "FGO_AFTER": str(af["false_go"]),
-        "AFTER_SET": f"T_go {af['settings']['t_go']}, T_no {af['settings']['t_no']}, floor {af['settings']['floor']}, min confidence {af['settings']['min_confidence']}",
+        "AFTER_SET": f"T_go {af['settings']['t_go']}, T_no {af['settings']['t_no']}, floor {af['settings']['floor']}, min confidence {af['settings']['min_confidence']}, weights: {af['settings'].get('weights', 'goal presets')}",
         "BASE_ACC": f"{base['agreement']['accuracy']:.0%}",
         "BASE_INSUFF": str(sum(1 for r in base["items"] if r["system"] == "INSUFFICIENT_EVIDENCE")),
         "INJ": inj_txt, "STATES": ", ".join(f"{k} {v}" for k, v in sorted(states.items(), key=lambda kv: -kv[1])),
-        "SCORED": str(tu.get("scored", "?")), "EXAMPLE": example or f"<p>{no_example}</p>",
+        "SCORED": str(tu.get("scored", "?")), "TRIED": f"{tu.get('settings_tried', 0):,}",
+        "UNSEP": " ".join(f"Ideas {', '.join(i.split(':')[0] for i in v)} all got scores of {k.split(',')[0]} on every dimension"
+                          f" (so the same weighted score) but are labelled {', '.join(sorted({i.split(':')[1].replace('_', ' ') for i in v}))}."
+                          for k, v in tu.get("unseparable", {}).items() if len(set(k.split(","))) == 1), "EXAMPLE": example or f"<p>{no_example}</p>",
         "KB_CARDS": f"{kb['cards']:,}", "KB_SOURCES": ", ".join(f"{k} {v:,}" for k, v in kb["sources"].items()),
         "KB_INDEXED": f"{kb['vector_indexed']:,}", "KB_DEDUPED": str(ops.get("ingest_deduped", "?")),
         "FT_TABLE": table(["metric (72 held-out pairs)", "base Qwen2.5-1.5B", "fine-tuned (QLoRA)"], ftrows, "small"),

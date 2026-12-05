@@ -46,6 +46,16 @@ PR, Taimoor in fewer, larger ones.
 | README status table | both | PRs #38 (Taimoor), #39 (Bajwa) |
 | Merge-conflict demo | both | PR #39: Bajwa resolved a real README conflict (merge commit b0d3159, `docs/conflict-demo/`) |
 
+## Summary (Guide Section 11.2 template)
+
+PR counts from `gh pr list --state all` (authors and reviewers as GitHub records them).
+
+| Area | Malik Taimoor Khaliq (24i-3052) | Ali Haider Bajwa (24i-3102) |
+|---|---|---|
+| Modules owned | M1, M2, M3, M8, M11, M13, M14, M10t (labels, training, serving); report and docs | M4, M5, M6i, M6, M7, M9, M10, M12, M10t (data prep); rubrics; retrieval eval; labelled set |
+| Pull requests authored / reviewed | 14 authored (13 merged, #40 open) / 24 reviewed | 26 authored (22 merged, 4 closed) / 11 reviewed |
+| Approximate hours | ____ | ____ |
+
 Signed:
 
 Malik Taimoor Khaliq (24i-3052): ______________________  Ali Haider Bajwa (24i-3102): ______________________

@@ -89,8 +89,11 @@ sentence for every score from 0 to 5, written relative to this student's hours a
 <h3>Results on the labelled set</h3>
 <p>Bajwa labelled {{N_ALL}} ideas, including 4 prompt-injection items, with profiles. We ran each one through <code>/validate</code> on the cluster (<code>jobs/evaluation/run_eval.py</code>).
 {{INJ}}. The other {{N}} ideas gave: {{STATES}}. Of these, {{SCORED}} reached the weighted score; the others ended at a gate or an abstention, which thresholds cannot change.
-To tune, <code>tune_thresholds.py</code> takes the saved verdicts and re-applies M11's own <code>classify()</code> over a grid of T_go, T_no, floor and minimum confidence.
-It keeps the setting with the best agreement, and breaks ties by fewer false GOs, then by the smallest change from the starting values.</p>
+To tune, <code>tune_thresholds.py</code> takes the saved verdicts and re-applies M11's own <code>classify()</code> over a grid of T_go, T_no, floor and minimum confidence, combined with every single weight moved up or down by 20 % ({{TRIED}} settings).
+It keeps the setting with the best agreement, and breaks ties by fewer false GOs, then by the smallest change from the starting values.
+<b>No setting beat the starting values</b>, and the data shows why: the scorer gives nearly the same score on every dimension. {{UNSEP}}
+Identical inputs with different labels cannot be separated by any threshold, and when all six scores are equal the weights have no effect.
+The limit is the scorer's spread (section 8), not the verdict rules.</p>
 <div class="two"><div><b>Before</b> (T_go {{T_GO}}, T_no {{T_NO}}, floor {{FLOOR}}, min confidence {{MIN_CONF}}): agreement {{ACC_BEFORE}}, false GO {{FGO_BEFORE}}{{CM_BEFORE}}</div>
 <div><b>After</b> ({{AFTER_SET}}): agreement {{ACC_AFTER}}, false GO {{FGO_AFTER}}{{CM_AFTER}}</div></div>
 <p class="cap">Rows are the human label and columns the system verdict; the diagonal is agreement. INSUFF. means INSUFFICIENT EVIDENCE.</p>

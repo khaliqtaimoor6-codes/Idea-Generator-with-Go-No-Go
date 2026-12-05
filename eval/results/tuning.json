@@ -1,6 +1,14 @@
 {
   "n": 37,
   "scored": 10,
+  "settings_tried": 7176,
+  "unseparable": {
+    "2,2,2,2,2,2": [
+      "l07:GO",
+      "l10:GO",
+      "l36:INSUFFICIENT_EVIDENCE"
+    ]
+  },
   "labels": [
     "GO",
     "PIVOT",
@@ -12,7 +20,8 @@
       "t_go": 70.0,
       "t_no": 50.0,
       "floor": 1.5,
-      "min_confidence": 0.5
+      "min_confidence": 0.5,
+      "weights": "goal presets"
     },
     "agreement": {
       "n": 37,
@@ -53,7 +62,8 @@
       "t_go": 70,
       "t_no": 50,
       "floor": 1.5,
-      "min_confidence": 0.5
+      "min_confidence": 0.5,
+      "weights": "goal presets"
     },
     "agreement": {
       "n": 37,
