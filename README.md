@@ -19,7 +19,7 @@ gives each one a **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE** verdict. Every v
 | M1 Web UI (`services/ui`) | Taimoor | Preact + Vite: login, profile, validate, live agent progress with approval/question prompts, verdict card with challenge and what-if, discover, history + compare; API address set at runtime |
 | M14 Platform (`k8s/`, `Jenkinsfile`, `scripts/`, `docker-compose.yml`) | Taimoor | Kustomize manifests for the data stores and six services, default-deny NetworkPolicy (only M5 reaches the internet), Ingress, HPA, Jenkins pipeline (build, push, deploy, smoke, nightly eval), rollback, CI manifest validation |
 | M8 Idea Generator agents (`services/ideation`, `prompts/`) | Taimoor | Gap Analyst (M7 gaps + M6 evidence), Ideator and Skeptic on Claude via structured outputs; invented evidence ids removed; versioned prompts in the registry; STUB_MODE without a model |
-| Other modules | see plan | not started |
+| M10t Fine-tuning (`jobs/finetune`) | Taimoor | Qwen2.5-1.5B QLoRA scorer: 60 ideas, 360 hand-checked labels, Colab training; MAE 1.87 -> 0.98, real evidence ids 22% -> 87%; q8_0 GGUF in release `m10-scorer-v1` |
 
 ## Run locally
 
