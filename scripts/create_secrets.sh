@@ -17,4 +17,16 @@ fi
 if ! kubectl -n "$NS" get secret gateway-secret >/dev/null 2>&1; then
   kubectl -n "$NS" create secret generic gateway-secret --from-literal=jwt-secret="$(rand)"
 fi
+# Hosted model key, only if one is exported (never written to git). M5 injects it.
+if ! kubectl -n "$NS" get secret llm-credentials >/dev/null 2>&1; then
+  set --
+  if [ -n "${OPENAI_API_KEY:-}" ]; then
+    set -- "$@" --from-literal=openai-api-key="$OPENAI_API_KEY"
+  fi
+  if [ -n "${ANTHROPIC_API_KEY:-}" ]; then
+    set -- "$@" --from-literal=api-key="$ANTHROPIC_API_KEY" \
+                 --from-literal=anthropic-api-key="$ANTHROPIC_API_KEY"
+  fi
+  if [ "$#" -gt 0 ]; then kubectl -n "$NS" create secret generic llm-credentials "$@"; fi
+fi
 echo "secrets ready"

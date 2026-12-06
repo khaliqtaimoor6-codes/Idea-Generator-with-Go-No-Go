@@ -18,6 +18,10 @@ class Settings:
     max_retries: int  # retries for 5xx / network errors only, never for 4xx
     backoff_base: float
     user_agent: str
+    # OpenAI-compatible hosted model (Groq, Gemini, OpenRouter...). Optional: /openai answers 503 without it.
+    openai_api_key: str | None = None
+    openai_base_url: str = ""
+    openai_timeout: float = 120.0
 
 
 def load_settings() -> Settings:
@@ -43,4 +47,7 @@ def load_settings() -> Settings:
         user_agent=os.environ.get(
             "USER_AGENT", "IdeaValidatorToolLayer/0.2 (+course project; contact: course staff)"
         ),
+        openai_api_key=os.environ.get("OPENAI_API_KEY"),
+        openai_base_url=os.environ.get("OPENAI_BASE_URL", "").rstrip("/"),
+        openai_timeout=max(120.0, float(os.environ.get("OPENAI_TIMEOUT", "120.0"))),
     )

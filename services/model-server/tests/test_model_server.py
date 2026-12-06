@@ -71,6 +71,26 @@ def test_retry_then_hosted_fallback():
     assert res["score"] == 3.0
 
 
+class HostedOpenAI:
+    def __init__(self) -> None:
+        self.paths: list[str] = []
+
+    def __call__(self, req: httpx.Request) -> httpx.Response:
+        self.paths.append(req.url.path)
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({
+            "score": 3.0, "confidence": 0.6, "reason": "hosted"})}}]})
+
+
+def test_hosted_fallback_can_use_the_openai_format():
+    from dataclasses import replace
+    hosted = HostedOpenAI()
+    s = replace(make_settings(), hosted_provider="openai")
+    c = TestClient(create_app(settings=s, scorer=BadScorer(), transport=httpx.MockTransport(hosted)))
+    res = c.post("/score", json=REQ.model_dump()).json()
+    assert res["score"] == 3.0 and "fallback" in res["model"]
+    assert hosted.paths == ["/openai/chat/completions"]
+
+
 def test_stub_mode():
     c = TestClient(create_app(settings=Settings(
         stub_mode=True, service_name="model-server", version="0.1.0",

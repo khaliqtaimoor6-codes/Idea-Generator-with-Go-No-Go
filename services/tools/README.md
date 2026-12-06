@@ -14,6 +14,10 @@ external access.
 - `POST /anthropic` — passthrough to the Anthropic API (requires
   `ANTHROPIC_API_KEY` from a k8s Secret).  Used by M8 ideation and the M9
   hosted-model fallback.
+- `POST /openai/{path}` (and `/openai` → `chat/completions`) — passthrough to
+  any OpenAI-compatible provider (Groq, Gemini, OpenRouter) at
+  `OPENAI_BASE_URL`, with `OPENAI_API_KEY` injected as a Bearer token.  The
+  provider host must be in `ALLOWED_DOMAINS`.
 
 ## Pipeline
 
@@ -32,6 +36,7 @@ All configuration comes from environment variables:
 - `SERVICE_NAME` (default `tools`)
 - `SERVICE_VERSION` (default `0.1.0`)
 - `ANTHROPIC_API_KEY` — from a k8s Secret, never committed
+- `OPENAI_API_KEY` / `OPENAI_BASE_URL` — optional OpenAI-compatible provider
 - `ALLOWED_DOMAINS` — comma-separated (default: news.ycombinator.com,
   api.github.com, raw.githubusercontent.com)
 - `RATE_LIMIT_PER_DOMAIN` (default `1.0`)

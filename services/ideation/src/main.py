@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from contracts import Profile, SearchRequest, SearchResponse, TraceRecord
 from src.agents import GapAnalyst, Ideator, Skeptic, stub_ideas
 from src.config import Settings, get_settings
-from src.llm import LLM, ClaudeLLM, LLMError, Usage, load_prompt
+from src.llm import LLM, ClaudeLLM, LLMError, OpenAICompatLLM, Usage, load_prompt
 
 
 class ProposeIn(BaseModel):
@@ -115,7 +115,15 @@ def create_app(
     s = settings or get_settings()
     client = httpx.AsyncClient(timeout=30, transport=transport)
     kb, niche = HttpKB(s.kb_url, client), HttpNiche(s.niche_url, client)
-    model: LLM | None = llm if llm is not None else (None if s.stub_mode else ClaudeLLM(s.model, s.timeout_s))
+    if llm is not None:
+        model: LLM | None = llm
+    elif s.stub_mode:
+        model = None
+    elif s.llm_provider == "openai":
+        model = OpenAICompatLLM(s.openai_base_url, s.model, s.timeout_s, s.openai_api_key,
+                                s.llm_max_retries)
+    else:
+        model = ClaudeLLM(s.model, s.timeout_s)
     ideator_prompt, skeptic_prompt = (
         load_prompt(s.prompts_dir, "ideator"),
         load_prompt(s.prompts_dir, "skeptic"),
@@ -125,6 +133,9 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
+        close = getattr(model, "aclose", None)  # OpenAI-compatible clients own an httpx client
+        if close is not None:
+            await close()
         await client.aclose()
 
     app = FastAPI(title="ideation", lifespan=lifespan)
