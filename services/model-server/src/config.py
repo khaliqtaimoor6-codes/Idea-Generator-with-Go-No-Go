@@ -17,6 +17,7 @@ class Settings:
     max_retries: int
     llama_url: str = ""  # llama.cpp server running the fine-tuned GGUF
     rubrics_dir: str = "rubrics"
+    hosted_provider: str = "anthropic"  # anthropic | openai (through M5's matching passthrough)
 
 
 def load_settings() -> Settings:
@@ -31,4 +32,5 @@ def load_settings() -> Settings:
         max_retries=int(os.environ.get("MAX_RETRIES", "1")),
         llama_url=os.environ.get("LLAMA_URL", "").rstrip("/"),
         rubrics_dir=os.environ.get("RUBRICS_DIR", "rubrics"),
+        hosted_provider=os.environ.get("HOSTED_PROVIDER", "anthropic").lower(),
     )

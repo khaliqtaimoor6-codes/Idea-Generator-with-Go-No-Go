@@ -27,6 +27,9 @@ spec:
             - { name: TOOLS_URL, value: "http://tools:8000" }
             - { name: REQUEST_TIMEOUT, value: "240" }
             - { name: MODEL_NAME, value: "scorer-qwen1.5b-qlora-q8_0" }
+            # hosted fallback format: anthropic (default) or openai (any OpenAI-compatible provider)
+            - { name: HOSTED_PROVIDER, value: "anthropic" }
+            - { name: HOSTED_MODEL, value: "claude-opus-5-5" }
           readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
           livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
           securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }

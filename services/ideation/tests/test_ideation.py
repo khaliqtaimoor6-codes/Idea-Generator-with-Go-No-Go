@@ -1,9 +1,11 @@
+import asyncio
 import json
 from pathlib import Path
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import BaseModel
 
 from contracts import EvidenceItem, Profile
 from src.agents import (
@@ -14,7 +16,7 @@ from src.agents import (
     evidence_block,
 )
 from src.config import Settings
-from src.llm import LLMError, Usage, load_prompt
+from src.llm import LLMError, OpenAICompatLLM, Usage, load_prompt
 from src.main import create_app
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -216,3 +218,58 @@ def test_model_cost_is_reported_so_m3_can_charge_the_budget():
         r = c.post("/propose", json={"profile": PROFILE, "niches": NICHES})
     assert float(r.headers["X-Cost-Usd"]) == pytest.approx((100 * 4 + 50 * 20) / 1e6)
     assert r.headers["X-Tokens-In"] == "100"
+
+
+# --- OpenAI-compatible provider (Groq, Gemini, OpenRouter) -------------------
+class Answer(BaseModel):
+    score: int
+
+
+def openai_llm(replies: list[str], status: int = 200) -> tuple[OpenAICompatLLM, list[dict]]:
+    seen: list[dict] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(req.content))
+        content = replies[min(len(seen) - 1, len(replies) - 1)]
+        return httpx.Response(status, json={
+            "model": "llama-3.1-8b", "choices": [{"message": {"content": content}}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 5}})
+
+    llm = OpenAICompatLLM("http://tools/openai", "llama-3.1-8b", 5.0, "k", 1,
+                          transport=httpx.MockTransport(handler))
+    return llm, seen
+
+
+def test_openai_compatible_llm_parses_json_and_reports_usage():
+    llm, seen = openai_llm(['{"score": 4}'])
+    out, usage = asyncio.run(llm.structured("system", "user", Answer))
+    assert out.score == 4 and (usage.tokens_in, usage.tokens_out) == (10, 5)
+    assert seen[0]["model"] == "llama-3.1-8b" and seen[0]["messages"][0]["role"] == "system"
+    assert "JSON schema" in seen[0]["messages"][1]["content"]
+
+
+def test_openai_compatible_llm_retries_once_on_invalid_json():
+    llm, seen = openai_llm(["not json", '```json\n{"score": 3}\n```'])
+    out, _ = asyncio.run(llm.structured("s", "u", Answer))
+    assert out.score == 3 and len(seen) == 2
+    assert "not valid" in seen[1]["messages"][-1]["content"]
+
+
+def test_openai_compatible_llm_gives_up_after_retries():
+    llm, seen = openai_llm(["nope"])
+    with pytest.raises(LLMError, match="no valid structured output"):
+        asyncio.run(llm.structured("s", "u", Answer))
+    assert len(seen) == 2
+
+
+def test_openai_compatible_llm_maps_rate_limit():
+    llm, _ = openai_llm(["{}"], status=429)
+    with pytest.raises(LLMError, match="rate limited"):
+        asyncio.run(llm.structured("s", "u", Answer))
+
+
+def test_app_builds_with_the_openai_provider():
+    s = Settings(kb_url="http://kb", niche_url="http://niche", prompts_dir=ROOT / "prompts",
+                 llm_provider="openai", openai_base_url="http://tools/openai", model="llama")
+    with TestClient(create_app(s, transport=httpx.MockTransport(Backends()))) as c:
+        assert c.get("/ready").json()["stub_mode"] is False

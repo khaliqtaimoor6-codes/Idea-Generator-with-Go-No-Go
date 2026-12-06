@@ -29,6 +29,9 @@ spec:
             - { name: ANTHROPIC_BASE_URL, value: "http://tools:8000/anthropic" }
             - name: ANTHROPIC_API_KEY
               valueFrom: { secretKeyRef: { name: llm-credentials, key: anthropic-api-key, optional: true } }
+            # anthropic | openai; M5's /openai route injects the provider key, so no key here.
+            - { name: LLM_PROVIDER, value: "anthropic" }
+            - { name: OPENAI_BASE_URL, value: "http://tools:8000/openai" }
           readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
           livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
           securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
