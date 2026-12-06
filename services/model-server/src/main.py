@@ -10,6 +10,7 @@ then fall back to the hosted model through M5 /anthropic, marking `model` with
 """
 from __future__ import annotations
 
+import json
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -151,22 +152,35 @@ def create_app(
             f"Evidence ids: {req.evidence_ids}. Features: {req.features}. "
             "Return JSON with score, confidence and reason."
         )
-        # M5 #18 forwards raw Anthropic SDK requests at /anthropic/v1/messages
-        # and returns the raw response unchanged.
-        res = await client.post(
-            f"{s.tools_url}/anthropic/v1/messages",
-            headers={"anthropic-version": "2023-06-01"},
-            json={
-                "messages": [{"role": "user", "content": prompt}],
-                "model": s.hosted_model,
-                "max_tokens": 200,
-            },
-        )
-        res.raise_for_status()
-        data = res.json()
-        import json
-        blocks = data.get("content", [])
-        text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
+        if s.hosted_provider == "openai":
+            # Any OpenAI-compatible provider (Groq, Gemini, OpenRouter) through M5's passthrough.
+            res = await client.post(
+                f"{s.tools_url}/openai/chat/completions",
+                json={
+                    "messages": [{"role": "user", "content": prompt}],
+                    "model": s.hosted_model,
+                    "temperature": 0,
+                    "max_tokens": 200,
+                },
+            )
+            res.raise_for_status()
+            choices = res.json().get("choices") or [{}]
+            text = (choices[0].get("message") or {}).get("content") or ""
+        else:
+            # M5 #18 forwards raw Anthropic SDK requests at /anthropic/v1/messages
+            # and returns the raw response unchanged.
+            res = await client.post(
+                f"{s.tools_url}/anthropic/v1/messages",
+                headers={"anthropic-version": "2023-06-01"},
+                json={
+                    "messages": [{"role": "user", "content": prompt}],
+                    "model": s.hosted_model,
+                    "max_tokens": 200,
+                },
+            )
+            res.raise_for_status()
+            blocks = res.json().get("content", [])
+            text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
         parsed = json.loads(text) if text else {}
         return ScoreOut(
             score=float(parsed["score"]),

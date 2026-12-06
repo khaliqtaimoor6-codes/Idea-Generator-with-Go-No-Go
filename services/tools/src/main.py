@@ -2,6 +2,7 @@
 
 POST /fetch: allow-list, rate-limit, robots.txt, cache, back-off, sanitise.
 /anthropic/{path}: raw passthrough for the Anthropic SDK (M8, M9 fallback).
+/openai/{path}: raw passthrough for any OpenAI-compatible provider (Groq, Gemini, OpenRouter).
 """
 from __future__ import annotations
 
@@ -187,6 +188,37 @@ def create_app(
     @app.api_route("/anthropic", methods=["POST", "GET"])
     async def anthropic_root(request: Request) -> Response:
         return await anthropic_passthrough("v1/messages", request)
+
+    @app.api_route("/openai/{path:path}", methods=["POST", "GET", "PUT", "DELETE", "PATCH"])
+    async def openai_passthrough(path: str, request: Request) -> Response:
+        """Forward the request unchanged to OPENAI_BASE_URL/{path} with the provider key.
+
+        One route covers Groq, Gemini, OpenRouter and any other OpenAI-compatible API; only the
+        base URL and key change. The host must be in the allow-list, like /fetch."""
+        host = _domain_of(s.openai_base_url) if s.openai_base_url else ""
+        if not s.openai_api_key or not host:
+            raise HTTPException(503, "OPENAI_API_KEY / OPENAI_BASE_URL not configured")
+        if host not in s.allowed_domains:
+            raise HTTPException(403, f"provider not in allow-list: {host}")
+        target = f"{s.openai_base_url}/{path}"
+        if request.url.query:
+            target += f"?{request.url.query}"
+        headers = {
+            k: v for k, v in request.headers.items()
+            if k.lower() not in ("host", "content-length", "accept-encoding", "authorization")
+        }
+        headers["Authorization"] = f"Bearer {s.openai_api_key}"
+        headers["User-Agent"] = s.user_agent
+        body = await request.body()
+        resp = await client.request(
+            request.method, target, headers=headers, content=body, timeout=s.openai_timeout
+        )
+        return Response(content=resp.content, status_code=resp.status_code,
+                        media_type=resp.headers.get("content-type"))
+
+    @app.api_route("/openai", methods=["POST", "GET"])
+    async def openai_root(request: Request) -> Response:
+        return await openai_passthrough("chat/completions", request)
 
     return app
 

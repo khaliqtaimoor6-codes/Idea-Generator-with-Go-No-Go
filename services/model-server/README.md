@@ -20,6 +20,8 @@ All configuration comes from environment variables:
 - `MODEL_NAME` (default `scorer-lora@v2`)
 - `TOOLS_URL` — M5 Tool Layer base URL for the hosted fallback
 - `HOSTED_MODEL` (default `claude-opus-5-5`)
+- `HOSTED_PROVIDER` (default `anthropic`; `openai` uses any OpenAI-compatible
+  provider through M5's `/openai` route)
 - `REQUEST_TIMEOUT` (default `20.0`)
 - `MAX_RETRIES` (default `1`)
 

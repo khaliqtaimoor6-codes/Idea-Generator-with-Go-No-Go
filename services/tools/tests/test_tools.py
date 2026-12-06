@@ -1,6 +1,8 @@
 """Tests for M5 Tool Layer: no real internet, all via httpx.MockTransport."""
 from __future__ import annotations
 
+import json
+
 import httpx
 from fastapi.testclient import TestClient
 
@@ -13,10 +15,13 @@ def settings(**over: object) -> Settings:
         stub_mode=False, service_name="tools", version="0.2.0",
         anthropic_api_key="test-key",
         allowed_domains=["hacker-news.firebaseio.com", "api.github.com",
-                         "api.anthropic.com", "www.reddit.com", "reddit.com"],
+                         "api.anthropic.com", "api.groq.com", "www.reddit.com", "reddit.com"],
         rate_limit_per_domain=100.0, request_timeout=5.0, anthropic_timeout=120.0,
         max_retries=2, backoff_base=0.0,
         user_agent="IdeaValidatorToolLayer/0.2 (test)",
+        openai_api_key="test-openai-key",
+        openai_base_url="https://api.groq.com/openai/v1",
+        openai_timeout=120.0,
     )
     for k, v in over.items():
         base = base.__class__(**{**base.__dict__, k: v})
@@ -30,6 +35,7 @@ class FakeNet:
         self.antdict = antdict or {"content": [{"type": "text", "text": "answer"}]}
         self.headers_seen: list[str] = []
         self.anthropic_requests: list[httpx.Request] = []
+        self.openai_requests: list[httpx.Request] = []
         self.fetch_calls = 0
 
     def __call__(self, req: httpx.Request) -> httpx.Response:
@@ -40,6 +46,10 @@ class FakeNet:
         if req.url.host == "api.anthropic.com":
             self.anthropic_requests.append(req)
             return httpx.Response(200, json=self.antdict, headers={"content-type": "application/json"})
+        if req.url.host == "api.groq.com":
+            self.openai_requests.append(req)
+            return httpx.Response(200, json={"choices": [{"message": {"content": "hi"}}]},
+                                  headers={"content-type": "application/json"})
         if req.url.host == "hacker-news.firebaseio.com":
             self.fetch_calls += 1
             return httpx.Response(self.status, text=self.body)
@@ -109,6 +119,27 @@ def test_anthropic_sdk_path_passthrough():
     assert str(req.url) == "https://api.anthropic.com/v1/messages"
     assert req.headers.get("x-api-key") == "test-key"
     assert req.headers.get("anthropic-version") == "2023-06-01"
+
+
+def test_openai_compatible_passthrough():
+    net = FakeNet()
+    res = client(net).post("/openai/chat/completions", json={"model": "llama", "messages": []})
+    assert res.status_code == 200 and res.json()["choices"][0]["message"]["content"] == "hi"
+    req = net.openai_requests[0]
+    assert str(req.url) == "https://api.groq.com/openai/v1/chat/completions"
+    assert req.headers["authorization"] == "Bearer test-openai-key"
+    assert json.loads(req.content)["model"] == "llama"
+
+
+def test_openai_passthrough_needs_a_key():
+    res = client(FakeNet(), openai_api_key=None).post("/openai/chat/completions", json={})
+    assert res.status_code == 503
+
+
+def test_openai_passthrough_checks_the_allow_list():
+    res = client(FakeNet(), allowed_domains=["api.anthropic.com"]).post(
+        "/openai/chat/completions", json={})
+    assert res.status_code == 403
 
 
 def test_protego_wildcard_and_hn_api_allowed():
