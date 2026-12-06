@@ -1,6 +1,6 @@
 {
   "version": "w1",
-  "thresholds": {"T_go": 70, "T_no": 50, "floor": 1.5, "min_confidence": 0.5},
+  "thresholds": {"T_go": 70, "T_no": 50, "floor": 1.5, "min_confidence": 0.5, "min_coverage": 0.6},
   "gates": {"min_sources": 3, "min_platforms": 2, "duplicate_differentiation_min": 3},
   "sensitivity": {"weight_delta": 0.2, "score_delta": 1.0},
   "weights": {

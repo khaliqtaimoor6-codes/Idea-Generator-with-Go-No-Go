@@ -18,6 +18,7 @@ class VerdictConfig:
     t_no: float
     floor: float
     min_confidence: float
+    min_coverage: float
     min_sources: int
     min_platforms: int
     duplicate_differentiation_min: float
@@ -35,7 +36,7 @@ def load_config(path: str | os.PathLike[str] | None = None) -> VerdictConfig:
             raise ValueError(f"weights for {goal} must add to 100")
     return VerdictConfig(
         version=raw["version"], t_go=t["T_go"], t_no=t["T_no"], floor=t["floor"],
-        min_confidence=t["min_confidence"], min_sources=g["min_sources"],
+        min_confidence=t["min_confidence"], min_coverage=t["min_coverage"], min_sources=g["min_sources"],
         min_platforms=g["min_platforms"],
         duplicate_differentiation_min=g["duplicate_differentiation_min"],
         weight_delta=s["weight_delta"], score_delta=s["score_delta"], weights=raw["weights"],
