@@ -189,12 +189,43 @@ def test_api_challenge_and_bad_input():
     assert client.post("/verdict", json=body).status_code == 422
 
 
-def test_an_abstained_dimension_means_insufficient_evidence_not_a_zero():
-    r = make_req()
-    i = next(k for k, s in enumerate(r.scores) if s.dimension == Dimension.feasibility)
-    r.scores[i] = r.scores[i].model_copy(update={"score": 0.0, "confidence": 0.0, "evidence_ids": []})
+def _abstain(r: VerdictRequest, *dims: Dimension) -> VerdictRequest:
+    for i, s in enumerate(r.scores):
+        if s.dimension in dims:
+            r.scores[i] = s.model_copy(update={"score": 0.0, "confidence": 0.0, "evidence_ids": []})
+    return r
+
+
+def test_partial_abstention_scores_the_rest_and_says_so():
+    v = decide(_abstain(make_req(), Dimension.feasibility), CFG)
+    assert v.verdict != "INSUFFICIENT_EVIDENCE"
+    assert any("Partial evidence" in x and "feasibility" in x for x in v.reasons)
+    assert v.weights["feasibility"] == 0 and sum(v.weights.values()) == pytest.approx(100)
+    assert v.score == pytest.approx(67.33, abs=0.01)
+
+
+def test_abstention_below_min_coverage_still_abstains():
+    r = _abstain(make_req(goal="course_project"), Dimension.demand_pain,
+                 Dimension.competition, Dimension.differentiation, Dimension.risk)  # 45 of 100 missing
     v = decide(r, CFG)
-    assert v.verdict == "INSUFFICIENT_EVIDENCE" and "feasibility" in v.reasons[0]
+    assert v.verdict == "INSUFFICIENT_EVIDENCE" and v.score is None
+    assert "No evidence-backed score" in v.reasons[0]
+
+
+def test_min_coverage_edge_exactly_06_is_scored_but_055_is_not():
+    six = _abstain(make_req(), Dimension.demand_pain, Dimension.competition,
+                   Dimension.risk)  # portfolio: 40 of 100 missing
+    assert decide(six, CFG).verdict != "INSUFFICIENT_EVIDENCE"
+    more = _abstain(make_req(), Dimension.demand_pain, Dimension.competition,
+                    Dimension.differentiation)  # 45 of 100 missing
+    assert decide(more, CFG).verdict == "INSUFFICIENT_EVIDENCE"
+
+
+def test_partial_abstention_never_returns_go_while_a_floored_dimension_is_unknown():
+    r = _abstain(make_req({d: 5.0 for d in PORTFOLIO}), Dimension.feasibility)
+    v = decide(r, CFG)
+    assert v.score is not None and v.score >= CFG.t_go  # the covered dimensions alone reach GO
+    assert v.verdict == "PIVOT"  # but the floor cannot be checked for an unknown dimension
 
 
 def test_a_failed_gate_still_wins_over_an_abstention():
@@ -233,4 +264,4 @@ def test_unscored_dimensions_show_no_score_and_no_passed_gate():
 
 
 def test_ready_reports_the_engine_version_used_as_cache_version():
-    assert client.get("/ready").json()["config"] == f"{CFG.version}/m11@v2"
+    assert client.get("/ready").json()["config"] == f"{CFG.version}/m11@v3"

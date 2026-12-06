@@ -16,7 +16,7 @@ from contracts import (
 )
 from src.config import VerdictConfig
 
-ENGINE_VERSION = "m11@v2"
+ENGINE_VERSION = "m11@v3"
 FLOOR_DIMS = DIMENSIONS[:5]  # the floor applies to the first five dimensions
 WHATIF_STEP = 0.5
 GATE_NEEDS = {"feasibility": Dimension.feasibility, "risk": Dimension.risk,
@@ -82,7 +82,8 @@ def sensitivity(values: Values, weights: Weights, scores: dict[Dimension, Dimens
                 pct = int(cfg.weight_delta * 100)
                 flips.append({"change": f"weight {d.value} {_sign(sign)}{pct}%",
                               "score": round(s, 2), "verdict": label})
-    least = min(DIMENSIONS, key=lambda d: (scores[d].confidence, DIMENSIONS.index(d)))
+    least = min((d for d in DIMENSIONS if scores[d].evidence_ids or scores[d].confidence > 0),
+                key=lambda d: (scores[d].confidence, DIMENSIONS.index(d)))
     for sign in (-1, 1):
         v = dict(values)
         v[least] = min(5.0, max(0.0, v[least] + sign * cfg.score_delta))
@@ -197,17 +198,18 @@ def decide(req: VerdictRequest, cfg: VerdictConfig) -> Verdict:
     weights = cfg.weights[req.profile.goal]
     values = {d: scores[d].score for d in DIMENSIONS}
     conf = round(confidence(req.scores, req.evidence.n_sources), 4)
-    weakest = min(FLOOR_DIMS, key=lambda d: (values[d], DIMENSIONS.index(d)))
     gates, reasons, label = _gates(req, values, cfg)
+    missing = [d.value for d in DIMENSIONS if not scores[d].evidence_ids and scores[d].confidence == 0]
+    coverage = sum(weights[d.value] for d in DIMENSIONS if d.value not in missing) / 100
+    known = [d for d in FLOOR_DIMS if d.value not in missing] or list(DIMENSIONS)
+    weakest = min(known, key=lambda d: (values[d], DIMENSIONS.index(d)))
 
     score: float | None = None
     sens: dict[str, object] = {}
     stability: Stability = "STABLE"
     whatif: list[WhatIfChange] = []
     if label is None:
-        score = weighted_score(values, weights)
-        missing = [d.value for d in DIMENSIONS if not scores[d].evidence_ids and scores[d].confidence == 0]
-        if missing:  # an abstention is not a score of 0: counting it would be a guess
+        if missing and coverage < cfg.min_coverage:
             label = "INSUFFICIENT_EVIDENCE"
             score = None
             for gate, needs in GATE_NEEDS.items():  # a gate nobody could check did not "pass"
@@ -218,6 +220,10 @@ def decide(req: VerdictRequest, cfg: VerdictConfig) -> Verdict:
             label = "INSUFFICIENT_EVIDENCE"
             reasons.append(f"Confidence {conf:.2f} is below {cfg.min_confidence:g}.")
         else:
+            if missing:  # partial evidence: score what we have; an abstention is not a zero
+                weights = {k: (v / coverage if k not in missing else 0.0) for k, v in weights.items()}
+                reasons.append(f"Partial evidence: {', '.join(missing)} abstained; "
+                               f"weights renormalized over the other dimensions.")
             label, score = classify(values, weights, cfg)
             if label == "PIVOT":
                 reasons.append(f"Weakest dimension: {weakest.value}.")
