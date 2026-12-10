@@ -99,6 +99,7 @@ The limit is the scorer's spread (section 8), not the verdict rules.</p>
 <p class="cap">Rows are the human label and columns the system verdict; the diagonal is agreement. INSUFF. means INSUFFICIENT EVIDENCE.</p>
 <div class="note">The tuned values are measured on the same {{N}} ideas they were tuned on, so they overstate how well the tuning generalises. With one labeller and only this many ideas we report them as they are and
 did not change <code>config/verdict.json</code> on this basis. Taimoor's independent labels for the same ideas, needed for an agreement check between labellers, are not done yet.</div>
+<p><b>Partial evidence (m11@v3, decision 0005).</b> Later, M11 was changed to score the dimensions it has evidence for when at least 60% of the weight is covered, instead of abstaining on any single missing dimension. Re-scoring the saved cards offline suggested 43%. A fresh end-to-end run on the same 37 ideas (<code>eval-20261210T072024.json</code>, scorer on the GPU) gave <b>35.1% (13/37), 0 false GOs</b>: INSUFFICIENT EVIDENCE predictions fell from 21 to 17, but the rule applied to only 3 ideas, because most ideas either had all six scores (16) or were missing three or more (seven had none). One correct NO-GO was gained and one correct abstention lost. The scorer does not answer identically across runs, so offline re-scoring of saved answers overstated the gain. The limit is retrieval coverage (decision 0006), not the verdict rules.</p>
 <h3>Worked example</h3>
 {{EXAMPLE}}
 
